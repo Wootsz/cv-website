@@ -1,5 +1,22 @@
 [
  {
+  "id": "t-silvester",
+  "t": "Taal en gewoontes",
+  "q": "In Duitsland heet oudjaarsavond ‘Silvester’. Wie was dat?",
+  "opts": [
+   "Een vuurwerkmaker",
+   "Een paus",
+   "Een koning die van feestjes hield"
+  ],
+  "ok": 1,
+  "info": "Een paus: Silvester I.",
+  "more": "31 december is zijn gedenkdag. Met het nieuwe jaar zelf had hij niets te maken, zijn naam bleef gewoon aan de avond hangen.",
+  "bron": {
+   "naam": "Sonntagsblatt: warum heißt Silvester Silvester? (Duits)",
+   "url": "https://www.sonntagsblatt.de/artikel/kultur/warum-heisst-silvester-silvester-ursprung-und-geschichte"
+  }
+ },
+ {
   "id": "d-otter",
   "t": "Dieren",
   "q": "Wat doen zeeotters soms als ze drijvend slapen?",
@@ -100,6 +117,23 @@
   "bron": {
    "naam": "BBC Wildlife (Discover Wildlife): Do penguins really ‘propose’ with pebbles?",
    "url": "https://www.discoverwildlife.com/animal-facts/birds/why-do-penguins-give-stones-to-each-other"
+  }
+ },
+ {
+  "id": "t-aap",
+  "t": "Taal en gewoontes",
+  "q": "‘Nu komt de aap uit de mouw.’ Waar zat die aap waarschijnlijk?",
+  "opts": [
+   "Echt in de mouw van een straatartiest",
+   "In een boom bij de kerk",
+   "Op een schip"
+  ],
+  "ok": 0,
+  "info": "Vermoedelijk echt in een mouw.",
+  "more": "Sommige kunstenmakers verstopten een aapje in hun mouw, dat opeens tevoorschijn kwam. Er bestaat ook een andere verklaring.",
+  "bron": {
+   "naam": "Onze Taal: nu komt de aap uit de mouw",
+   "url": "https://onzetaal.nl/schatkamer/lezen/uitdrukkingen/nu-komt-de-aap-uit-de-mouw"
   }
  },
  {
@@ -205,6 +239,23 @@
   }
  },
  {
+  "id": "t-woensdag",
+  "t": "Taal en gewoontes",
+  "q": "Naar wie is woensdag vernoemd?",
+  "opts": [
+   "Naar de wind",
+   "Naar een wasdag",
+   "Naar de oppergod Wodan"
+  ],
+  "ok": 2,
+  "info": "Naar Wodan, een Germaanse oppergod.",
+  "more": "Ook donderdag heeft zo’n naamgenoot: Donar, de god van de donder.",
+  "bron": {
+   "naam": "MAX Vandaag: hoe de dagen aan hun naam komen",
+   "url": "https://www.maxvandaag.nl/sessies/themas/media-cultuur/maandag-dinsdag-zo-komen-de-dagen-van-de-week-aan-hun-naam/"
+  }
+ },
+ {
   "id": "muz-pauk",
   "t": "Muziek",
   "q": "Welke trillingsvorm van het paukenvel bepaalt vooral de toonhoogte die je hoort?",
@@ -306,6 +357,23 @@
   "bron": {
    "naam": "MAX Vandaag: Waarom klinkt uw eigen stem anders?",
    "url": "https://www.maxvandaag.nl/sessies/themas/gezondheid-sport/waarom-klinkt-uw-eigen-stem-anders-als-u-hem-zelf-hoort/"
+  }
+ },
+ {
+  "id": "t-wittebrood",
+  "t": "Taal en gewoontes",
+  "q": "Waarom heten de eerste huwelijksweken ‘wittebroodsweken’?",
+  "opts": [
+   "Wit brood was een feestelijke lekkernij",
+   "De bruid bakte elke dag brood",
+   "Door de witte trouwjurk"
+  ],
+  "ok": 0,
+  "info": "Wit brood was iets lekkers voor bijzondere tijden.",
+  "more": "Zo werden het de weken waarin je het extra goed hebt samen.",
+  "bron": {
+   "naam": "Onze Taal: wittebroodsweken",
+   "url": "https://onzetaal.nl/schatkamer/lezen/uitdrukkingen/wittebroodsweken"
   }
  },
  {
@@ -429,6 +497,23 @@
   }
  },
  {
+  "id": "t-uiltje",
+  "t": "Taal en gewoontes",
+  "q": "Wat kan het ‘uiltje’ zijn in ‘een uiltje knappen’?",
+  "opts": [
+   "Een kussen",
+   "Een vlindertje of een slapende uil",
+   "Een koekje"
+  ],
+  "ok": 1,
+  "info": "Er zijn twee verklaringen: een vlindersoort of de vogel.",
+  "more": "Uilen slapen overdag, dus een dutje overdag past wel bij ze. Maar er bestaat ook een nachtvlinder die uiltje heet.",
+  "bron": {
+   "naam": "Onze Taal: een uiltje knappen",
+   "url": "https://onzetaal.nl/schatkamer/lezen/uitdrukkingen/een-uiltje-knappen"
+  }
+ },
+ {
   "id": "l-rodebloedcel",
   "t": "Lichaam",
   "q": "Wat ontbreekt in een volgroeide rode bloedcel van de mens?",
@@ -533,6 +618,23 @@
   }
  },
  {
+  "id": "t-deur",
+  "t": "Taal en gewoontes",
+  "q": "Wat betekende ‘deur’ in ‘zo gek als een deur’?",
+  "opts": [
+   "Een deur die klappert",
+   "Een poort van het gekkenhuis",
+   "Een dwaas"
+  ],
+  "ok": 2,
+  "info": "Een oud woord voor dwaas of nar.",
+  "more": "Het heeft niets met een echte deur te maken. Het is in de verte familie van het Engelse ‘dizzy’.",
+  "bron": {
+   "naam": "Onze Taal: zo gek als een deur",
+   "url": "https://onzetaal.nl/schatkamer/lezen/uitdrukkingen/zo-gek-als-een-deur"
+  }
+ },
+ {
   "id": "n-mycorrhiza",
   "t": "Natuur",
   "q": "Veel schimmels en planten helpen elkaar. Wat krijgt de schimmel van de plant?",
@@ -627,6 +729,23 @@
   "bron": {
    "naam": "PBL: correctie over overstromingsrisico Nederland",
    "url": "https://www.pbl.nl/node/1844"
+  }
+ },
+ {
+  "id": "t-prik",
+  "t": "Taal en gewoontes",
+  "q": "Wat was de ‘prik’ in ‘dat is vaste prik’ oorspronkelijk?",
+  "opts": [
+   "Een injectie",
+   "Een kerfje op een stokje",
+   "Een glas frisdrank"
+  ],
+  "ok": 1,
+  "info": "Een merkje op een kerfstok.",
+  "more": "Op zo’n stokje hield je bij wat iemand moest betalen. Later ging ‘vaste prik’ betekenen: altijd hetzelfde.",
+  "bron": {
+   "naam": "Onze Taal: vaste prik",
+   "url": "https://onzetaal.nl/schatkamer/lezen/uitdrukkingen/vaste-prik"
   }
  }
 ]

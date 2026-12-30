@@ -85,15 +85,16 @@ footer::after{content:"🌷 🐌 🌼 🐞 🌷";display:block;font-size:1.5rem;
 <footer>Je keuzes en bewaarde weetjes blijven op dit toestel.</footer>
 </main>
 <script>
-const T=['Dieren','Natuur','Lichaam','Techniek','Muziek','Water en kaarten','Geschiedenis'],GAP=[1,3,7,21,60];
-const M={'Dieren':'🦊','Natuur':'🦔','Lichaam':'🐨','Techniek':'🐝','Muziek':'🐸','Water en kaarten':'🦆','Geschiedenis':'🐢'};
+const T=['Dieren','Natuur','Lichaam','Techniek','Muziek','Water en kaarten','Geschiedenis','Taal en gewoontes'],GAP=[1,3,7,21,60];
+const M={'Dieren':'🦊','Natuur':'🦔','Lichaam':'🐨','Techniek':'🐝','Muziek':'🐸','Water en kaarten':'🦆','Geschiedenis':'🐢','Taal en gewoontes':'🦉'};
 function feest(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  for(let i=0;i<14;i++){const s=document.createElement('span'),a=i/14*2*Math.PI;s.className='feest';s.textContent=['💛','🌸','✨','🐾'][i%4];s.setAttribute('aria-hidden','true');
   s.style.setProperty('--x',Math.cos(a)*150+'px');s.style.setProperty('--y',Math.sin(a)*190+'px');document.body.append(s);setTimeout(()=>s.remove(),1200)}}
 let Q=[],st={on:[...T],r:{},fav:[]},cur;
 try{Object.assign(st,JSON.parse(localStorage.getItem('weetjes')||'{}'))}catch(e){}
+if(!st.taal){st.taal=1;if(Array.isArray(st.on)&&!st.on.includes('Taal en gewoontes'))st.on.push('Taal en gewoontes')}
 if(!st.dieren){st.dieren=1;if(!st.on.includes('Dieren'))st.on.push('Dieren')}
-if(!Array.isArray(st.on))st.on=['Dieren','Natuur','Lichaam','Techniek','Muziek','Water en kaarten','Geschiedenis'];if(!Array.isArray(st.fav))st.fav=[];if(!st.r||typeof st.r!=='object')st.r={};
+if(!Array.isArray(st.on))st.on=['Dieren','Natuur','Lichaam','Techniek','Muziek','Water en kaarten','Geschiedenis','Taal en gewoontes'];if(!Array.isArray(st.fav))st.fav=[];if(!st.r||typeof st.r!=='object')st.r={};
 const save=()=>{try{localStorage.setItem('weetjes',JSON.stringify(st))}catch(e){}};
 const $=i=>document.getElementById(i);
 function el(t,txt,cls){const e=document.createElement(t);if(txt)e.textContent=txt;if(cls)e.className=cls;return e}
