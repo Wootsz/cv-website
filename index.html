@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hoe werkt dat?</title>
-<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon-180.png"><meta name="theme-color" content="#1f6f4a">
+<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon-180.png"><meta name="theme-color" content="#fff4e6" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#201a30" media="(prefers-color-scheme:dark)">
 <style>
 :root{--bg:#eef3ee;--card:#fff;--ink:#17301f;--mute:#5a6e60;--line:#cfdcd1;--acc:#1f6f4a;--on:#fff;--sun:#f2c14e;--bad:#b3452f}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a14;--card:#19261e;--ink:#e6efe8;--mute:#9db3a4;--line:#2f4236;--acc:#6fcf9b;--on:#0d1a12;--sun:#f2c14e;--bad:#f08a72;color-scheme:dark}}
@@ -25,6 +25,52 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .good{color:var(--acc)}.bad{color:var(--bad)}
 footer{color:var(--mute);font-size:.85rem;margin-top:14px}
 .link{display:block;margin:6px 0}
+/* === Vrolijk thema: plak onderaan in <style> === */
+:root{--bg:#fff4e6;--card:#fffdfa;--ink:#3f2a3c;--mute:#6f5569;--line:#f1d3c4;--acc:#a63760;--on:#fff;--sun:#f2a93b;--soft:#ffe3ea;--mint:#d9f2df;--mintline:#3f8f5f;--paw:%23a63760}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#201a30;--card:#2d2542;--ink:#fbf1ff;--mute:#c9badb;--line:#4b3f68;--acc:#ffa9c6;--on:#3b0d22;--sun:#ffd166;--soft:#46304f;--mint:#24483a;--mintline:#8fe0ae}}
+:root[data-theme=dark]{--bg:#201a30;--card:#2d2542;--ink:#fbf1ff;--mute:#c9badb;--line:#4b3f68;--acc:#ffa9c6;--on:#3b0d22;--sun:#ffd166;--soft:#46304f;--mint:#24483a;--mintline:#8fe0ae}
+/* eigen pootjesbehang, heel zacht */
+body{font-family:ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='%23d9668c' fill-opacity='.11'%3E%3Cg transform='translate(20 20) rotate(-18)'%3E%3Cellipse cx='12' cy='18' rx='8' ry='7'/%3E%3Ccircle cx='2' cy='8' r='3.5'/%3E%3Ccircle cx='9' cy='3' r='3.5'/%3E%3Ccircle cx='17' cy='3' r='3.5'/%3E%3Ccircle cx='23' cy='9' r='3.5'/%3E%3C/g%3E%3Cg transform='translate(80 80) rotate(22)'%3E%3Cellipse cx='12' cy='18' rx='8' ry='7'/%3E%3Ccircle cx='2' cy='8' r='3.5'/%3E%3Ccircle cx='9' cy='3' r='3.5'/%3E%3Ccircle cx='17' cy='3' r='3.5'/%3E%3Ccircle cx='23' cy='9' r='3.5'/%3E%3C/g%3E%3C/svg%3E")}
+h1,h2{font-family:inherit;font-weight:800}
+h1{font-size:2rem;color:var(--acc)}
+h2{font-size:1.25rem;line-height:1.35}
+.card{position:relative;margin-top:42px;border:2px solid var(--line);border-radius:28px;box-shadow:0 6px 0 var(--line)}
+.maatje{position:absolute;top:-34px;right:18px;width:64px;height:64px;border-radius:50%;background:var(--soft);border:3px solid var(--card);display:grid;place-items:center;font-size:36px;line-height:1}
+.kind{font-size:.9rem}
+.card>.kind:first-of-type{padding-right:76px}
+button{border:2px solid var(--line);border-radius:18px;min-height:48px;font-weight:600;box-shadow:0 3px 0 var(--line)}
+button:active:enabled{transform:translateY(3px);box-shadow:none}
+button:disabled{cursor:default;box-shadow:none;color:var(--ink)}
+.go{background:var(--acc);color:var(--on);border-color:var(--acc);text-align:center!important}
+.go:disabled{display:none}
+.stack button.gekozen{background:var(--soft);border-color:var(--acc)}
+.stack button.juist{background:var(--mint);border-color:var(--mintline)}
+.stack button.juist::after{content:" ✓"}
+.chips button{border-radius:99px;padding:8px 14px}
+.chips button::before{content:attr(data-e) " "}
+.chips button[aria-pressed=true]{background:var(--soft);color:var(--ink);border-color:var(--acc)}
+.chips button[aria-pressed=true]::after{content:" ✓"}
+.chips button[aria-pressed=false]{background:transparent;color:var(--mute);border-style:dashed;box-shadow:none}
+.res{border-top:3px dashed var(--sun)}
+.good{color:var(--acc);font-size:1.15rem}
+details{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 14px;margin:8px 0}
+footer{text-align:center}
+footer::after{content:"🌷 🐌 🌼 🐞 🌷";display:block;font-size:1.5rem;margin-top:10px}
+.feest{position:fixed;left:50%;top:45%;pointer-events:none;font-size:26px;opacity:0;z-index:9}
+@media (prefers-reduced-motion:no-preference){
+ button{transition:transform .1s,box-shadow .1s}
+ .maatje{animation:wiebel 1.6s ease-in-out 2}
+ .maatje.blij{animation:hop .5s ease-out 3}
+ .res{animation:op .35s ease-out}
+ .feest{animation:vlieg 1.1s ease-out forwards}
+}
+@keyframes wiebel{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+@keyframes hop{40%{transform:translateY(-14px) rotate(8deg)}}
+@keyframes op{from{opacity:0;transform:translateY(8px)}}
+@keyframes vlieg{0%{opacity:1;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.2)}}
+
+.klein{font-size:.85rem;min-height:36px;padding:6px 12px;font-weight:500}
+#card{scroll-margin-top:48px}
 </style></head><body><main>
 <h1>Hoe werkt dat?</h1>
 <p class="kind">Elke dag een klein weetje om blij van te worden. Raad maar, fout bestaat niet echt.</p>
@@ -36,58 +82,70 @@ footer{color:var(--mute);font-size:.85rem;margin-top:14px}
 <div class="chips" id="chips" role="group" aria-label="Interesses"></div>
 <h2 style="margin-top:24px">Mijn lievelingsweetjes</h2>
 <div id="saved"></div>
-<footer>Je keuzes en score blijven in deze browser.</footer>
+<footer>Je keuzes en bewaarde weetjes blijven op dit toestel.</footer>
 </main>
 <script>
 const T=['Dieren','Natuur','Lichaam','Techniek','Muziek','Water en kaarten','Geschiedenis'],GAP=[1,3,7,21,60];
+const M={'Dieren':'🦊','Natuur':'🦔','Lichaam':'🐨','Techniek':'🐝','Muziek':'🐸','Water en kaarten':'🦆','Geschiedenis':'🐢'};
+function feest(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ for(let i=0;i<14;i++){const s=document.createElement('span'),a=i/14*2*Math.PI;s.className='feest';s.textContent=['💛','🌸','✨','🐾'][i%4];s.setAttribute('aria-hidden','true');
+  s.style.setProperty('--x',Math.cos(a)*150+'px');s.style.setProperty('--y',Math.sin(a)*190+'px');document.body.append(s);setTimeout(()=>s.remove(),1200)}}
 let Q=[],st={on:[...T],r:{},fav:[]},cur;
 try{Object.assign(st,JSON.parse(localStorage.getItem('weetjes')||'{}'))}catch(e){}
 if(!st.dieren){st.dieren=1;if(!st.on.includes('Dieren'))st.on.push('Dieren')}
+if(!Array.isArray(st.on))st.on=['Dieren','Natuur','Lichaam','Techniek','Muziek','Water en kaarten','Geschiedenis'];if(!Array.isArray(st.fav))st.fav=[];if(!st.r||typeof st.r!=='object')st.r={};
 const save=()=>{try{localStorage.setItem('weetjes',JSON.stringify(st))}catch(e){}};
 const $=i=>document.getElementById(i);
 function el(t,txt,cls){const e=document.createElement(t);if(txt)e.textContent=txt;if(cls)e.className=cls;return e}
 const btn=(t,f,cls)=>{const b=el('button',t,cls);b.onclick=f;return b};
 const link=q=>{const a=el('a',q.bron.naam,'link');a.href=q.bron.url;a.target='_blank';a.rel='noopener';return a};
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const day=(plus=0)=>new Date(Date.now()+plus*864e5).toLocaleDateString('sv',{timeZone:'Europe/Amsterdam'});
-const daily=()=>Q[((Math.round((Date.parse(day())-Date.parse('2026-12-31'))/864e5)%Q.length)+Q.length)%Q.length];
+const day=(plus=0)=>new Date(Date.parse(new Date(Date.now()).toLocaleDateString('sv',{timeZone:'Europe/Amsterdam'}))+plus*864e5).toISOString().slice(0,10);
+const daily=(plus=0)=>Q[((Math.round((Date.parse(day(plus))-Date.parse('2026-12-31'))/864e5)%Q.length)+Q.length)%Q.length];
+const soon=q=>[0,1,2,3,4,5,6,7].some(i=>daily(i)===q);
 const due=()=>Q.filter(q=>st.r[q.id]&&st.r[q.id].due<=day());
-const fresh=()=>Q.filter(q=>st.on.includes(q.t)&&!st.r[q.id]&&q!==daily());
-function side(){$('chips').textContent='';T.forEach(n=>{const b=btn(n,()=>{st.on=st.on.includes(n)?st.on.filter(x=>x!==n):[...st.on,n];save();side()});b.setAttribute('aria-pressed',st.on.includes(n));$('chips').append(b)});
+const fresh=()=>Q.filter(q=>st.on.includes(q.t)&&!st.r[q.id]&&!soon(q));
+const go=q=>{show(q);$('card').scrollIntoView()};
+function side(){$('chips').textContent='';T.forEach(n=>{const b=btn(n,()=>{st.on=st.on.includes(n)?st.on.filter(x=>x!==n):[...st.on,n];save();side();[...$('chips').children].find(x=>x.textContent===n)?.focus()});b.setAttribute('aria-pressed',st.on.includes(n));b.dataset.e=M[n];$('chips').append(b)});
  const x=$('extra');x.textContent='';const d=due(),f=fresh();
- if(d.length)x.append(btn('Weet je deze nog? ('+d.length+')',()=>show(d[0]),'go'));
- if(f.length)x.append(btn('Nog een nieuw weetje',()=>show(mix(f)[0])));
- if(cur!==daily())x.append(btn('Terug naar vandaag',()=>show(daily())));
- const s=$('saved');s.textContent='';const v=Q.filter(q=>st.fav.includes(q.id));
+ 
+ if(f.length)x.append(btn('Nog een nieuw weetje',()=>go(mix(f)[0]),'go'));
+ if(d.length&&d[0]!==cur)x.append(btn('Een oudje ophalen 🌷',()=>go(d[0])));
+ if(cur!==daily())x.append(btn('Terug naar vandaag',()=>go(daily())));
+ const s=$('saved'),open=[...s.querySelectorAll('details[open]')].map(x=>x.dataset.id);s.textContent='';const v=Q.filter(q=>st.fav.includes(q.id));
  if(!v.length)s.append(el('p','Weetjes die je bewaart, komen hier te staan.','kind'));
- v.forEach(q=>{const d=el('details');d.append(el('summary',q.q),el('p',q.info+' '+q.more),link(q));s.append(d)})}
+ v.forEach(q=>{const d=el('details');d.dataset.id=q.id;d.open=open.includes(q.id);d.append(el('summary',q.q),el('p',q.info+' '+q.more),link(q));s.append(d)})}
 function show(q){cur=q;const c=$('card');c.textContent='';
  const rec=st.r[q.id],done=rec&&rec.at===day(),box=el('div',null,'stack'),res=el('div');res.setAttribute('aria-live','polite');
- c.append(el('div',(q.t==='Dieren'?'🐾 ':'')+(q===daily()?'Vandaag · ':rec&&!done?'Weet je nog? · ':'')+q.t,'kind'),el('h2',q.q),box,res);
+ const maatje=el('div',M[q.t]||'🐾','maatje');maatje.setAttribute('aria-hidden','true');
+ c.append(maatje,el('div',(q===daily()?'Vandaag · ':rec&&!done?'Weet je nog? · ':'')+q.t,'kind'),el('h2',q.q),box,res);
  const after=(msg,good)=>{box.querySelectorAll('button,input').forEach(x=>x.disabled=true);
-  res.className='res';res.append(el('strong',msg,'good'),el('p',q.info),el('p',q.more));
+  box.querySelector('[data-k="'+q.ok+'"]')?.classList.add('juist');res.className='res';res.append(el('strong',msg,'good'),el('p',q.info),el('p',q.more));
   if(q.order)q.order.forEach((x,i)=>res.append(el('p',(i+1)+'. '+x[0]+', '+x[1])));
-  res.append(el('span','Bron:','kind'),link(q),el('p','Deel dit vandaag met iemand, dan onthoud je het ook beter.','kind'));
+  res.append(el('span','Bron:','kind'),link(q),el('p','Leuk om aan iemand door te vertellen.','kind'));
   const fav=btn('',()=>{st.fav=st.fav.includes(q.id)?st.fav.filter(x=>x!==q.id):[...st.fav,q.id];save();label();side()});
   const label=()=>fav.textContent=st.fav.includes(q.id)?'★ Bewaard':'☆ Dit verraste me, bewaar';label();res.append(fav)};
- const answer=(msg,good)=>{const n=good?Math.min((st.r[q.id]?.n??-1)+1,GAP.length-1):0;st.r[q.id]={n,ok:good,at:day(),due:day(GAP[n])};save();after(msg,good);side()};
- if(q.opts)mix(q.opts.map((o,k)=>[o,k])).forEach(([o,k])=>box.append(btn(o,()=>answer(k===q.ok?'Ja, klopt! 🌷':'Leuk geprobeerd! Het is: '+q.opts[q.ok],k===q.ok))));
+ const answer=(msg,good,k)=>{const n=good?Math.min((st.r[q.id]?.n??-1)+1,GAP.length-1):0;st.r[q.id]={n,ok:good,at:day(),due:day(GAP[n]),k};save();after(msg,good);side();maatje.classList.add('blij');if(good)feest()};
+ if(q.opts)mix(q.opts.map((o,k)=>[o,k])).forEach(([o,k])=>{const b=btn(o,()=>{b.classList.add('gekozen');answer(k===q.ok?'Ja, klopt! 🌷':'Leuk geprobeerd!',k===q.ok,k)});b.dataset.k=k;box.append(b)});
  if('guess' in q){const r=el('input'),o=el('strong','50%');r.type='range';r.id='gok';r.min=0;r.max=100;r.value=50;r.setAttribute('aria-label','Jouw schatting in procenten');r.oninput=()=>o.textContent=r.value+'%';
   box.append(o,r,btn('Dit is mijn gok',()=>{const x=Math.abs(r.value-q.guess);answer(x<=5?'Wauw, heel dichtbij! 🌷':'Mooie gok!',x<=5)},'go'))}
  if(q.order){const names=q.order.map(x=>x[0]),order=mix(names);let pick=[];
   const draw=()=>{box.textContent='';order.forEach(n=>{const k=pick.indexOf(n);box.append(btn((k<0?'○':k+1+'.')+'  '+n,()=>{k<0?pick.push(n):pick.splice(k,1);draw();if(pick.length===names.length){const good=pick.every((p,i)=>p===names[i]);answer(good?'Helemaal goed!':'Dit is de goede volgorde:',good)}}))})};draw()}
+ if(done)box.querySelector('[data-k="'+rec.k+'"]')?.classList.add('gekozen');
  if(done)after('Deze had je vandaag al. Nog even nagenieten 🌷',true);
  side()}
 async function meld(){const m=$('meld'),t=$('meldtxt');m.textContent='';
- if(!('serviceWorker' in navigator)||!('PushManager' in window)){t.textContent=/iPhone|iPad/.test(navigator.userAgent)?'Voor een dagelijkse melding: tik in Safari op Deel, dan "Zet op beginscherm", en open de app vanaf je beginscherm.':'Deze browser kan geen meldingen ontvangen.';return}
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)){t.textContent=/iPhone|iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'Voor een dagelijkse melding: tik in Safari op Deel, dan "Zet op beginscherm", en open de app vanaf je beginscherm.':'Deze browser kan geen meldingen ontvangen.';return}
  let reg,sub;try{reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;sub=await reg.pushManager.getSubscription()}catch(e){t.textContent='Meldingen aanzetten lukt niet in deze browser. Open de app op je telefoon in Chrome of Safari.';return}
  const post=(p,s)=>fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:s.endpoint})}).then(r=>{if(!r.ok)throw new Error(r.status)});
  const fail=()=>t.textContent='Dat lukte niet. Controleer of meldingen zijn toegestaan en probeer het opnieuw.';
  if(sub){post('/subscribe',sub).catch(fail);
-  m.append(btn('Stuur een testmelding',()=>post('/test',sub).then(()=>t.textContent='Verstuurd. Hij komt zo binnen.').catch(()=>t.textContent='Testen kan één keer per minuut.')),btn('Zet de dagelijkse melding uit',async()=>{await post('/unsubscribe',sub).catch(()=>{});await sub.unsubscribe();t.textContent='Melding staat uit.';meld()}))}
+  m.append(el('p','✓ Elke ochtend om 8:00 krijg je een vraag.','kind'),btn('Stuur een testmelding',()=>post('/test',sub).then(()=>t.textContent='Verstuurd. Hij komt zo binnen.').catch(e=>t.textContent=e.message==='429'?'Testen kan één keer per minuut.':'De testmelding versturen lukte niet. Probeer het later nog eens.'),'klein'),btn('Melding uitzetten',async()=>{await post('/unsubscribe',sub).catch(()=>{});await sub.unsubscribe();t.textContent='Melding staat uit.';meld()},'klein'))}
  else m.append(btn('Zet de dagelijkse melding aan (8:00)',async()=>{try{if(await Notification.requestPermission()!=='granted')return fail();
   const key=await(await fetch('/key')).text();
   const s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
-  await post('/subscribe',s);t.textContent='Gelukt. Elke ochtend om 8:00 krijg je een vraag.';meld()}catch(e){fail()}},'go'))}
+  await post('/subscribe',s);t.textContent='Gelukt!';meld()}catch(e){fail()}},'go'))}
+let shown=day();const nieuweDag=()=>{if(Q.length&&!document.hidden&&day()!==shown){shown=day();show(daily())}};
+document.addEventListener('visibilitychange',nieuweDag);setInterval(nieuweDag,60000);
 fetch('/weetjes.json').then(r=>r.json()).then(a=>{Q=a;show(daily());meld()}).catch(()=>$('card').append(el('p','De weetjes laden niet. Vernieuw de pagina.')));
 </script></body></html>

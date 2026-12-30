@@ -53,15 +53,15 @@
  {
   "id": "tech-magnetron",
   "t": "Techniek",
-  "q": "Welke eigenschap van watermoleculen maakt dat een magnetron ze zo goed in beweging krijgt?",
+  "q": "Waardoor kan een magnetron watermoleculen zo goed laten bewegen?",
   "opts": [
    "Ze hebben een positieve en een negatieve kant",
    "Ze zijn magnetisch als ijzer",
    "Ze zijn radioactief"
   ],
   "ok": 0,
-  "info": "Water is polair: het molecuul heeft een licht positieve en een licht negatieve kant.",
-  "more": "Het wisselende elektrische veld van de microgolven trekt steeds aan die twee kanten, zodat de moleculen heen en weer draaien. Die beweging is warmte.",
+  "info": "Water heeft een beetje een plus-kant en een min-kant.",
+  "more": "De magnetron trekt daar steeds aan, zodat de moleculen heen en weer draaien. Dat gewiebel is warmte.",
   "bron": {
    "naam": "Wikipedia: Magnetron (oven)",
    "url": "https://nl.wikipedia.org/wiki/Magnetron_(oven)"
@@ -78,11 +78,11 @@
    "De grote decime"
   ],
   "ok": 2,
-  "info": "Een klarinet blaast over in de duodecime.",
-  "more": "De cilindrische buis is aan de rietkant akoestisch gesloten en versterkt daardoor vooral de oneven harmonischen. De eerstvolgende is de derde: een octaaf plus een kwint.",
+  "info": "De duodecime: een octaaf plus een kwint.",
+  "more": "De buis is overal ongeveer even wijd en bij het riet ‘dicht’. Daardoor slaat de klarinet een boventoon over.",
   "bron": {
-   "naam": "Wikipedia: Klarinet",
-   "url": "https://nl.wikipedia.org/wiki/Klarinettist"
+   "naam": "Universiteit Utrecht: Muziekinstrumenten, rietinstrumenten",
+   "url": "https://muziekinstrumenten.sites.uu.nl/wp-content/uploads/sites/419/2018/07/Muziekinstrumenten-08-Rietinstrumenten.pdf"
   }
  },
  {
@@ -90,16 +90,16 @@
   "t": "Dieren",
   "q": "Wat brengt een ezelspinguïn mee voor het nest?",
   "opts": [
-   "Een veertje",
+   "Een sneeuwbal",
    "Een kiezelsteentje",
-   "Een schelp"
+   "Een ijsklontje"
   ],
   "ok": 1,
   "info": "Een kiezelsteentje.",
   "more": "Met steentjes bouwen ze hun nest, zodat de eieren niet op de koude grond liggen.",
   "bron": {
-   "naam": "BBC Wildlife: Why do penguins give stones to each other?",
-   "url": "https://www.magzter.com/nl/stories/animals-pets/BBC-Wildlife/WHY-DO-PENGUINS-GIVE-STONES-TO-EACH-OTHER"
+   "naam": "BBC Wildlife (Discover Wildlife): Do penguins really ‘propose’ with pebbles?",
+   "url": "https://www.discoverwildlife.com/animal-facts/birds/why-do-penguins-give-stones-to-each-other"
   }
  },
  {
@@ -183,8 +183,8 @@
   "info": "Kippenvel is een restant van de isolerende werking van lichaamshaar.",
   "more": "Kleine spiertjes zetten elk haartje rechtop. Bij een dichte vacht houdt dat warmte vast, maar daarvoor hebben wij te weinig haar.",
   "bron": {
-   "naam": "Wikipedia: Haar (zoogdier)",
-   "url": "https://nl.wikipedia.org/wiki/Haar_(zoogdier)"
+   "naam": "MAX Vandaag: Kippenvel, wat is het en waarom krijgt u het?",
+   "url": "https://www.maxvandaag.nl/sessies/themas/gezondheid-sport/kippenvel-wat-is-het-precies-en-waarom-krijgt-u-het-soms-onverwacht/"
   }
  },
  {
@@ -214,8 +214,8 @@
    "De trilling van de koperen ketel zelf"
   ],
   "ok": 1,
-  "info": "Niet de laagste trilling, maar die met een knooplijn dwars over het vel geeft de toon.",
-  "more": "Deeltonen op ongeveer anderhalf keer en twee keer die frequentie (kwint en octaaf) ondersteunen de toonhoogte. Daarom klinkt een pauk veel duidelijker gestemd dan de meeste trommels.",
+  "info": "Niet de laagste trilling, maar die waarbij de twee helften om en om bewegen.",
+  "more": "Boventonen op ongeveer een kwint en een octaaf helpen mee. Daarom klinkt een pauk zo duidelijk gestemd.",
   "bron": {
    "naam": "Fastl & Fleischer, TU/UniBw München: over paukenklanken (Duits)",
    "url": "https://mediatum.ub.tum.de/doc/821296/898437.pdf"
@@ -335,8 +335,8 @@
    "Hij zet warmte om in elektriciteit"
   ],
   "ok": 1,
-  "info": "Een koelkast is een warmtepomp: hij haalt warmte uit de binnenruimte en geeft die buiten af.",
-  "more": "Binnen verdampt een koudemiddel en neemt daarbij warmte op. Na samenpersen wordt het buiten weer vloeibaar en staat het die warmte af.",
+  "info": "Hij haalt warmte uit de koelkast en geeft die buiten af.",
+  "more": "Daarom voelt het aan de achterkant of zijkant vaak lekker warm.",
   "bron": {
    "naam": "Wikipedia: Koelkast",
    "url": "https://nl.wikipedia.org/wiki/Koelkast"
@@ -352,8 +352,8 @@
    "a'' (880 Hz)"
   ],
   "ok": 0,
-  "info": "De verschiltoon of Tartini-toon: 660 − 440 = 220 Hz.",
-  "more": "Die toon wordt door geen van beide spelers gespeeld; hij ontstaat in je waarneming. Omdat hij verschuift zodra het interval niet zuiver is, verraadt hij de intonatie.",
+  "info": "De lage a: een spooktoon die niemand speelt.",
+  "more": "Hij heet de Tartini-toon: 660 − 440 = 220 Hz. Klinkt hij vals, dan is het interval niet zuiver.",
   "bron": {
    "naam": "Wikipedia: Verschiltoon",
    "url": "https://nl.wikipedia.org/wiki/Verschiltoon"
@@ -379,18 +379,18 @@
  {
   "id": "qwerty",
   "t": "Geschiedenis",
-  "q": "Waarom staan de letters op een toetsenbord niet op alfabetische volgorde, maar als QWERTY?",
+  "q": "Waar komt de QWERTY-indeling van je toetsenbord vandaan?",
   "opts": [
-   "Om de letters van het woord 'typewriter' te verbergen",
-   "Om beginners het typen makkelijker te maken",
-   "Om vastlopende hamertjes in typemachines te voorkomen"
+   "Van de telefoon",
+   "Van de rekenmachine",
+   "Van de typemachine"
   ],
   "ok": 2,
-  "info": "De gangbare uitleg: zo raakten de hamertjes van een typemachine minder snel klem. Historici discussiëren nog over de precieze reden.",
-  "more": "Letters die vaak na elkaar komen, werden zo geplaatst dat je ze minder makkelijk vlak na elkaar aansloeg. Computers namen de indeling gewoon over.",
+  "info": "Van de typemachine.",
+  "more": "De eerste typemachines stonden nog op alfabet, maar dat duurde niet lang.",
   "bron": {
-   "naam": "Wikipedia: Toetsenbord (computer)",
-   "url": "https://nl.wikipedia.org/wiki/Toetsenbord_(computer)"
+   "naam": "Schooltv: Waarom begint het toetsenbord met qwerty?",
+   "url": "https://schooltv.nl/video-item/clipphanger-waarom-begint-het-toetsenbord-met-qwerty"
   }
  },
  {
@@ -424,8 +424,8 @@
   "info": "Bij vocht gaan de schubben dicht, bij droogte weer open.",
   "more": "De schubben zijn hygroscopisch: ze reageren op vocht en bewegen daardoor vanzelf.",
   "bron": {
-   "naam": "Wikipedia: Kegelvrucht (naaldboom)",
-   "url": "https://nl.wikipedia.org/wiki/Kegelvrucht_(naaldboom)"
+   "naam": "Universiteit Freiburg: How pine cone scales move (Engels)",
+   "url": "https://www.bio.uni-freiburg.de/news/20220531-speck-en"
   }
  },
  {
@@ -440,7 +440,7 @@
   ],
   "ok": 3,
   "info": "Een volgroeide rode bloedcel heeft geen celkern.",
-  "more": "De kern wordt tijdens de aanmaak in het beenmerg uitgestoten. Zonder kern kan de cel niet meer delen; hij gaat ongeveer 120 dagen mee.",
+  "more": "Die raakt hij kwijt terwijl hij in je beenmerg wordt gemaakt.",
   "bron": {
    "naam": "Wikipedia: Rode bloedcel",
    "url": "https://nl.wikipedia.org/wiki/Rode_bloedcel"
@@ -457,8 +457,8 @@
    "De camera kijkt door de vlek heen"
   ],
   "ok": 2,
-  "info": "De code bevat extra gegevens waarmee ontbrekende stukken worden teruggerekend (Reed-Solomon).",
-  "more": "Bij het maken kies je een van vier correctieniveaus; op het hoogste is tot ongeveer 30% van de gegevens te herstellen, ten koste van opslagruimte.",
+  "info": "Er zit reserve-informatie in, waarmee ontbrekende stukjes worden teruggerekend.",
+  "more": "Op het sterkste niveau mag er ongeveer 30% verloren gaan.",
   "bron": {
    "naam": "ID.nl: Hoe werkt een QR-code?",
    "url": "https://id.nl/huis-en-entertainment/mobiel/smartphone-en-tablet/hoe-werkt-een-qr-code-van-zwarte-blokjes-tot-zelf-maken-en-veilig-scannen"
@@ -474,8 +474,8 @@
    "Er verandert niets"
   ],
   "ok": 1,
-  "info": "Combinaties klinken te hoog, omdat de extra buis samen net te kort is.",
-  "more": "Elk ventiel is bemeten op de buis zonder andere ventielen, maar een halve toon vraagt een percentage van de totale lengte. Triggers of een compensatiesysteem, zoals op veel eufoniums en tuba's, voegen de ontbrekende buis toe.",
+  "info": "De toon wordt iets te hoog: de extra buis is samen net te kort.",
+  "more": "Veel eufoniums en tuba's lossen dat op met een compensatiesysteem.",
   "bron": {
    "naam": "Wikipedia: Ventiel (muziek)",
    "url": "https://nl.wikipedia.org/wiki/Ventiel_(muziek)"
@@ -492,25 +492,24 @@
   ],
   "ok": 0,
   "info": "Koeien hebben een soort beste vriendinnen.",
-  "more": "Met hun vaste maatje erbij zijn ze minder gestrest dan alleen of naast een onbekende koe.",
+  "more": "Is hun vaste maatje erbij, dan blijft hun hart rustiger dan naast een andere koe.",
   "bron": {
-   "naam": "A-Z Animals: cows and their besties",
-   "url": "https://a-z-animals.com/articles/the-pasture-bffs-why-cows-get-stressed-when-separated-from-their-besties/"
+   "naam": "McLennan, University of Northampton: vriendschap bij melkkoeien (proefschrift, Engels)",
+   "url": "https://core.ac.uk/download/19509063.pdf"
   }
  },
  {
   "id": "kwel",
   "t": "Water en kaarten",
-  "q": "Hoe heet grondwater dat onder druk vanzelf uit de bodem omhoog komt?",
+  "q": "Hoe heet grondwater dat vanzelf uit de bodem omhoog komt borrelen?",
   "opts": [
-   "Wel",
-   "Drang",
+   "Eb",
    "Kwel",
-   "Zijg"
+   "Dauw"
   ],
-  "ok": 2,
+  "ok": 1,
   "info": "Dat heet kwel.",
-  "more": "Water zakt op hoger gelegen plekken de grond in en wordt in lager gelegen land, zoals een diepe polder, weer omhoog geduwd.",
+  "more": "Het zakt op een hogere plek de grond in en duikt in lager land, zoals een polder, weer op.",
   "bron": {
    "naam": "Wikipedia: Kwel",
    "url": "https://nl.wikipedia.org/wiki/Kwel"
@@ -519,15 +518,15 @@
  {
   "id": "braille",
   "t": "Geschiedenis",
-  "q": "Het brailleschrift bouwt voort op een eerder systeem van voelbare tekens. Waarvoor was dat bedacht?",
+  "q": "Hoe oud was Louis Braille ongeveer toen hij zijn puntjesschrift af had?",
   "opts": [
-   "Voor soldaten die in het donker berichten moesten lezen",
-   "Voor kooplieden die prijzen geheim wilden houden",
-   "Voor wevers die patronen moesten onthouden"
+   "Nog maar een tiener",
+   "Rond de veertig",
+   "Al met pensioen"
   ],
   "ok": 0,
-  "info": "Voor het Franse leger, als 'nachtschrift'.",
-  "more": "Charles Barbier bedacht het zodat berichten zonder licht gelezen konden worden. De jonge Louis Braille maakte er als tiener een veel handiger systeem van met cellen van zes punten.",
+  "info": "Hij was pas 15.",
+  "more": "Hij oefende zelfs in de vakantie, zittend op een heuvel met prikpen en papier.",
   "bron": {
    "naam": "National Geographic: How Louis Braille revolutionized a writing system",
    "url": "https://www.nationalgeographic.com/history/article/louis-braille-writing-system-creator"
@@ -536,15 +535,15 @@
  {
   "id": "n-mycorrhiza",
   "t": "Natuur",
-  "q": "Wat krijgt een schimmel aan de wortels van een plant terug voor het aanleveren van mineralen?",
+  "q": "Veel schimmels en planten helpen elkaar. Wat krijgt de schimmel van de plant?",
   "opts": [
    "Zonlicht",
-   "Suikers uit fotosynthese",
-   "Zuurstof uit de bloemen"
+   "Suikers",
+   "Bloemblaadjes"
   ],
   "ok": 1,
-  "info": "De plant betaalt met producten van haar fotosynthese.",
-  "more": "De fijn vertakte schimmeldraden halen veel beter mineralen uit de bodem dan de plant zelf. Deze samenwerking heet mycorrhiza.",
+  "info": "Suikers: een zoet bedankje.",
+  "more": "In ruil helpen de fijne schimmeldraden de plant om mineralen uit de bodem te halen.",
   "bron": {
    "naam": "Wikipedia: Ascomyceten",
    "url": "https://nl.wikipedia.org/wiki/Ascomyceten"
@@ -624,7 +623,7 @@
   "q": "Welk percentage van het Nederlandse landoppervlak ligt onder NAP?",
   "guess": 26,
   "info": "Ongeveer 26%.",
-  "more": "Een veel groter deel kan overstromen, omdat ook land boven NAP door rivieren onder water kan komen te staan.",
+  "more": "Dankzij dijken en gemalen houden we daar toch droge voeten.",
   "bron": {
    "naam": "PBL: correctie over overstromingsrisico Nederland",
    "url": "https://www.pbl.nl/node/1844"
