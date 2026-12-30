@@ -96,7 +96,7 @@
   ],
   "ok": 0,
   "info": "Meestal de ontvanger.",
-  "more": "Wie een brief weigerde of verhuisd was, betaalde niet. Rowland Hill bedacht in 1837 dat de afzender vooraf moest betalen; in 1840 verscheen de eerste postzegel.",
+  "more": "Wie een brief weigerde of verhuisd was, betaalde niet. Rowland Hill bedacht daarom dat de afzender vooraf moest betalen, en zo kwam de postzegel er.",
   "bron": {
    "naam": "Wikipedia: Postzegel",
    "url": "https://nl.wikipedia.org/wiki/Postzegel"
@@ -199,7 +199,7 @@
   ],
   "ok": 1,
   "info": "Van een Latijnse hymne: Ut queant laxis.",
-  "more": "Guido van Arezzo gebruikte dit in de 11e eeuw als geheugensteun voor zangers: de regels van het lied beginnen steeds een toon hoger.",
+  "more": "Guido van Arezzo gebruikte dit lang geleden als geheugensteun voor zangers: de regels van het lied beginnen steeds een toon hoger.",
   "bron": {
    "naam": "Wikipedia: Guidonische lettergrepen",
    "url": "https://nl.wikipedia.org/wiki/Guidonische_lettergrepen"
@@ -487,40 +487,11 @@
   "t": "Water en kaarten",
   "q": "Welk percentage van het Nederlandse landoppervlak ligt onder NAP?",
   "guess": 26,
-  "info": "Ongeveer 26% (cijfer van het PBL van rond 2010).",
+  "info": "Ongeveer 26%.",
   "more": "Een veel groter deel kan overstromen, omdat ook land boven NAP door rivieren onder water kan komen te staan.",
   "bron": {
    "naam": "PBL: correctie over overstromingsrisico Nederland",
    "url": "https://www.pbl.nl/node/1844"
-  }
- },
- {
-  "id": "kalender-volgorde",
-  "t": "Geschiedenis",
-  "q": "Zet deze momenten uit de geschiedenis van onze kalender in de juiste volgorde.",
-  "order": [
-   [
-    "Julius Caesar wil om de vier jaar een schrikkeljaar invoeren",
-    "vanaf 46 v.Chr.: het begin van de juliaanse kalender."
-   ],
-   [
-    "Paus Gregorius XIII slaat tien dagen over",
-    "1582: na 4 oktober volgde direct 15 oktober."
-   ],
-   [
-    "Zweden krijgt een 30 februari",
-    "1712: een extra dag om uit een kalenderverwarring te komen."
-   ],
-   [
-    "Griekenland stapt over op de gregoriaanse kalender",
-    "1923: ruim drie eeuwen na de invoering."
-   ]
-  ],
-  "info": "Caesar, Gregorius, de Zweedse 30 februari en dan Griekenland.",
-  "more": "De juliaanse kalender liep langzaam uit de pas met de seizoenen. De nieuwe regel slaat daarom sommige schrikkeljaren over.",
-  "bron": {
-   "naam": "Koninklijke Sterrenwacht van België: de gregoriaanse kalenderhervorming",
-   "url": "https://robinfo.oma.be/nl/faq/wat-is-de-gregoriaanse-kalenderhervorming/"
   }
  }
 ]
