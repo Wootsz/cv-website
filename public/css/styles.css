@@ -10,15 +10,22 @@
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --measure: 44rem;
+  --tok-a: #8a2c1f;
+  --tok-b: #1f5a8a;
+  --tok-c: #3d7a2e;
 }
+/* Fallback without JavaScript; otherwise css/themes.css decides via data-theme. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --paper: #171615;
     --ink: #ebe7df;
     --muted: #a39d93;
     --rule: #34312d;
     --accent: #e08a72;
     --accent-soft: #2b211e;
+    --tok-a: #e08a72;
+    --tok-b: #7fb3e0;
+    --tok-c: #9ccf86;
   }
 }
 
@@ -63,7 +70,7 @@ a:hover { text-decoration-thickness: 2px; }
 .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--ink); }
 .site-nav a[aria-current="page"] { border-bottom: 1px solid var(--accent); }
 
-.lang-toggle {
+.lang-toggle, .theme-select {
   font: inherit;
   font-size: .8rem;
   letter-spacing: .06em;
@@ -74,8 +81,15 @@ a:hover { text-decoration-thickness: 2px; }
   color: var(--muted);
   cursor: pointer;
 }
-.lang-toggle:hover { color: var(--ink); border-color: var(--muted); }
+.theme-select option { background: var(--paper); color: var(--ink); }
+.lang-toggle:hover, .theme-select:hover { color: var(--ink); border-color: var(--muted); }
 .lang-toggle b { color: var(--ink); font-weight: 600; }
+
+@media (max-width: 34rem) {
+  .site-nav { gap: .5rem .65rem; }
+  .theme-select { padding-inline: .3rem 0; }
+  .lang-toggle { padding-inline: .45rem; }
+}
 
 /* ---------- Main ---------- */
 main { max-width: var(--measure); margin: 0 auto; padding: 0 1.25rem 4rem; }
@@ -99,6 +113,20 @@ main { max-width: var(--measure); margin: 0 auto; padding: 0 1.25rem 4rem; }
 .hero .meta { font-family: var(--sans); font-size: .88rem; color: var(--muted); margin: 0; display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; }
 .hero .meta a { color: var(--muted); }
 .hero .meta a:hover { color: var(--accent); }
+
+.download { margin: 1.25rem 0 0; }
+.button {
+  display: inline-block;
+  font-family: var(--sans);
+  font-size: .88rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--accent);
+  color: var(--paper);
+  border-radius: 999px;
+  padding: .4rem 1.1rem;
+}
+.button:hover { filter: brightness(1.12); }
 
 .portrait { position: relative; width: 8.5rem; height: 8.5rem; border-radius: 50%; overflow: hidden; background: var(--accent-soft); display: grid; place-items: center; }
 .portrait img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -178,10 +206,21 @@ section > h2 {
 }
 .site-footer a { color: var(--muted); }
 
+/* Also used for the downloadable PDF: see scripts/make-pdf.mjs */
+@page { size: A4; margin: 15mm 16mm; }
 @media print {
-  .site-header nav, .lang-toggle, .callout, .site-footer, .skip { display: none !important; }
-  body { background: #fff; color: #000; font-size: 11pt; }
-  .hero { padding-top: 0; }
-  a { color: inherit; text-decoration: none; }
-  section { break-inside: avoid-page; }
+  html { font-size: 13.8px; }
+  .site-header, .download, .callout, .site-footer, .skip { display: none !important; }
+  body { background: #fff; color: #000; font-size: 9.75pt; line-height: 1.42; }
+  main { max-width: none; padding: 0; }
+  .hero { padding: 0 0 1rem; }
+  .hero .role { margin-bottom: .6rem; }
+  .portrait:not(:has(img)) { display: none; }
+  section { padding: 1.3rem 0 0; }
+  section > h2 { margin-bottom: .7rem; break-after: avoid; letter-spacing: 0; font-size: .85rem; } /* spaced letters confuse CV scanners */
+  .skills { break-before: page; }
+  .skills h3 { margin: .7rem 0 .35rem; break-after: avoid; }
+  .lede { font-size: 1.05rem; }
+  .entry { padding-bottom: .9rem; break-inside: avoid; }
+  .tags { break-inside: avoid; }
 }

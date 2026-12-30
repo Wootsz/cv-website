@@ -1,0 +1,195 @@
+/* Themes. <html data-theme="..."> is set by the inline script in each page's
+   <head>; js/themes.js draws the scenery for sunny, nature and ocean.
+   "normal" uses the default colours from styles.css. */
+
+html { color-scheme: light dark; } /* without JavaScript, follow the system */
+html[data-theme] { color-scheme: light; }
+html[data-theme="dark"], html[data-theme="ocean"] { color-scheme: dark; }
+html:not([data-theme]) .theme-select { display: none; }
+
+html[data-theme="dark"] {
+  --paper: #171615;
+  --ink: #ebe7df;
+  --muted: #a39d93;
+  --rule: #34312d;
+  --accent: #e08a72;
+  --accent-soft: #2b211e;
+  --tok-a: #e08a72;
+  --tok-b: #7fb3e0;
+  --tok-c: #9ccf86;
+}
+
+html[data-theme="sunny"] {
+  --paper: #fffaf0;
+  --ink: #33260f;
+  --muted: #6b5631;
+  --rule: #efd9a8;
+  --accent: #a34100;
+  --accent-soft: #ffedc4;
+  --backdrop: linear-gradient(#6cc3f2 0%, #b5e2f7 40%, #fff0c0 75%, #ffdf8a 100%);
+  --panel: rgb(255 250 240 / .93);
+}
+
+html[data-theme="nature"] {
+  --paper: #f7fbf0;
+  --ink: #1b2a1a;
+  --muted: #4b6045;
+  --rule: #cbdcbe;
+  --accent: #276a2c;
+  --accent-soft: #e0efd4;
+  --backdrop: linear-gradient(#dff2d0 0%, #b9dfa6 50%, #7fba72 100%);
+  --panel: rgb(247 251 240 / .93);
+}
+
+html[data-theme="ocean"] {
+  --paper: #06283d;
+  --ink: #e6f6fb;
+  --muted: #a6cbd9;
+  --rule: #235570;
+  --accent: #72e2d4;
+  --accent-soft: #0f3f59;
+  --tok-a: #ff9f87;
+  --tok-b: #8cc8f5;
+  --tok-c: #a9e08f;
+  --backdrop: linear-gradient(#2fb4d3 0%, #0f7ba8 30%, #0a4a78 65%, #062a4d 100%);
+  --panel: rgb(6 40 61 / .95);
+}
+
+/* ---------- Scenery: backdrop < scene < reading panel < content ---------- */
+html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body {
+  --gap-top: 3rem;
+  --gap-bottom: 9rem;
+  position: relative;
+  min-height: 100vh;
+  padding: var(--gap-top) 0 var(--gap-bottom);
+}
+html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background: var(--backdrop);
+}
+html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: var(--gap-top);
+  bottom: var(--gap-bottom);
+  left: 50%;
+  width: min(100% - 1rem, var(--measure) + 1.5rem);
+  transform: translateX(-50%);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: 0 8px 40px rgb(0 0 0 / .14);
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.scene > * { position: absolute; }
+.scene svg { display: block; overflow: visible; }
+.scene .ground { left: 0; bottom: 0; width: 100%; }
+
+/* Shared motion */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes sway { from { transform: rotate(calc(var(--a, 2deg) * -1)); } to { transform: rotate(var(--a, 2deg)); } }
+@keyframes bob { from { transform: translateY(-8px); } to { transform: translateY(8px); } }
+.sway { animation: sway var(--t, 5s) ease-in-out var(--d, 0s) infinite alternate; transform-origin: 50% 100%; }
+.sway.hang { transform-origin: 50% 0; }
+
+/* Sunny */
+.big-sun { top: -90px; right: -70px; width: clamp(230px, 30vw, 430px); }
+.big-sun .rays { animation: spin 90s linear infinite; transform-origin: 0 0; }
+.beams {
+  top: calc(clamp(230px, 30vw, 430px) / 2 - 90px);
+  right: calc(clamp(230px, 30vw, 430px) / 2 - 70px);
+  width: 0;
+  height: 0;
+}
+.beams i {
+  position: absolute;
+  width: 220vmax;
+  height: 220vmax;
+  left: -110vmax;
+  top: -110vmax;
+  background: repeating-conic-gradient(rgb(255 253 235 / .5) 0 7deg, transparent 11deg 20deg, rgb(255 253 235 / .5) 24deg);
+  -webkit-mask: radial-gradient(#000, transparent 60%);
+  mask: radial-gradient(#000, transparent 60%);
+  animation: spin 200s linear infinite;
+}
+.small-sun { animation: bob 6s ease-in-out var(--d, 0s) infinite alternate; }
+.small-sun .rays { animation: spin 30s linear infinite; transform-origin: 0 0; }
+.sparkle { animation: twinkle var(--t, 3s) ease-in-out var(--d, 0s) infinite; }
+@keyframes twinkle { 0%, 100% { transform: scale(.2) rotate(0); opacity: 0; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+.cloud { animation: drift var(--t, 60s) ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translateX(9vw); } }
+
+/* Nature */
+.falling { top: -40px; animation: fall var(--t, 16s) linear var(--d, 0s) infinite; }
+@keyframes fall {
+  0% { transform: translate(0, 0) rotate(0); }
+  25% { transform: translate(40px, 28vh) rotate(110deg); }
+  50% { transform: translate(-20px, 56vh) rotate(170deg); }
+  75% { transform: translate(35px, 84vh) rotate(290deg); }
+  100% { transform: translate(0, 112vh) rotate(360deg); }
+}
+.butterfly { animation: flutter-path 24s ease-in-out var(--d, 0s) infinite alternate; }
+.butterfly .wing { animation: flap .45s ease-in-out infinite alternate; transform-origin: 0 0; }
+@keyframes flap { to { transform: scaleX(.35); } }
+@keyframes flutter-path {
+  0% { transform: translate(0, 0) rotate(12deg); }
+  30% { transform: translate(7vw, -9vh) rotate(28deg); }
+  60% { transform: translate(2vw, -20vh) rotate(-18deg); }
+  100% { transform: translate(9vw, -4vh) rotate(20deg); }
+}
+
+/* Ocean */
+.ray {
+  top: -10vh;
+  height: 95vh;
+  background: linear-gradient(rgb(220 250 255 / .4), transparent);
+  transform: skewX(var(--k, -14deg));
+  animation: shimmer var(--t, 7s) ease-in-out var(--d, 0s) infinite alternate;
+}
+@keyframes shimmer { from { opacity: .25; } to { opacity: .9; } }
+.fish { left: 0; top: 0; will-change: transform; } /* moved by swim() in themes.js */
+.bubble {
+  bottom: -40px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / .6);
+  background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / .75), rgb(255 255 255 / .1) 45%);
+  animation: rise var(--t, 14s) linear var(--d, 0s) infinite;
+}
+@keyframes rise {
+  50% { transform: translate(14px, -56vh); }
+  100% { transform: translate(-6px, -112vh); }
+}
+
+/* Same scenery, standing still. --y spreads out what would be moving. */
+@media (prefers-reduced-motion: reduce) {
+  .scene, .scene * { animation: none !important; }
+  .falling, .bubble { transform: translateY(var(--y, 0)); }
+}
+
+@media print {
+  .scene, .theme-select,
+  html[data-theme] body::before, html[data-theme] body::after { display: none !important; }
+  html[data-theme] body { padding: 0; min-height: 0; }
+  html[data-theme] {
+    color-scheme: light;
+    --paper: #fff;
+    --ink: #000;
+    --muted: #555;
+    --rule: #ddd;
+    --accent: #8a2c1f;
+    --accent-soft: #f3e7e2;
+    --tok-a: #8a2c1f;
+    --tok-b: #1f5a8a;
+    --tok-c: #3d7a2e;
+  }
+}

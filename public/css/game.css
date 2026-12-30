@@ -32,12 +32,9 @@
   transition: transform .15s ease, background .15s ease;
 }
 .word.small .tok { width: 1.35rem; height: 1.6rem; font-size: 1rem; border-radius: 3px; }
-.tok.a { color: #8a2c1f; }
-.tok.b { color: #1f5a8a; }
-.tok.c { color: #3d7a2e; }
-@media (prefers-color-scheme: dark) {
-  .tok.a { color: #e08a72; } .tok.b { color: #7fb3e0; } .tok.c { color: #9ccf86; }
-}
+.tok.a { color: var(--tok-a); }
+.tok.b { color: var(--tok-b); }
+.tok.c { color: var(--tok-c); }
 .tok.hl { background: var(--accent-soft); border-color: var(--accent); }
 .tok.pop { animation: pop .3s ease; }
 @keyframes pop { 50% { transform: translateY(-4px); } }

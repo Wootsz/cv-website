@@ -56,7 +56,7 @@
   var solved = load();
 
   function load() {
-    try { return JSON.parse(localStorage.getItem('rewrite-solved') || '{}'); } catch (e) { return {}; }
+    try { return JSON.parse(localStorage.getItem('rewrite-solved')) || {}; } catch (e) { return {}; }
   }
   function save() {
     try { localStorage.setItem('rewrite-solved', JSON.stringify(solved)); } catch (e) {}

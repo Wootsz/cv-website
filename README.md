@@ -9,8 +9,9 @@ public/
   music/index.html    music page
   play/index.html     rewriting puzzle
   404.html
-  css/ js/            styles, language toggle, game
+  css/ js/            styles, language toggle, themes, game
   img/photo.jpg       ← add your photo here (square, ~600×600). The "WB" monogram shows until you do.
+  cv/                 the CV as PDF (EN/NL), made from the resume page
   _redirects          old Google Sites URLs → new pages
   _headers            security and cache headers
 wrangler.jsonc        Cloudflare config
@@ -19,6 +20,10 @@ wrangler.jsonc        Cloudflare config
 Editing tips:
 - Every text appears twice: `<span lang="en">…</span><span lang="nl">…</span>`. Edit both.
 - To add a job, copy an `<article class="entry">` block. `<!-- LINKEDIN -->` comments mark where more content goes.
+- The PDFs behind the download button are made from the resume page. `npm run deploy` updates them if the page changed;
+  `npm run pdf` does it by hand. This needs Edge or Chrome. If you deploy on git push, run it before you commit.
+- Themes (normal, sunny, nature, ocean, dark): colours are in `public/css/themes.css`, the drawn scenery is in `public/js/themes.js`.
+  The choice is stored in the browser; first-time visitors get dark if their system is dark, otherwise normal.
 - Puzzle levels are at the top of `public/js/game.js`. If you add one, check its `par` (minimum moves).
 
 ## Run it locally

@@ -3,6 +3,8 @@
   "private": true,
   "scripts": {
     "dev": "wrangler dev",
+    "pdf": "node scripts/make-pdf.mjs",
+    "predeploy": "npm run pdf",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {

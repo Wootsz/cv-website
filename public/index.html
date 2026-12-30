@@ -14,9 +14,12 @@
   <meta property="og:type" content="profile">
   <link rel="canonical" href="https://www.wouterbrozius.nl/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <script>(function(){var l;try{l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')}catch(e){}if(l!=='en'&&l!=='nl'){l=(navigator.language||'').toLowerCase().indexOf('nl')===0?'nl':'en'}document.documentElement.setAttribute('data-lang',l)})();</script>
-  <link rel="stylesheet" href="/css/styles.css">
-  <script src="/js/site.js" defer></script>
+  <script>(function(){var l;try{l=new URLSearchParams(location.search).get('lang');if(l==='en'||l==='nl'){localStorage.setItem('lang',l)}else{l=localStorage.getItem('lang')}}catch(e){}if(l!=='en'&&l!=='nl'){l=(navigator.language||'').toLowerCase().indexOf('nl')===0?'nl':'en'}document.documentElement.setAttribute('data-lang',l)})();</script>
+  <script>(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(!/^(normal|sunny|nature|ocean|dark)$/.test(t)){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'normal'}document.documentElement.setAttribute('data-theme',t)})();</script>
+  <link rel="stylesheet" href="/css/styles.css?v=2">
+  <link rel="stylesheet" href="/css/themes.css">
+  <script src="/js/site.js?v=2" defer></script>
+  <script src="/js/themes.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="nl">Naar inhoud</span></a>
@@ -27,6 +30,13 @@
       <a href="/" aria-current="page"><span lang="en">Resume</span><span lang="nl">Cv</span></a>
       <a href="/music/"><span lang="en">Music</span><span lang="nl">Muziek</span></a>
       <a href="/play/"><span lang="en">Play</span><span lang="nl">Spelen</span></a>
+      <select class="theme-select" aria-label="Theme" autocomplete="off">
+        <option value="normal">Normal</option>
+        <option value="sunny">Sunny</option>
+        <option value="nature">Nature</option>
+        <option value="ocean">Ocean</option>
+        <option value="dark">Dark</option>
+      </select>
       <button class="lang-toggle" type="button"><b>EN</b> · NL</button>
     </nav>
   </header>
@@ -42,9 +52,12 @@
         <p class="meta">
           <span lang="en">North Holland, the Netherlands</span><span lang="nl">Noord-Holland</span>
           <span lang="en">he/him</span><span lang="nl">hij/hem</span>
+          <a href="mailto:wouterbrozius@hotmail.com">wouterbrozius@hotmail.com</a>
           <a href="https://www.linkedin.com/in/wouter-brozius/" rel="me">LinkedIn</a>
-          <!-- Add your email if you want it public:
-          <a href="mailto:you@example.com">you@example.com</a> -->
+        </p>
+        <p class="download">
+          <a class="button" lang="en" href="/cv/Wouter-Brozius-CV-en.pdf" download>Download CV (PDF)</a>
+          <a class="button" lang="nl" href="/cv/Wouter-Brozius-CV-nl.pdf" download>Download cv (pdf)</a>
         </p>
       </div>
       <div class="portrait">
@@ -72,9 +85,11 @@
           <h3><span lang="en">Software Developer</span><span lang="nl">Softwareontwikkelaar</span></h3>
           <p class="where"><span lang="en">Logistiek Zonder Papier, Purmerend</span><span lang="nl">Logistiek Zonder Papier, Purmerend</span></p>
           <ul>
-            <li><span lang="en">Maintain and develop a dashboard application and a mobile app for waste transport management</span><span lang="nl">Onderhoud en doorontwikkeling van een dashboardapplicatie en een mobiele app voor het beheer van afvaltransport</span></li>
-            <li><span lang="en">Work in a five-person Agile team, using Scrum</span><span lang="nl">Werken in een Agile-team van vijf personen, volgens Scrum</span></li>
-            <li><span lang="en">Java, Spring Boot, JavaScript and HTML</span><span lang="nl">Java, Spring Boot, JavaScript en HTML</span></li>
+            <li><span lang="en">Work on a dashboard and a mobile app for waste transport management, in a five-person Scrum team</span><span lang="nl">Werken aan een dashboard en een mobiele app voor het beheer van afvaltransport, in een Scrum-team van vijf personen</span></li>
+            <li><span lang="en">Migrate the older apps so they work with the new platform</span><span lang="nl">Oudere apps migreren, zodat ze met het nieuwe platform samenwerken</span></li>
+            <li><span lang="en">Help develop the new platform’s API in NestJS</span><span lang="nl">Meebouwen aan de API van het nieuwe platform in NestJS</span></li>
+            <li><span lang="en">Fix bugs and add features, such as QR code generation</span><span lang="nl">Bugs oplossen en functies toevoegen, zoals het genereren van QR-codes</span></li>
+            <li><span lang="en">Java, Spring Boot, NestJS, JavaScript, HTML, SQL and MinIO</span><span lang="nl">Java, Spring Boot, NestJS, JavaScript, HTML, SQL en MinIO</span></li>
           </ul>
         </div>
       </article>
@@ -111,11 +126,52 @@
           <h3><span lang="en">Student Assistant, Data Structures and Algorithms</span><span lang="nl">Studentassistent Datastructuren en Algoritmen</span></h3>
           <p class="where"><span lang="en">Vrije Universiteit Amsterdam</span><span lang="nl">Vrije Universiteit Amsterdam</span></p>
           <ul>
-            <li><span lang="en">Guided tutorial sessions, on campus and online</span><span lang="nl">Begeleiden van werkcolleges, op locatie en online</span></li>
-            <li><span lang="en">Answered student questions and worked through assignments</span><span lang="nl">Beantwoorden van vragen van studenten en doornemen van opdrachten</span></li>
+            <li><span lang="en">Guided tutorial sessions, on campus and online, and helped students work through assignments</span><span lang="nl">Werkcolleges begeleid, op locatie en online, en studenten geholpen met opdrachten</span></li>
           </ul>
         </div>
       </article>
+    </section>
+
+    <section id="skills" class="skills">
+      <h2><span lang="en">Skills</span><span lang="nl">Vaardigheden</span></h2>
+      <h3><span lang="en">In my current job</span><span lang="nl">In mijn huidige baan</span></h3>
+      <ul class="tags">
+        <li>Java</li>
+        <li>Spring Boot</li>
+        <li>NestJS</li>
+        <li>JavaScript</li>
+        <li>HTML</li>
+        <li>SQL</li>
+        <li>MinIO</li>
+        <li>Git</li>
+        <li>GitHub</li>
+        <li>IntelliJ IDEA</li>
+        <li>Claude Code</li>
+      </ul>
+      <h3><span lang="en">Other programming languages and tools</span><span lang="nl">Andere programmeertalen en tools</span></h3>
+      <ul class="tags">
+        <li>CSS</li>
+        <li>Python</li>
+        <li>Kotlin</li>
+        <li>C#</li>
+        <li>Scala</li>
+        <li>Velocity</li>
+        <li>LaTeX</li>
+      </ul>
+      <h3><span lang="en">Functional and logic programming, formal methods</span><span lang="nl">Functioneel en logisch programmeren, formele methoden</span></h3>
+      <ul class="tags">
+        <li>Haskell</li>
+        <li>Prolog</li>
+        <li>Lean</li>
+        <li>Isabelle</li>
+        <li>Coq</li>
+        <li>μCRL</li>
+      </ul>
+      <h3><span lang="en">Languages</span><span lang="nl">Talen</span></h3>
+      <ul class="tags">
+        <li><span lang="en">Dutch</span><span lang="nl">Nederlands</span></li>
+        <li><span lang="en">English</span><span lang="nl">Engels</span></li>
+      </ul>
     </section>
 
     <section id="education">
@@ -151,77 +207,6 @@
       </article>
     </section>
 
-    <section id="skills" class="skills">
-      <h2><span lang="en">Skills</span><span lang="nl">Vaardigheden</span></h2>
-      <h3><span lang="en">Programming</span><span lang="nl">Programmeren</span></h3>
-      <ul class="tags">
-        <li>Java</li>
-        <li>Spring Boot</li>
-        <li>JavaScript</li>
-        <li>HTML</li>
-        <li>CSS</li>
-        <li>Python</li>
-        <li>Kotlin</li>
-        <li>C#</li>
-        <li>Scala</li>
-        <li>Haskell</li>
-        <li>Prolog</li>
-        <li>Velocity</li>
-        <li>LaTeX</li>
-        <li>Lean</li>
-        <li>Isabelle</li>
-        <li>Coq</li>
-        <li>μCRL</li>
-      </ul>
-      <h3><span lang="en">Software</span><span lang="nl">Software</span></h3>
-      <ul class="tags">
-        <li>IntelliJ IDEA</li>
-        <li>PyCharm</li>
-        <li>Visual Studio Code</li>
-        <li>Visual Studio</li>
-        <li>Android Studio</li>
-        <li>Sublime Text</li>
-        <li>CrossmarX Studio</li>
-      </ul>
-      <h3><span lang="en">Languages</span><span lang="nl">Talen</span></h3>
-      <ul class="tags">
-        <li><span lang="en">Dutch</span><span lang="nl">Nederlands</span></li>
-        <li><span lang="en">English</span><span lang="nl">Engels</span></li>
-      </ul>
-    </section>
-
-    <section id="other">
-      <h2><span lang="en">Boards and committees</span><span lang="nl">Bestuur en commissies</span></h2>
-
-      <article class="entry">
-        <div class="when"><span lang="en">Sep 2022 – present</span><span lang="nl">sep 2022 – heden</span></div>
-        <div>
-          <h3><span lang="en">Music association Kunst naar Kracht</span><span lang="nl">Muziekvereniging Kunst naar Kracht</span></h3>
-          <p class="where"><span lang="en">De Goorn</span><span lang="nl">De Goorn</span></p>
-          <ul>
-            <li><span lang="en">Secretary (Jun 2025 – present): digital archive, external communication and minutes</span><span lang="nl">Secretaris (jun 2025 – heden): digitaal archief, externe communicatie en notulen</span></li>
-            <li><span lang="en">Librarian (Sep 2022 – present): the music archive, new music and sheet music for members</span><span lang="nl">Bibliothecaris (sep 2022 – heden): het muziekarchief, nieuwe muziek en bladmuziek voor de leden</span></li>
-            <li><span lang="en">Committee member, percussion group SlagKracht (Sep 2022 – present): rehearsals, concerts, repertoire and social events</span><span lang="nl">Commissielid slagwerkgroep SlagKracht (sep 2022 – heden): repetities, concerten, repertoire en sociale activiteiten</span></li>
-            <li><span lang="en">Committee member, youth brass band New Brass &amp; Rhythm (Jan 2023 – Aug 2025): rehearsals, concerts and repertoire</span><span lang="nl">Commissielid jeugdbrassband New Brass &amp; Rhythm (jan 2023 – aug 2025): repetities, concerten en repertoire</span></li>
-            <li><span lang="en">General board member (Sep 2023 – Jun 2025)</span><span lang="nl">Algemeen bestuurslid (sep 2023 – jun 2025)</span></li>
-            <li><span lang="en">Music committee, A-orchestra (Sep 2022 – Jul 2024): concert programming, repertoire and guest artists</span><span lang="nl">Muziekcommissie A-orkest (sep 2022 – jul 2024): concertprogramma’s, repertoire en gastartiesten</span></li>
-          </ul>
-        </div>
-      </article>
-
-      <article class="entry">
-        <div class="when"><span lang="en">Sep 2024 – Sep 2025</span><span lang="nl">sep 2024 – sep 2025</span></div>
-        <div>
-          <h3><span lang="en">Secretary, Nederlands Studenten Kamerorkest (Nesko)</span><span lang="nl">Secretaris, Nederlands Studenten Kamerorkest (Nesko)</span></h3>
-          <p class="where"><span lang="en">Student chamber orchestra</span><span lang="nl">Studentenkamerorkest</span></p>
-          <ul>
-            <li><span lang="en">Contact with venues, committees, the Board of Recommendation, the patron and orchestra members</span><span lang="nl">Contact met repetitielocaties, commissies, het comité van aanbeveling, de beschermheer of -vrouwe en orkestleden</span></li>
-            <li><span lang="en">Minutes, and the digital and physical mailbox</span><span lang="nl">Notulen, en de digitale en fysieke postbus</span></li>
-          </ul>
-        </div>
-      </article>
-    </section>
-
     <section id="interests">
       <h2><span lang="en">Research background</span><span lang="nl">Onderzoeksachtergrond</span></h2>
       <ul class="tags">
@@ -236,6 +221,34 @@
         <span lang="en">Curious what rewriting feels like? <a href="/play/">Try the rewriting puzzle →</a></span>
         <span lang="nl">Benieuwd hoe herschrijven voelt? <a href="/play/">Probeer de herschrijfpuzzel →</a></span>
       </p>
+    </section>
+
+    <section id="other">
+      <h2><span lang="en">Boards and committees</span><span lang="nl">Bestuur en commissies</span></h2>
+
+      <article class="entry">
+        <div class="when"><span lang="en">Sep 2022 – present</span><span lang="nl">sep 2022 – heden</span></div>
+        <div>
+          <h3><span lang="en">Music association Kunst naar Kracht</span><span lang="nl">Muziekvereniging Kunst naar Kracht</span></h3>
+          <p class="where"><span lang="en">De Goorn</span><span lang="nl">De Goorn</span></p>
+          <ul>
+            <li><span lang="en">Secretary (Jun 2025 – present), general board member before that (from Sep 2023): external communication, minutes and the digital archive</span><span lang="nl">Secretaris (jun 2025 – heden), daarvoor algemeen bestuurslid (vanaf sep 2023): externe communicatie, notulen en het digitale archief</span></li>
+            <li><span lang="en">Librarian (Sep 2022 – present): the music archive and sheet music for members</span><span lang="nl">Bibliothecaris (sep 2022 – heden): het muziekarchief en bladmuziek voor de leden</span></li>
+            <li><span lang="en">Committees for the percussion group (Sep 2022 – present), youth brass band (2023 – 2025) and A-orchestra (2022 – 2024): concerts and repertoire</span><span lang="nl">Commissies voor de slagwerkgroep (sep 2022 – heden), de jeugdbrassband (2023 – 2025) en het A-orkest (2022 – 2024): concerten en repertoire</span></li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="entry">
+        <div class="when"><span lang="en">Sep 2024 – Sep 2025</span><span lang="nl">sep 2024 – sep 2025</span></div>
+        <div>
+          <h3><span lang="en">Secretary, Nederlands Studenten Kamerorkest (Nesko)</span><span lang="nl">Secretaris, Nederlands Studenten Kamerorkest (Nesko)</span></h3>
+          <p class="where"><span lang="en">Student chamber orchestra</span><span lang="nl">Studentenkamerorkest</span></p>
+          <ul>
+            <li><span lang="en">Minutes, mail, and contact with venues, committees and orchestra members</span><span lang="nl">Notulen, post, en contact met repetitielocaties, commissies en orkestleden</span></li>
+          </ul>
+        </div>
+      </article>
     </section>
   </main>
 
