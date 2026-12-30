@@ -27,23 +27,22 @@ footer{color:var(--mute);font-size:.85rem;margin-top:14px}
 .link{display:block;margin:6px 0}
 </style></head><body><main>
 <h1>Hoe werkt dat?</h1>
-<p class="kind">Elke dag één nieuw weetje. Gok eerst, lees dan.</p>
+<p class="kind">Elke dag een klein weetje om blij van te worden. Raad maar, fout bestaat niet echt.</p>
 <section class="card" id="card"></section>
 <div class="stack" id="extra"></div>
 <div class="stack" id="meld"></div>
 <p class="kind" id="meldtxt" aria-live="polite"></p>
 <h2 style="margin-top:24px">Onderwerpen voor extra weetjes</h2>
 <div class="chips" id="chips" role="group" aria-label="Interesses"></div>
-<h2 style="margin-top:24px">Wat je al weet</h2>
-<div id="scores"></div>
-<h2 style="margin-top:24px">Verraste me</h2>
+<h2 style="margin-top:24px">Mijn lievelingsweetjes</h2>
 <div id="saved"></div>
 <footer>Je keuzes en score blijven in deze browser.</footer>
 </main>
 <script>
-const T=['Natuur','Lichaam','Techniek','Muziek','Water en kaarten','Geschiedenis'],GAP=[1,3,7,21,60];
+const T=['Dieren','Natuur','Lichaam','Techniek','Muziek','Water en kaarten','Geschiedenis'],GAP=[1,3,7,21,60];
 let Q=[],st={on:[...T],r:{},fav:[]},cur;
 try{Object.assign(st,JSON.parse(localStorage.getItem('weetjes')||'{}'))}catch(e){}
+if(!st.dieren){st.dieren=1;if(!st.on.includes('Dieren'))st.on.push('Dieren')}
 const save=()=>{try{localStorage.setItem('weetjes',JSON.stringify(st))}catch(e){}};
 const $=i=>document.getElementById(i);
 function el(t,txt,cls){const e=document.createElement(t);if(txt)e.textContent=txt;if(cls)e.className=cls;return e}
@@ -54,32 +53,30 @@ const day=(plus=0)=>new Date(Date.now()+plus*864e5).toLocaleDateString('sv',{tim
 const daily=()=>Q[((Math.round((Date.parse(day())-Date.parse('2026-12-31'))/864e5)%Q.length)+Q.length)%Q.length];
 const due=()=>Q.filter(q=>st.r[q.id]&&st.r[q.id].due<=day());
 const fresh=()=>Q.filter(q=>st.on.includes(q.t)&&!st.r[q.id]&&q!==daily());
-const stat=t=>{const a=Q.filter(q=>q.t===t&&st.r[q.id]);return[a.filter(q=>st.r[q.id].ok).length,a.length]};
 function side(){$('chips').textContent='';T.forEach(n=>{const b=btn(n,()=>{st.on=st.on.includes(n)?st.on.filter(x=>x!==n):[...st.on,n];save();side()});b.setAttribute('aria-pressed',st.on.includes(n));$('chips').append(b)});
  const x=$('extra');x.textContent='';const d=due(),f=fresh();
- if(d.length)x.append(btn('Herhalen ('+d.length+')',()=>show(d[0]),'go'));
+ if(d.length)x.append(btn('Weet je deze nog? ('+d.length+')',()=>show(d[0]),'go'));
  if(f.length)x.append(btn('Nog een nieuw weetje',()=>show(mix(f)[0])));
  if(cur!==daily())x.append(btn('Terug naar vandaag',()=>show(daily())));
- $('scores').textContent='';T.forEach(n=>{const[g,k]=stat(n),r=el('div',null,'score');r.append(el('span',n),el('span',k?g+' van '+k+' goed':'nog niet gevraagd','kind'));$('scores').append(r)});
  const s=$('saved');s.textContent='';const v=Q.filter(q=>st.fav.includes(q.id));
  if(!v.length)s.append(el('p','Weetjes die je bewaart, komen hier te staan.','kind'));
  v.forEach(q=>{const d=el('details');d.append(el('summary',q.q),el('p',q.info+' '+q.more),link(q));s.append(d)})}
 function show(q){cur=q;const c=$('card');c.textContent='';
  const rec=st.r[q.id],done=rec&&rec.at===day(),box=el('div',null,'stack'),res=el('div');res.setAttribute('aria-live','polite');
- c.append(el('div',(q===daily()?'Vandaag · ':rec&&!done?'Herhaling · ':'')+q.t,'kind'),el('h2',q.q),box,res);
+ c.append(el('div',(q.t==='Dieren'?'🐾 ':'')+(q===daily()?'Vandaag · ':rec&&!done?'Weet je nog? · ':'')+q.t,'kind'),el('h2',q.q),box,res);
  const after=(msg,good)=>{box.querySelectorAll('button,input').forEach(x=>x.disabled=true);
-  res.className='res';res.append(el('strong',msg,good?'good':'bad'),el('p',q.info),el('p',q.more));
+  res.className='res';res.append(el('strong',msg,'good'),el('p',q.info),el('p',q.more));
   if(q.order)q.order.forEach((x,i)=>res.append(el('p',(i+1)+'. '+x[0]+', '+x[1])));
-  res.append(el('span','Bron:','kind'),link(q),el('p','Onthoud-tip: vertel dit vandaag in je eigen woorden aan iemand.','kind'));
+  res.append(el('span','Bron:','kind'),link(q),el('p','Deel dit vandaag met iemand, dan onthoud je het ook beter.','kind'));
   const fav=btn('',()=>{st.fav=st.fav.includes(q.id)?st.fav.filter(x=>x!==q.id):[...st.fav,q.id];save();label();side()});
   const label=()=>fav.textContent=st.fav.includes(q.id)?'★ Bewaard':'☆ Dit verraste me, bewaar';label();res.append(fav)};
  const answer=(msg,good)=>{const n=good?Math.min((st.r[q.id]?.n??-1)+1,GAP.length-1):0;st.r[q.id]={n,ok:good,at:day(),due:day(GAP[n])};save();after(msg,good);side()};
- if(q.opts)mix(q.opts.map((o,k)=>[o,k])).forEach(([o,k])=>box.append(btn(o,()=>answer(k===q.ok?'Klopt!':'Het goede antwoord: '+q.opts[q.ok],k===q.ok))));
+ if(q.opts)mix(q.opts.map((o,k)=>[o,k])).forEach(([o,k])=>box.append(btn(o,()=>answer(k===q.ok?'Ja, klopt! 🌷':'Leuk geprobeerd! Het is: '+q.opts[q.ok],k===q.ok))));
  if('guess' in q){const r=el('input'),o=el('strong','50%');r.type='range';r.id='gok';r.min=0;r.max=100;r.value=50;r.setAttribute('aria-label','Jouw schatting in procenten');r.oninput=()=>o.textContent=r.value+'%';
-  box.append(o,r,btn('Dit is mijn gok',()=>{const x=Math.abs(r.value-q.guess);answer(x<=5?'Heel dichtbij!':'Je zat er '+x+' procentpunt naast.',x<=5)},'go'))}
+  box.append(o,r,btn('Dit is mijn gok',()=>{const x=Math.abs(r.value-q.guess);answer(x<=5?'Wauw, heel dichtbij! 🌷':'Mooie gok!',x<=5)},'go'))}
  if(q.order){const names=q.order.map(x=>x[0]),order=mix(names);let pick=[];
   const draw=()=>{box.textContent='';order.forEach(n=>{const k=pick.indexOf(n);box.append(btn((k<0?'○':k+1+'.')+'  '+n,()=>{k<0?pick.push(n):pick.splice(k,1);draw();if(pick.length===names.length){const good=pick.every((p,i)=>p===names[i]);answer(good?'Helemaal goed!':'Dit is de goede volgorde:',good)}}))})};draw()}
- if(done)after('Die heb je vandaag al beantwoord.',true);
+ if(done)after('Deze had je vandaag al. Nog even nagenieten 🌷',true);
  side()}
 async function meld(){const m=$('meld'),t=$('meldtxt');m.textContent='';
  if(!('serviceWorker' in navigator)||!('PushManager' in window)){t.textContent=/iPhone|iPad/.test(navigator.userAgent)?'Voor een dagelijkse melding: tik in Safari op Deel, dan "Zet op beginscherm", en open de app vanaf je beginscherm.':'Deze browser kan geen meldingen ontvangen.';return}

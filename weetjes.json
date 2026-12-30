@@ -1,5 +1,22 @@
 [
  {
+  "id": "d-otter",
+  "t": "Dieren",
+  "q": "Wat doen zeeotters soms als ze drijvend slapen?",
+  "opts": [
+   "Ze houden elkaars pootje vast",
+   "Ze snurken in koor",
+   "Ze slapen op hun buik"
+  ],
+  "ok": 0,
+  "info": "Ze houden soms pootjes vast.",
+  "more": "Zo drijven ze niet van elkaar weg. Ze wikkelen zich ook wel in zeewier, als een soort ankertje.",
+  "bron": {
+   "naam": "Vroege Vogels: Zeeotters drijven slim",
+   "url": "https://www.bnnvara.nl/vroegevogels/artikelen/zeeotters-drijven-slim"
+  }
+ },
+ {
   "id": "n-octopus",
   "t": "Natuur",
   "q": "Hoeveel harten heeft een octopus?",
@@ -69,6 +86,23 @@
   }
  },
  {
+  "id": "d-pinguin",
+  "t": "Dieren",
+  "q": "Wat brengt een ezelspinguïn mee voor het nest?",
+  "opts": [
+   "Een veertje",
+   "Een kiezelsteentje",
+   "Een schelp"
+  ],
+  "ok": 1,
+  "info": "Een kiezelsteentje.",
+  "more": "Met steentjes bouwen ze hun nest, zodat de eieren niet op de koude grond liggen.",
+  "bron": {
+   "naam": "BBC Wildlife: Why do penguins give stones to each other?",
+   "url": "https://www.magzter.com/nl/stories/animals-pets/BBC-Wildlife/WHY-DO-PENGUINS-GIVE-STONES-TO-EACH-OTHER"
+  }
+ },
+ {
   "id": "nap-nul",
   "t": "Water en kaarten",
   "q": "Het nulpunt van het NAP, waarmee we in Nederland hoogtes meten, komt van oorsprong van het waterpeil van…",
@@ -117,6 +151,23 @@
   "bron": {
    "naam": "Wikipedia: Regenboog (optica)",
    "url": "https://nl.wikipedia.org/wiki/Regenboog_(optica)"
+  }
+ },
+ {
+  "id": "d-rat",
+  "t": "Dieren",
+  "q": "Wat gebeurt er als je een vrolijke rat kietelt?",
+  "opts": [
+   "Hij valt in slaap",
+   "Hij gaat zich wassen",
+   "Hij giechelt, maar zo hoog dat wij het niet horen"
+  ],
+  "ok": 2,
+  "info": "Ratten giechelen met ultrasone piepjes.",
+  "more": "Ze doen dat alleen als ze zich op hun gemak voelen. Net als bij mensen moet de stemming goed zijn.",
+  "bron": {
+   "naam": "National Geographic: tickling rats",
+   "url": "https://www.nationalgeographic.com/animals/article/rats-tickling-brains-moods"
   }
  },
  {
@@ -188,6 +239,23 @@
   }
  },
  {
+  "id": "d-eekhoorn",
+  "t": "Dieren",
+  "q": "Wat gebeurt er met de nootjes die een eekhoorn niet meer terugvindt?",
+  "opts": [
+   "Daaruit kunnen nieuwe bomen groeien",
+   "Ze verstenen",
+   "Andere eekhoorns brengen ze terug"
+  ],
+  "ok": 0,
+  "info": "Daar kan zomaar een nieuwe boom uit groeien.",
+  "more": "Eekhoorns verstoppen voorraadjes voor de winter. Wat blijft liggen, kan ontkiemen: zo planten ze per ongeluk bos.",
+  "bron": {
+   "naam": "Omroep Brabant: eekhoorns en hun voorraad",
+   "url": "https://www.omroepbrabant.nl/nieuws/4425805/terugvinden-van-voedsel-lukt-een-eekhoorn-lang-niet-altijd-frans-legt-uit"
+  }
+ },
+ {
   "id": "ut-re-mi",
   "t": "Geschiedenis",
   "q": "Waar komen de notennamen ut (nu do), re, mi, fa, sol en la vandaan?",
@@ -238,6 +306,23 @@
   "bron": {
    "naam": "MAX Vandaag: Waarom klinkt uw eigen stem anders?",
    "url": "https://www.maxvandaag.nl/sessies/themas/gezondheid-sport/waarom-klinkt-uw-eigen-stem-anders-als-u-hem-zelf-hoort/"
+  }
+ },
+ {
+  "id": "d-dolfijn",
+  "t": "Dieren",
+  "q": "Hoe laat een dolfijn weten wie hij is?",
+  "opts": [
+   "Met een sprong",
+   "Met een eigen fluitje, een soort naam",
+   "Met een kleur"
+  ],
+  "ok": 1,
+  "info": "Elke tuimelaar heeft een eigen herkenningsfluitje.",
+  "more": "Dolfijnen kunnen ook het fluitje van een goede bekende nadoen, alsof ze die bij zijn naam roepen.",
+  "bron": {
+   "naam": "Scientias: dolfijnen noemen vrienden bij naam",
+   "url": "https://scientias.nl/dolfijnen-noemen-vrienden-en-familie-die-ze-willen-zien-bij-naam/"
   }
  },
  {
@@ -306,6 +391,23 @@
   "bron": {
    "naam": "Wikipedia: Toetsenbord (computer)",
    "url": "https://nl.wikipedia.org/wiki/Toetsenbord_(computer)"
+  }
+ },
+ {
+  "id": "d-zeepaard",
+  "t": "Dieren",
+  "q": "Wie draagt bij zeepaardjes de baby's?",
+  "opts": [
+   "De moeder",
+   "Ze doen het om de beurt",
+   "De vader"
+  ],
+  "ok": 2,
+  "info": "De vader wordt zwanger.",
+  "more": "Het vrouwtje legt haar eitjes in de broedbuidel van het mannetje, en hij draagt ze tot ze klaar zijn om te zwemmen.",
+  "bron": {
+   "naam": "IFAW: Zeepaardje",
+   "url": "https://www.ifaw.org/nl/dieren/zeepaardje"
   }
  },
  {
@@ -380,6 +482,23 @@
   }
  },
  {
+  "id": "d-koe",
+  "t": "Dieren",
+  "q": "Wat helpt een koe om rustig te blijven bij iets spannends?",
+  "opts": [
+   "Een vriendin in de buurt",
+   "Een rondje rennen",
+   "In haar eentje staan"
+  ],
+  "ok": 0,
+  "info": "Koeien hebben een soort beste vriendinnen.",
+  "more": "Met hun vaste maatje erbij zijn ze minder gestrest dan alleen of naast een onbekende koe.",
+  "bron": {
+   "naam": "A-Z Animals: cows and their besties",
+   "url": "https://a-z-animals.com/articles/the-pasture-bffs-why-cows-get-stressed-when-separated-from-their-besties/"
+  }
+ },
+ {
   "id": "kwel",
   "t": "Water en kaarten",
   "q": "Hoe heet grondwater dat onder druk vanzelf uit de bodem omhoog komt?",
@@ -429,6 +548,23 @@
   "bron": {
    "naam": "Wikipedia: Ascomyceten",
    "url": "https://nl.wikipedia.org/wiki/Ascomyceten"
+  }
+ },
+ {
+  "id": "d-flamingo",
+  "t": "Dieren",
+  "q": "Waar krijgt een flamingo zijn roze kleur van?",
+  "opts": [
+   "Van de zon",
+   "Van zijn eten",
+   "Van blozen"
+  ],
+  "ok": 1,
+  "info": "Van zijn eten.",
+  "more": "In de kleine kreeftjes en algen die hij uit het water zeeft, zit kleurstof. Die komt in zijn veren terecht.",
+  "bron": {
+   "naam": "Vroege Vogels: Waarom eten flamingo's ondersteboven?",
+   "url": "https://www.bnnvara.nl/vroegevogels/artikelen/waarom-eten-flamingos-ondersteboven"
   }
  },
  {
