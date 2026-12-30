@@ -71,6 +71,8 @@ footer::after{content:"🌷 🐌 🌼 🐞 🌷";display:block;font-size:1.5rem;
 
 .klein{font-size:.85rem;min-height:36px;padding:6px 12px;font-weight:500}
 #card{scroll-margin-top:48px}
+figure.foto{margin:12px 0}figure.foto img{display:block;width:100%;max-height:280px;object-fit:contain;border-radius:18px;background:var(--soft)}
+figure.foto figcaption{font-size:.72rem;color:var(--mute);margin-top:4px}
 </style></head><body><main>
 <h1>Hoe werkt dat?</h1>
 <p class="kind">Elke dag een klein weetje om blij van te worden. Raad maar, fout bestaat niet echt.</p>
@@ -100,6 +102,8 @@ const $=i=>document.getElementById(i);
 function el(t,txt,cls){const e=document.createElement(t);if(txt)e.textContent=txt;if(cls)e.className=cls;return e}
 const btn=(t,f,cls)=>{const b=el('button',t,cls);b.onclick=f;return b};
 const link=q=>{const a=el('a',q.bron.naam,'link');a.href=q.bron.url;a.target='_blank';a.rel='noopener';return a};
+function foto(q){const i=q.img,f=el('figure',null,'foto'),p=encodeURIComponent(i.f),img=el('img'),c=el('figcaption','Foto: '),a=el('a',(i.by?i.by+', ':'')+i.lic+', via Wikimedia Commons');
+ img.src='https://commons.wikimedia.org/wiki/Special:FilePath/'+p+'?width=640';img.alt=i.alt;img.onerror=()=>f.remove();a.href='https://commons.wikimedia.org/wiki/File:'+p;a.target='_blank';a.rel='noopener';c.append(a);f.append(img,c);return f}
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const day=(plus=0)=>new Date(Date.parse(new Date(Date.now()).toLocaleDateString('sv',{timeZone:'Europe/Amsterdam'}))+plus*864e5).toISOString().slice(0,10);
 const daily=(plus=0)=>Q[((Math.round((Date.parse(day(plus))-Date.parse('2026-12-31'))/864e5)%Q.length)+Q.length)%Q.length];
@@ -115,13 +119,13 @@ function side(){$('chips').textContent='';T.forEach(n=>{const b=btn(n,()=>{st.on
  if(cur!==daily())x.append(btn('Terug naar vandaag',()=>go(daily())));
  const s=$('saved'),open=[...s.querySelectorAll('details[open]')].map(x=>x.dataset.id);s.textContent='';const v=Q.filter(q=>st.fav.includes(q.id));
  if(!v.length)s.append(el('p','Weetjes die je bewaart, komen hier te staan.','kind'));
- v.forEach(q=>{const d=el('details');d.dataset.id=q.id;d.open=open.includes(q.id);d.append(el('summary',q.q),el('p',q.info+' '+q.more),link(q));s.append(d)})}
+ v.forEach(q=>{const d=el('details');d.dataset.id=q.id;d.open=open.includes(q.id);d.append(el('summary',q.q),...(q.img?[foto(q)]:[]),el('p',q.info+' '+q.more),link(q));s.append(d)})}
 function show(q){cur=q;const c=$('card');c.textContent='';
  const rec=st.r[q.id],done=rec&&rec.at===day(),box=el('div',null,'stack'),res=el('div');res.setAttribute('aria-live','polite');
  const maatje=el('div',M[q.t]||'🐾','maatje');maatje.setAttribute('aria-hidden','true');
  c.append(maatje,el('div',(q===daily()?'Vandaag · ':rec&&!done?'Weet je nog? · ':'')+q.t,'kind'),el('h2',q.q),box,res);
  const after=(msg,good)=>{box.querySelectorAll('button,input').forEach(x=>x.disabled=true);
-  box.querySelector('[data-k="'+q.ok+'"]')?.classList.add('juist');res.className='res';res.append(el('strong',msg,'good'),el('p',q.info),el('p',q.more));
+  box.querySelector('[data-k="'+q.ok+'"]')?.classList.add('juist');res.className='res';res.append(el('strong',msg,'good'));if(q.img)res.append(foto(q));res.append(el('p',q.info),el('p',q.more));
   if(q.order)q.order.forEach((x,i)=>res.append(el('p',(i+1)+'. '+x[0]+', '+x[1])));
   res.append(el('span','Bron:','kind'),link(q),el('p','Leuk om aan iemand door te vertellen.','kind'));
   const fav=btn('',()=>{st.fav=st.fav.includes(q.id)?st.fav.filter(x=>x!==q.id):[...st.fav,q.id];save();label();side()});
