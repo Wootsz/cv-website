@@ -83,8 +83,7 @@ function show(q){cur=q;const c=$('card');c.textContent='';
  side()}
 async function meld(){const m=$('meld'),t=$('meldtxt');m.textContent='';
  if(!('serviceWorker' in navigator)||!('PushManager' in window)){t.textContent=/iPhone|iPad/.test(navigator.userAgent)?'Voor een dagelijkse melding: tik in Safari op Deel, dan "Zet op beginscherm", en open de app vanaf je beginscherm.':'Deze browser kan geen meldingen ontvangen.';return}
- const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;
- const sub=await reg.pushManager.getSubscription();
+ let reg,sub;try{reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;sub=await reg.pushManager.getSubscription()}catch(e){t.textContent='Meldingen aanzetten lukt niet in deze browser. Open de app op je telefoon in Chrome of Safari.';return}
  const post=(p,s)=>fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:s.endpoint})}).then(r=>{if(!r.ok)throw new Error(r.status)});
  const fail=()=>t.textContent='Dat lukte niet. Controleer of meldingen zijn toegestaan en probeer het opnieuw.';
  if(sub){post('/subscribe',sub).catch(fail);
