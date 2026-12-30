@@ -10,7 +10,7 @@ public/
   play/index.html     rewriting puzzle
   404.html
   css/ js/            styles, language toggle, themes, game
-  img/photo.jpg       ← add your photo here (square, ~600×600). The "WB" monogram shows until you do.
+  img/photo.jpg       ← portrait on the resume page (square, at least 272×272)
   cv/                 the CV as PDF (EN/NL), made from the resume page
   _redirects          old Google Sites URLs → new pages
   _headers            security and cache headers
