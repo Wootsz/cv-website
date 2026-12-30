@@ -1,0 +1,7 @@
+# Old Google Sites URLs -> new pages (permanent redirects)
+/home            /                301
+/muziek          /music/          301
+/muziek/         /music/          301
+/muziek/Muziek   /music/          301
+/muziek/muziek   /music/          301
+/muziek/etc      /music/          301

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"
+      data-title-en="Rewrite — a small puzzle — Wouter Brozius"
+      data-title-nl="Herschrijf — een kleine puzzel — Wouter Brozius"
+      data-desc-en="A small string-rewriting puzzle: apply rules to turn one word into another."
+      data-desc-nl="Een kleine herschrijfpuzzel: pas regels toe om het ene woord in het andere te veranderen.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rewrite — a small puzzle — Wouter Brozius</title>
+  <meta name="description" content="A small string-rewriting puzzle: apply rules to turn one word into another.">
+  <link rel="canonical" href="https://www.wouterbrozius.nl/play/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>(function(){var l;try{l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')}catch(e){}if(l!=='en'&&l!=='nl'){l=(navigator.language||'').toLowerCase().indexOf('nl')===0?'nl':'en'}document.documentElement.setAttribute('data-lang',l)})();</script>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/game.css">
+  <script src="/js/site.js" defer></script>
+  <script src="/js/game.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="nl">Naar inhoud</span></a>
+
+  <header class="site-header">
+    <a class="home" href="/">Wouter Brozius</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/"><span lang="en">Resume</span><span lang="nl">Cv</span></a>
+      <a href="/music/"><span lang="en">Music</span><span lang="nl">Muziek</span></a>
+      <a href="/play/" aria-current="page"><span lang="en">Play</span><span lang="nl">Spelen</span></a>
+      <button class="lang-toggle" type="button"><b>EN</b> · NL</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="hero" style="grid-template-columns:1fr">
+      <div>
+        <h1><span lang="en">Rewrite</span><span lang="nl">Herschrijf</span></h1>
+        <p class="role">
+          <span lang="en">Turn the word into the target, one rule at a time.</span>
+          <span lang="nl">Verander het woord in het doelwoord, één regel tegelijk.</span>
+        </p>
+      </div>
+    </div>
+
+    <div id="game" class="game" aria-live="polite">
+      <noscript><p>This puzzle needs JavaScript. / Deze puzzel heeft JavaScript nodig.</p></noscript>
+    </div>
+
+    <section>
+      <h2><span lang="en">What is this?</span><span lang="nl">Wat is dit?</span></h2>
+      <p>
+        <span lang="en">This is a <em>string rewriting system</em>: a set of rules that each replace one pattern with another. Rewriting is a basic model of computation, and it's the kind of thing I studied during my PhD research. A classic question is whether the order in which you apply rules matters. When two rules overlap on the same letters, they form a <em>critical pair</em>, and checking those pairs tells you whether every route ends in the same place. Some levels here are tricky exactly because the order does matter.</span>
+        <span lang="nl">Dit is een <em>herschrijfsysteem</em> op woorden: een verzameling regels die elk een patroon door een ander vervangen. Herschrijven is een basaal rekenmodel, en precies het soort ding dat ik als promovendus bestudeerde. Een klassieke vraag is of de volgorde waarin je regels toepast ertoe doet. Als twee regels op dezelfde letters overlappen, vormen ze een <em>kritiek paar</em>, en door die paren te controleren weet je of elke route op dezelfde plek uitkomt. Sommige levels zijn juist lastig omdat de volgorde wél uitmaakt.</span>
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© <span id="year">2026</span> Wouter Brozius</span>
+    <span><a href="https://www.linkedin.com/in/wouter-brozius/">LinkedIn</a> · <a href="https://www.instagram.com/wouter._muziek">Instagram</a></span>
+  </footer>
+</body>
+</html>
