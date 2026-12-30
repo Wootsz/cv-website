@@ -1,0 +1,526 @@
+[
+ {
+  "id": "n-octopus",
+  "t": "Natuur",
+  "q": "Hoeveel harten heeft een octopus?",
+  "opts": [
+   "Eén",
+   "Drie",
+   "Acht"
+  ],
+  "ok": 1,
+  "info": "Een octopus heeft drie harten.",
+  "more": "Twee harten pompen het bloed door de kieuwen, waar het zuurstof opneemt. Het derde stuurt dat zuurstofrijke bloed de rest van het lichaam in.",
+  "bron": {
+   "naam": "Futura: Heeft een octopus drie harten en negen hersenen?",
+   "url": "https://www.futura-sciences.com/nl/heeft-een-octopus-drie-harten-en-negen-hersenen-waar-of-niet-waar_20920/"
+  }
+ },
+ {
+  "id": "l-blindevlek",
+  "t": "Lichaam",
+  "q": "Je oog heeft een plek zonder lichtgevoelige cellen. Waarom zie je daar meestal geen gat?",
+  "opts": [
+   "De plek ligt achter je ooglid",
+   "Je pupil stuurt het licht eromheen",
+   "Je hersenen vullen het ontbrekende stuk in"
+  ],
+  "ok": 2,
+  "info": "Je hersenen vullen de blinde vlek in met wat eromheen te zien is.",
+  "more": "Op die plek verlaat de oogzenuw het oog, dus daar is geen ruimte voor lichtgevoelige cellen.",
+  "bron": {
+   "naam": "Wikipedia: Blinde vlek (biologie)",
+   "url": "https://nl.wikipedia.org/wiki/Blinde_vlek_(biologie)"
+  }
+ },
+ {
+  "id": "tech-magnetron",
+  "t": "Techniek",
+  "q": "Welke eigenschap van watermoleculen maakt dat een magnetron ze zo goed in beweging krijgt?",
+  "opts": [
+   "Ze hebben een positieve en een negatieve kant",
+   "Ze zijn magnetisch als ijzer",
+   "Ze zijn radioactief"
+  ],
+  "ok": 0,
+  "info": "Water is polair: het molecuul heeft een licht positieve en een licht negatieve kant.",
+  "more": "Het wisselende elektrische veld van de microgolven trekt steeds aan die twee kanten, zodat de moleculen heen en weer draaien. Die beweging is warmte.",
+  "bron": {
+   "naam": "Wikipedia: Magnetron (oven)",
+   "url": "https://nl.wikipedia.org/wiki/Magnetron_(oven)"
+  }
+ },
+ {
+  "id": "muz-klarinet",
+  "t": "Muziek",
+  "q": "Een klarinet blaast niet over in het octaaf, maar in welk interval?",
+  "opts": [
+   "De kwint",
+   "Het dubbele octaaf",
+   "De duodecime (octaaf plus kwint)",
+   "De grote decime"
+  ],
+  "ok": 2,
+  "info": "Een klarinet blaast over in de duodecime.",
+  "more": "De cilindrische buis is aan de rietkant akoestisch gesloten en versterkt daardoor vooral de oneven harmonischen. De eerstvolgende is de derde: een octaaf plus een kwint.",
+  "bron": {
+   "naam": "Wikipedia: Klarinet",
+   "url": "https://nl.wikipedia.org/wiki/Klarinettist"
+  }
+ },
+ {
+  "id": "nap-nul",
+  "t": "Water en kaarten",
+  "q": "Het nulpunt van het NAP, waarmee we in Nederland hoogtes meten, komt van oorsprong van het waterpeil van…",
+  "opts": [
+   "de Noordzee bij Den Helder",
+   "het IJ bij Amsterdam",
+   "de Rijn bij Lobith"
+  ],
+  "ok": 1,
+  "info": "Van het IJ: burgemeester Hudde liet daar een jaar lang de waterstand meten.",
+  "more": "Het gemiddelde vloedpeil in de zomer werd het Amsterdams Peil. Pas veel later werd dat het referentievlak voor het hele land.",
+  "bron": {
+   "naam": "TU Delft Erfgoed: Delta NAP",
+   "url": "https://erfgoed.tudelft.nl/en/publications/delta-nap"
+  }
+ },
+ {
+  "id": "postzegel",
+  "t": "Geschiedenis",
+  "q": "Wie betaalde meestal de bezorging van een brief voordat de postzegel bestond?",
+  "opts": [
+   "De ontvanger",
+   "De afzender",
+   "De gemeente"
+  ],
+  "ok": 0,
+  "info": "Meestal de ontvanger.",
+  "more": "Wie een brief weigerde of verhuisd was, betaalde niet. Rowland Hill bedacht in 1837 dat de afzender vooraf moest betalen; in 1840 verscheen de eerste postzegel.",
+  "bron": {
+   "naam": "Wikipedia: Postzegel",
+   "url": "https://nl.wikipedia.org/wiki/Postzegel"
+  }
+ },
+ {
+  "id": "n-regenboog",
+  "t": "Natuur",
+  "q": "Welke vorm heeft een regenboog als de horizon niet in de weg zit?",
+  "opts": [
+   "Een halve cirkel",
+   "Een ovaal",
+   "Een hele cirkel"
+  ],
+  "ok": 2,
+  "info": "Een regenboog kan een complete cirkel zijn.",
+  "more": "Vanaf de grond mis je het deel onder de horizon. Vanuit een vliegtuig of vanaf een bergtop kun je soms de hele ring zien.",
+  "bron": {
+   "naam": "Wikipedia: Regenboog (optica)",
+   "url": "https://nl.wikipedia.org/wiki/Regenboog_(optica)"
+  }
+ },
+ {
+  "id": "l-kippenvel",
+  "t": "Lichaam",
+  "q": "Waar is kippenvel bij mensen een overblijfsel van?",
+  "opts": [
+   "Van isolatie door een vacht",
+   "Van een manier om te zweten",
+   "Van het afschudden van water"
+  ],
+  "ok": 0,
+  "info": "Kippenvel is een restant van de isolerende werking van lichaamshaar.",
+  "more": "Kleine spiertjes zetten elk haartje rechtop. Bij een dichte vacht houdt dat warmte vast, maar daarvoor hebben wij te weinig haar.",
+  "bron": {
+   "naam": "Wikipedia: Haar (zoogdier)",
+   "url": "https://nl.wikipedia.org/wiki/Haar_(zoogdier)"
+  }
+ },
+ {
+  "id": "tech-inductie",
+  "t": "Techniek",
+  "q": "Waar ontstaat bij inductiekoken de warmte?",
+  "opts": [
+   "In een gloeispiraal onder het glas",
+   "In de glasplaat zelf",
+   "In de bodem van de pan"
+  ],
+  "ok": 2,
+  "info": "De warmte ontstaat in de panbodem zelf.",
+  "more": "Een spoel onder het glas maakt een snel wisselend magnetisch veld. Dat wekt in de bodem wervelstromen op, die door de elektrische weerstand van het metaal warmte geven.",
+  "bron": {
+   "naam": "Wikipedia: Inductiekookplaat",
+   "url": "https://nl.wikipedia.org/wiki/Inductiekookplaat"
+  }
+ },
+ {
+  "id": "muz-pauk",
+  "t": "Muziek",
+  "q": "Welke trillingsvorm van het paukenvel bepaalt vooral de toonhoogte die je hoort?",
+  "opts": [
+   "De laagste, waarbij het hele vel samen op en neer gaat",
+   "De eerste waarbij de twee helften tegen elkaar in bewegen",
+   "De trilling van de koperen ketel zelf"
+  ],
+  "ok": 1,
+  "info": "Niet de laagste trilling, maar die met een knooplijn dwars over het vel geeft de toon.",
+  "more": "Deeltonen op ongeveer anderhalf keer en twee keer die frequentie (kwint en octaaf) ondersteunen de toonhoogte. Daarom klinkt een pauk veel duidelijker gestemd dan de meeste trommels.",
+  "bron": {
+   "naam": "Fastl & Fleischer, TU/UniBw München: over paukenklanken (Duits)",
+   "url": "https://mediatum.ub.tum.de/doc/821296/898437.pdf"
+  }
+ },
+ {
+  "id": "mercator",
+  "t": "Water en kaarten",
+  "q": "Op de bekende Mercatorkaart lijkt Groenland ongeveer zo groot als Afrika. Hoeveel keer past Groenland in werkelijkheid in Afrika?",
+  "opts": [
+   "Ongeveer 2 keer",
+   "Ongeveer 5 keer",
+   "Ongeveer 14 keer"
+  ],
+  "ok": 2,
+  "info": "Ongeveer 14 keer.",
+  "more": "De kaart is voor de scheepvaart gemaakt en houdt hoeken kloppend. Daarvoor moet ze gebieden steeds sterker oprekken naarmate ze dichter bij de polen liggen.",
+  "bron": {
+   "naam": "VRT NWS: hoe de wereldkaart ons wereldbeeld bepaalt",
+   "url": "https://www.vrt.be/vrtnws/nl/2018/03/06/doctoraatsstudente-onderzoekt-hoe-de-wereldkaart-ons-wereldbeeld/"
+  }
+ },
+ {
+  "id": "ut-re-mi",
+  "t": "Geschiedenis",
+  "q": "Waar komen de notennamen ut (nu do), re, mi, fa, sol en la vandaan?",
+  "opts": [
+   "Van de namen van zes monniken",
+   "Van de beginlettergrepen van een Latijnse hymne",
+   "Van Griekse telwoorden",
+   "Van de snaren van de luit"
+  ],
+  "ok": 1,
+  "info": "Van een Latijnse hymne: Ut queant laxis.",
+  "more": "Guido van Arezzo gebruikte dit in de 11e eeuw als geheugensteun voor zangers: de regels van het lied beginnen steeds een toon hoger.",
+  "bron": {
+   "naam": "Wikipedia: Guidonische lettergrepen",
+   "url": "https://nl.wikipedia.org/wiki/Guidonische_lettergrepen"
+  }
+ },
+ {
+  "id": "n-bijendans",
+  "t": "Natuur",
+  "q": "Een honingbij danst in de donkere kast recht omhoog over de raat. Wat betekent dat?",
+  "opts": [
+   "Vlieg in de richting van de zon",
+   "Het eten hangt hoog in een boom",
+   "Er dreigt gevaar van boven",
+   "De kast is vol"
+  ],
+  "ok": 0,
+  "info": "Recht omhoog staat voor: richting de zon.",
+  "more": "In de kwispeldans vertaalt de bij de hoek ten opzichte van de zon naar een hoek ten opzichte van 'boven'. Loopt ze precies naar links, dan ligt het voedsel 90 graden links van de zon.",
+  "bron": {
+   "naam": "Vroege Vogels: Honingbij is dansend genie",
+   "url": "https://www.bnnvara.nl/vroegevogels/artikelen/honingbij-is-dansend-genie"
+  }
+ },
+ {
+  "id": "l-eigenstem",
+  "t": "Lichaam",
+  "q": "Waarom klinkt je stem op een opname anders dan je gewend bent?",
+  "opts": [
+   "Een microfoon verhoogt elke stem",
+   "Je oren staan uit terwijl je praat",
+   "Zelf hoor je je stem ook van binnenuit, door je hoofd"
+  ],
+  "ok": 2,
+  "info": "Bij het praten hoor je jezelf via de lucht én via je schedel.",
+  "more": "Een opname bevat alleen het geluid dat door de lucht gaat. Het inwendige deel, dat je stem voor jou voller maakt, ontbreekt.",
+  "bron": {
+   "naam": "MAX Vandaag: Waarom klinkt uw eigen stem anders?",
+   "url": "https://www.maxvandaag.nl/sessies/themas/gezondheid-sport/waarom-klinkt-uw-eigen-stem-anders-als-u-hem-zelf-hoort/"
+  }
+ },
+ {
+  "id": "tech-koelkast",
+  "t": "Techniek",
+  "q": "Wat doet een koelkast eigenlijk om de inhoud koud te krijgen?",
+  "opts": [
+   "Hij maakt kou en blaast die naar binnen",
+   "Hij verplaatst warmte van binnen naar buiten",
+   "Hij zet warmte om in elektriciteit"
+  ],
+  "ok": 1,
+  "info": "Een koelkast is een warmtepomp: hij haalt warmte uit de binnenruimte en geeft die buiten af.",
+  "more": "Binnen verdampt een koudemiddel en neemt daarbij warmte op. Na samenpersen wordt het buiten weer vloeibaar en staat het die warmte af.",
+  "bron": {
+   "naam": "Wikipedia: Koelkast",
+   "url": "https://nl.wikipedia.org/wiki/Koelkast"
+  }
+ },
+ {
+  "id": "muz-verschiltoon",
+  "t": "Muziek",
+  "q": "Twee spelers houden zuiver a' (440 Hz) en e'' (660 Hz) aan. Welke extra toon kun je erbij horen?",
+  "opts": [
+   "a (220 Hz)",
+   "cis'' (550 Hz)",
+   "a'' (880 Hz)"
+  ],
+  "ok": 0,
+  "info": "De verschiltoon of Tartini-toon: 660 − 440 = 220 Hz.",
+  "more": "Die toon wordt door geen van beide spelers gespeeld; hij ontstaat in je waarneming. Omdat hij verschuift zodra het interval niet zuiver is, verraadt hij de intonatie.",
+  "bron": {
+   "naam": "Wikipedia: Verschiltoon",
+   "url": "https://nl.wikipedia.org/wiki/Verschiltoon"
+  }
+ },
+ {
+  "id": "meander",
+  "t": "Water en kaarten",
+  "q": "Waar slijt een kronkelende rivier haar oever vooral uit?",
+  "opts": [
+   "In de buitenbocht",
+   "In de binnenbocht",
+   "Op de rechte stukken"
+  ],
+  "ok": 0,
+  "info": "In de buitenbocht, waar het water het snelst stroomt.",
+  "more": "Daar spoelt grond weg, terwijl aan de overkant juist materiaal blijft liggen. Zo wordt de bocht steeds wijder.",
+  "bron": {
+   "naam": "Wikipedia: Meander (waterloop)",
+   "url": "https://nl.wikipedia.org/wiki/Meander_(waterloop)"
+  }
+ },
+ {
+  "id": "qwerty",
+  "t": "Geschiedenis",
+  "q": "Waarom staan de letters op een toetsenbord niet op alfabetische volgorde, maar als QWERTY?",
+  "opts": [
+   "Om de letters van het woord 'typewriter' te verbergen",
+   "Om beginners het typen makkelijker te maken",
+   "Om vastlopende hamertjes in typemachines te voorkomen"
+  ],
+  "ok": 2,
+  "info": "De gangbare uitleg: zo raakten de hamertjes van een typemachine minder snel klem. Historici discussiëren nog over de precieze reden.",
+  "more": "Letters die vaak na elkaar komen, werden zo geplaatst dat je ze minder makkelijk vlak na elkaar aansloeg. Computers namen de indeling gewoon over.",
+  "bron": {
+   "naam": "Wikipedia: Toetsenbord (computer)",
+   "url": "https://nl.wikipedia.org/wiki/Toetsenbord_(computer)"
+  }
+ },
+ {
+  "id": "n-dennenappel",
+  "t": "Natuur",
+  "q": "Wat doet een dennenappel bij vochtig weer?",
+  "opts": [
+   "Hij gaat verder open",
+   "Hij verandert niet",
+   "Hij laat meteen los van de tak",
+   "Hij sluit zijn schubben"
+  ],
+  "ok": 3,
+  "info": "Bij vocht gaan de schubben dicht, bij droogte weer open.",
+  "more": "De schubben zijn hygroscopisch: ze reageren op vocht en bewegen daardoor vanzelf.",
+  "bron": {
+   "naam": "Wikipedia: Kegelvrucht (naaldboom)",
+   "url": "https://nl.wikipedia.org/wiki/Kegelvrucht_(naaldboom)"
+  }
+ },
+ {
+  "id": "l-rodebloedcel",
+  "t": "Lichaam",
+  "q": "Wat ontbreekt in een volgroeide rode bloedcel van de mens?",
+  "opts": [
+   "Hemoglobine",
+   "IJzer",
+   "Een celmembraan",
+   "Een celkern"
+  ],
+  "ok": 3,
+  "info": "Een volgroeide rode bloedcel heeft geen celkern.",
+  "more": "De kern wordt tijdens de aanmaak in het beenmerg uitgestoten. Zonder kern kan de cel niet meer delen; hij gaat ongeveer 120 dagen mee.",
+  "bron": {
+   "naam": "Wikipedia: Rode bloedcel",
+   "url": "https://nl.wikipedia.org/wiki/Rode_bloedcel"
+  }
+ },
+ {
+  "id": "tech-qrcode",
+  "t": "Techniek",
+  "q": "Hoe kan een QR-code met een kras of vlek toch leesbaar blijven?",
+  "opts": [
+   "De telefoon zoekt de code op internet op",
+   "Elke code staat er onzichtbaar dubbel op",
+   "Er zit rekenkundige reserve-informatie in verwerkt",
+   "De camera kijkt door de vlek heen"
+  ],
+  "ok": 2,
+  "info": "De code bevat extra gegevens waarmee ontbrekende stukken worden teruggerekend (Reed-Solomon).",
+  "more": "Bij het maken kies je een van vier correctieniveaus; op het hoogste is tot ongeveer 30% van de gegevens te herstellen, ten koste van opslagruimte.",
+  "bron": {
+   "naam": "ID.nl: Hoe werkt een QR-code?",
+   "url": "https://id.nl/huis-en-entertainment/mobiel/smartphone-en-tablet/hoe-werkt-een-qr-code-van-zwarte-blokjes-tot-zelf-maken-en-veilig-scannen"
+  }
+ },
+ {
+  "id": "muz-ventielen",
+  "t": "Muziek",
+  "q": "Wat gebeurt er met de stemming als je op een koperinstrument meerdere ventielen tegelijk indrukt (zonder correctie)?",
+  "opts": [
+   "De toon wordt te laag",
+   "De toon wordt te hoog",
+   "Er verandert niets"
+  ],
+  "ok": 1,
+  "info": "Combinaties klinken te hoog, omdat de extra buis samen net te kort is.",
+  "more": "Elk ventiel is bemeten op de buis zonder andere ventielen, maar een halve toon vraagt een percentage van de totale lengte. Triggers of een compensatiesysteem, zoals op veel eufoniums en tuba's, voegen de ontbrekende buis toe.",
+  "bron": {
+   "naam": "Wikipedia: Ventiel (muziek)",
+   "url": "https://nl.wikipedia.org/wiki/Ventiel_(muziek)"
+  }
+ },
+ {
+  "id": "kwel",
+  "t": "Water en kaarten",
+  "q": "Hoe heet grondwater dat onder druk vanzelf uit de bodem omhoog komt?",
+  "opts": [
+   "Wel",
+   "Drang",
+   "Kwel",
+   "Zijg"
+  ],
+  "ok": 2,
+  "info": "Dat heet kwel.",
+  "more": "Water zakt op hoger gelegen plekken de grond in en wordt in lager gelegen land, zoals een diepe polder, weer omhoog geduwd.",
+  "bron": {
+   "naam": "Wikipedia: Kwel",
+   "url": "https://nl.wikipedia.org/wiki/Kwel"
+  }
+ },
+ {
+  "id": "braille",
+  "t": "Geschiedenis",
+  "q": "Het brailleschrift bouwt voort op een eerder systeem van voelbare tekens. Waarvoor was dat bedacht?",
+  "opts": [
+   "Voor soldaten die in het donker berichten moesten lezen",
+   "Voor kooplieden die prijzen geheim wilden houden",
+   "Voor wevers die patronen moesten onthouden"
+  ],
+  "ok": 0,
+  "info": "Voor het Franse leger, als 'nachtschrift'.",
+  "more": "Charles Barbier bedacht het zodat berichten zonder licht gelezen konden worden. De jonge Louis Braille maakte er als tiener een veel handiger systeem van met cellen van zes punten.",
+  "bron": {
+   "naam": "National Geographic: How Louis Braille revolutionized a writing system",
+   "url": "https://www.nationalgeographic.com/history/article/louis-braille-writing-system-creator"
+  }
+ },
+ {
+  "id": "n-mycorrhiza",
+  "t": "Natuur",
+  "q": "Wat krijgt een schimmel aan de wortels van een plant terug voor het aanleveren van mineralen?",
+  "opts": [
+   "Zonlicht",
+   "Suikers uit fotosynthese",
+   "Zuurstof uit de bloemen"
+  ],
+  "ok": 1,
+  "info": "De plant betaalt met producten van haar fotosynthese.",
+  "more": "De fijn vertakte schimmeldraden halen veel beter mineralen uit de bodem dan de plant zelf. Deze samenwerking heet mycorrhiza.",
+  "bron": {
+   "naam": "Wikipedia: Ascomyceten",
+   "url": "https://nl.wikipedia.org/wiki/Ascomyceten"
+  }
+ },
+ {
+  "id": "l-slikken",
+  "t": "Lichaam",
+  "q": "Kan een hap eten ook tegen de zwaartekracht in je maag bereiken?",
+  "opts": [
+   "Ja, spieren duwen het erheen",
+   "Nee, het valt altijd naar beneden",
+   "Alleen als het vloeibaar is"
+  ],
+  "ok": 0,
+  "info": "Ja: je slokdarm vervoert eten actief naar de maag.",
+  "more": "Spieren trekken in een golfbeweging samen (peristaltiek) en de sluitspier onderaan ontspant om de hap door te laten.",
+  "bron": {
+   "naam": "Wikipedia: Slikken",
+   "url": "https://nl.wikipedia.org/wiki/Slikken"
+  }
+ },
+ {
+  "id": "tech-touchscreen",
+  "t": "Techniek",
+  "q": "Waarom reageert een telefoonscherm meestal niet als je het met een gewone handschoen aanraakt?",
+  "opts": [
+   "De handschoen geleidt niet en verstoort het elektrische veld niet genoeg",
+   "Het scherm heeft lichaamswarmte nodig",
+   "Je drukt door de stof niet hard genoeg"
+  ],
+  "ok": 0,
+  "info": "Zo'n capacitief scherm reageert op geleidend materiaal, niet op druk.",
+  "more": "Over het scherm staat een elektrisch veld. Je vinger verandert dat plaatselijk, en daaruit berekent het toestel waar je tikt.",
+  "bron": {
+   "naam": "Wikipedia: Multi-touchscherm",
+   "url": "https://nl.wikipedia.org/wiki/Multi-touchscherm"
+  }
+ },
+ {
+  "id": "muz-haydn",
+  "t": "Muziek",
+  "q": "Wat doen de musici aan het slot van Haydns ‘Afscheidssymfonie’ (nr. 45)?",
+  "opts": [
+   "Ze gaan staan en zingen mee",
+   "Ze wisselen van instrument",
+   "Ze houden één voor één op en vertrekken"
+  ],
+  "ok": 2,
+  "info": "Eén voor één stoppen ze en gaan weg, tot er twee violen overblijven.",
+  "more": "Volgens het verhaal was het een hint aan vorst Esterházy dat de musici na een lang verblijf op zijn zomerpaleis naar huis wilden. De dag erna vertrok het hof.",
+  "bron": {
+   "naam": "Wikipedia (Engels): Symphony No. 45",
+   "url": "https://en.wikipedia.org/wiki/Symphony_No._45_(Haydn)"
+  }
+ },
+ {
+  "id": "onder-nap",
+  "t": "Water en kaarten",
+  "q": "Welk percentage van het Nederlandse landoppervlak ligt onder NAP?",
+  "guess": 26,
+  "info": "Ongeveer 26% (cijfer van het PBL van rond 2010).",
+  "more": "Een veel groter deel kan overstromen, omdat ook land boven NAP door rivieren onder water kan komen te staan.",
+  "bron": {
+   "naam": "PBL: correctie over overstromingsrisico Nederland",
+   "url": "https://www.pbl.nl/node/1844"
+  }
+ },
+ {
+  "id": "kalender-volgorde",
+  "t": "Geschiedenis",
+  "q": "Zet deze momenten uit de geschiedenis van onze kalender in de juiste volgorde.",
+  "order": [
+   [
+    "Julius Caesar wil om de vier jaar een schrikkeljaar invoeren",
+    "vanaf 46 v.Chr.: het begin van de juliaanse kalender."
+   ],
+   [
+    "Paus Gregorius XIII slaat tien dagen over",
+    "1582: na 4 oktober volgde direct 15 oktober."
+   ],
+   [
+    "Zweden krijgt een 30 februari",
+    "1712: een extra dag om uit een kalenderverwarring te komen."
+   ],
+   [
+    "Griekenland stapt over op de gregoriaanse kalender",
+    "1923: ruim drie eeuwen na de invoering."
+   ]
+  ],
+  "info": "Caesar, Gregorius, de Zweedse 30 februari en dan Griekenland.",
+  "more": "De juliaanse kalender liep langzaam uit de pas met de seizoenen. De nieuwe regel slaat daarom sommige schrikkeljaren over.",
+  "bron": {
+   "naam": "Koninklijke Sterrenwacht van België: de gregoriaanse kalenderhervorming",
+   "url": "https://robinfo.oma.be/nl/faq/wat-is-de-gregoriaanse-kalenderhervorming/"
+  }
+ }
+]
