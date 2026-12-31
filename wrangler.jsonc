@@ -1,11 +1,28 @@
 {
-  // Cloudflare Worker that only serves the static files in ./public (no server code).
+  // Cloudflare Worker that serves the static files in ./public, plus a small
+  // server part (./worker) for the private notes app at /notes/.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "wouterbrozius",
+  "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
-  }
+    "html_handling": "auto-trailing-slash",
+    // Only these run Worker code; everything else is served as a plain file.
+    "run_worker_first": ["/notes/api/*", "/notes/widget"]
+  },
+  // The notes database.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "wouter-notes", "database_id": "b61fdaf7-7d12-46db-9afd-9a8fccbcaaca", "migrations_dir": "migrations" }
+  ],
+  // From Cloudflare Access (see README). Not secret.
+  "vars": {
+    "ACCESS_TEAM": "https://wouterbrozius.cloudflareaccess.com",
+    "ACCESS_AUD": "be4b7add6e8af8ae56008537cca7bb871a8809ed410709dff465024b3f808724"
+  },
+  // Every night: empty the trash of notes older than 30 days, and unused images.
+  "triggers": { "crons": ["17 3 * * *"] },
+  "observability": { "enabled": true, "traces": { "enabled": true } }
 }

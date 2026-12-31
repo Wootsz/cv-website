@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Notes</string>
+    <string name="new_note">New note</string>
+    <string name="refresh">Refresh</string>
+    <string name="untitled">Untitled</string>
+    <string name="empty">No notes to show</string>
+    <string name="connected">Connected. Add the widget: press and hold an empty spot on your home screen, choose Widgets, then Notes.</string>
+    <string name="not_connected">Not connected yet. Open your notes on this phone, then choose More and Connect widget.</string>
+    <string name="connecting">Connecting…</string>
+    <string name="failed">Connecting failed. Check your connection and make a new link in the notes app under More.</string>
+    <string name="open_notes">Open notes</string>
+</resources>

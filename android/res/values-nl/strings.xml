@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Notities</string>
+    <string name="new_note">Nieuwe notitie</string>
+    <string name="refresh">Vernieuwen</string>
+    <string name="untitled">Naamloos</string>
+    <string name="empty">Geen notities om te tonen</string>
+    <string name="connected">Gekoppeld. Voeg de widget toe: houd een lege plek op je startscherm ingedrukt, kies Widgets en dan Notities.</string>
+    <string name="not_connected">Nog niet gekoppeld. Open je notities op deze telefoon en kies Meer en Widget koppelen.</string>
+    <string name="connecting">Koppelen…</string>
+    <string name="failed">Koppelen mislukt. Controleer je verbinding en maak een nieuwe link in de notitie-app onder Meer.</string>
+    <string name="open_notes">Notities openen</string>
+</resources>

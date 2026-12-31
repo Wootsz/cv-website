@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-title-en="Notes — Wouter Brozius" data-title-nl="Notities — Wouter Brozius">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Notes — Wouter Brozius</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#8a2c1f">
+  <link rel="icon" href="/notes/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/notes/manifest.webmanifest">
+  <script src="/notes/boot.js"></script>
+  <link rel="stylesheet" href="/css/styles.css?v=2">
+  <link rel="stylesheet" href="/css/themes.css?v=2">
+  <link rel="stylesheet" href="/notes/notes.css">
+  <script src="/js/site.js?v=2" defer></script>
+  <script src="/js/themes.js?v=2" defer></script>
+  <script src="/notes/app.js" type="module"></script>
+</head>
+<body class="notes" data-view="list">
+  <header class="site-header">
+    <a class="home" href="/">Wouter Brozius</a>
+    <nav class="site-nav" aria-label="Main">
+      <span id="status" role="status"></span>
+      <select class="theme-select" aria-label="Theme" autocomplete="off">
+        <option value="normal">Light</option>
+        <option value="sunny">Sunny</option>
+        <option value="nature">Nature</option>
+        <option value="ocean">Ocean</option>
+        <option value="dark">Dark</option>
+      </select>
+      <button class="lang-toggle" type="button"><b>EN</b> · NL</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <noscript><p>The notes app needs JavaScript. / De notitie-app heeft JavaScript nodig.</p></noscript>
+
+    <div id="gate" hidden>
+      <h1 data-t="notes"></h1>
+      <p id="gate-text"></p>
+      <p><a class="button" id="gate-link" href="/notes/api/login" data-t="signIn"></a></p>
+    </div>
+
+    <div id="app" hidden>
+      <section class="list-pane" aria-labelledby="list-title">
+        <div class="list-head">
+          <h1 id="list-title"></h1>
+          <button type="button" id="new" class="button" data-t="newNote"></button>
+        </div>
+        <input type="search" id="search" data-t-ph="search" data-t-label="search" autocomplete="off">
+        <div id="tags"></div>
+        <ul id="list"></ul>
+        <p id="empty" hidden></p>
+        <div class="list-foot">
+          <button type="button" id="trash-view"></button>
+          <button type="button" id="open-more" data-t="more"></button>
+        </div>
+      </section>
+
+      <section class="note-pane" data-t-label="note">
+        <div class="note-bar">
+          <a href="#" id="back" data-t="back"></a>
+          <span id="when"></span>
+          <button type="button" id="restore" data-t="restore"></button>
+          <button type="button" id="forever" data-t="forever"></button>
+          <button type="button" id="pin"></button>
+          <button type="button" id="remove" data-t="remove"></button>
+          <button type="button" id="mode" title="Ctrl+E"></button>
+        </div>
+        <div class="format" id="format">
+          <button type="button" data-format="heading" data-t-label="heading">H</button>
+          <button type="button" data-format="bold" data-t-label="bold"><b>B</b></button>
+          <button type="button" data-format="list" data-t-label="bullets">•</button>
+          <button type="button" data-format="task" data-t-label="task">☑</button>
+          <button type="button" id="add-image" data-t="image"></button>
+          <input type="file" id="file" accept="image/*" multiple hidden>
+        </div>
+        <textarea id="editor" maxlength="500000" data-t-ph="placeholder" data-t-label="noteText"></textarea>
+        <div id="thumbs"></div>
+        <article id="reader"></article>
+      </section>
+    </div>
+
+    <dialog id="more" aria-labelledby="more-title">
+      <h2 id="more-title" data-t="more"></h2>
+      <h3 data-t="export"></h3>
+      <p data-t="exportText"></p>
+      <button type="button" class="button" id="export" data-t="exportButton"></button>
+      <h3 data-t="widget"></h3>
+      <p data-t="widgetText"></p>
+      <p id="widget-result" hidden><a class="button" id="widget-link" data-t="widgetOpen"></a></p>
+      <button type="button" class="button" id="widget-connect" data-t="widgetConnect"></button>
+      <button type="button" id="widget-remove" data-t="widgetRemove"></button>
+      <h3 data-t="signOut"></h3>
+      <p data-t="signOutText"></p>
+      <button type="button" id="sign-out" data-t="signOutButton"></button>
+      <p id="more-message" role="status"></p>
+      <form method="dialog"><button data-t="close"></button></form>
+    </dialog>
+  </main>
+</body>
+</html>

@@ -5,7 +5,9 @@
     "dev": "wrangler dev",
     "pdf": "node scripts/make-pdf.mjs",
     "predeploy": "npm run pdf",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "test": "node --test test/",
+    "widget": "node android/build.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.177.0"

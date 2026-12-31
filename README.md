@@ -2,6 +2,7 @@
 
 A static resume site (EN/NL) with a music page and a small rewriting puzzle.
 It's plain HTML, CSS and JS with no build step, hosted on Cloudflare Workers (static assets).
+There is also a private notes app at `/notes/`; see [Notes app](#notes-app).
 
 ```
 public/
@@ -14,6 +15,11 @@ public/
   cv/                 the CV as PDF (EN/NL), made from the resume page
   _redirects          old Google Sites URLs → new pages
   _headers            security and cache headers
+  notes/              the notes app (browser side)
+worker/               the notes app (server side) and its sign-in check
+migrations/           the notes database
+android/              home screen widget for the notes app
+test/                 tests for the notes app: npm test
 wrangler.jsonc        Cloudflare config
 ```
 
@@ -85,3 +91,37 @@ until the new one has been live for a while.
 - https://www.wouterbrozius.nl loads the new site with a padlock.
 - https://www.wouterbrozius.nl/muziek/Muziek redirects to /music/.
 - A made-up URL shows the 404 page.
+
+## Notes app
+
+Notes are saved in the browser first, so the app works offline, and synced with a Cloudflare D1 database.
+If a note was changed on two devices before they synced, both versions are kept; one is marked "(conflict copy)".
+Deleted notes stay in the trash for 30 days. Images are shrunk in the browser and stored in the same database.
+
+If you add or rename a file in `public/notes/`, or change a `?v=` number the notes page uses, update the list in `public/notes/sw.js` too.
+
+### Run it locally
+Once: create a file `.dev.vars` with the line `NOTES_DEV_OPEN=yes` (no sign-in on localhost), and run
+`npx wrangler d1 migrations apply wouter-notes --local`. Then `npm run dev` and open http://localhost:8787/notes/.
+Local notes are separate from the real ones.
+
+### Put it online
+1. The database `wouter-notes` already exists. For a new one, run `npx wrangler d1 create wouter-notes` and put the `database_id` it prints in `wrangler.jsonc`.
+2. Create or update the tables: `npx wrangler d1 migrations apply wouter-notes --remote`.
+3. In the Cloudflare dashboard, open **Zero Trust** (choose a team name the first time) and go to **Access controls → Applications**.
+   Add a **self-hosted** application:
+   - Destinations: `www.wouterbrozius.nl` with path `notes/api`, and `wouterbrozius.nl` with path `notes/api`.
+     Not the whole site, and not all of `notes`: the widget and offline use need the rest to be reachable. The rest contains no notes.
+   - Policy: action **Allow**, include **Emails** → only your own address.
+   - Session duration: 1 month, or you'll have to sign in more often.
+4. In `wrangler.jsonc`, set `ACCESS_TEAM` to `https://<team name>.cloudflareaccess.com` and `ACCESS_AUD` to the application's AUD tag.
+   While these are empty or wrong, nobody can sign in.
+5. `npm run deploy`, then open https://www.wouterbrozius.nl/notes/ and sign in. In Chrome on your phone: menu → **Add to Home screen**.
+
+Always use the `www` address: a browser keeps separate offline notes per address.
+
+### Android widget
+Needs Android 10 or newer. `npm run widget` builds `android/build/notes-widget.apk`; the top of `android/build.mjs` says what it needs.
+Copy the file to your phone and open it to install. Then open the notes app on the phone: **More → Connect widget**.
+The widget has its own key, which can only read titles and first lines. **Disconnect widget** makes the key useless.
+Keep a copy of `android/signing.p12` (not in git); without it you can't install updates over the old version.
