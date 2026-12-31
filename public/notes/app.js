@@ -102,8 +102,27 @@ editor.addEventListener('input', () => {
   drawThumbs();
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (editing) save(); } else store.sync();
+  if (document.hidden) { if (editing) save(); } else { store.sync(); update(); }
 });
+
+// Opened from the home screen there is no refresh button, and the app can stay in
+// memory for days. So when it comes back into view, load a newer version if there is one.
+let version;
+async function update() {
+  try {
+    const files = ['', 'app.js', 'store.js', 'markdown.js', 'text.js', 'zip.js', 'notes.css'];
+    const found = (await Promise.all(files.map(async f => {
+      const res = await fetch('/notes/' + f, { method: 'HEAD', cache: 'no-store' });
+      if (!res.ok || !res.headers.get('etag')) throw new Error('no version');
+      return res.headers.get('etag');
+    }))).join();
+    version ??= found;
+    // Never in the middle of writing, selecting or a dialog; then it's for the next time.
+    const busy = selecting || document.querySelector('dialog[open]') || $('search').value
+      || (editing && (wide.matches || document.body.dataset.view === 'note'));
+    if (found !== version && !busy) location.reload();
+  } catch {} // offline: next time
+}
 addEventListener('pagehide', () => { if (editing) save(); });
 addEventListener('online', () => store.sync());
 setInterval(() => { if (!document.hidden) store.sync(); }, 60000);
@@ -686,4 +705,5 @@ async function begin() {
   store.sync();
 }
 begin();
+update(); // remember which version this is
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/notes/sw.js').catch(console.warn);
