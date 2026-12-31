@@ -1,6 +1,6 @@
 /* Themes. <html data-theme="..."> is set by the inline script in each page's
    <head>; js/themes.js draws the scenery for sunny, nature and ocean.
-   "normal" uses the default colours from styles.css. */
+   "normal" (shown as "Light") uses the default colours from styles.css. */
 
 html { color-scheme: light dark; } /* without JavaScript, follow the system */
 html[data-theme] { color-scheme: light; }
@@ -98,7 +98,6 @@ html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body:
 /* Shared motion */
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes sway { from { transform: rotate(calc(var(--a, 2deg) * -1)); } to { transform: rotate(var(--a, 2deg)); } }
-@keyframes bob { from { transform: translateY(-8px); } to { transform: translateY(8px); } }
 .sway { animation: sway var(--t, 5s) ease-in-out var(--d, 0s) infinite alternate; transform-origin: 50% 100%; }
 .sway.hang { transform-origin: 50% 0; }
 
@@ -122,8 +121,6 @@ html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body:
   mask: radial-gradient(#000, transparent 60%);
   animation: spin 200s linear infinite;
 }
-.small-sun { animation: bob 6s ease-in-out var(--d, 0s) infinite alternate; }
-.small-sun .rays { animation: spin 30s linear infinite; transform-origin: 0 0; }
 .sparkle { animation: twinkle var(--t, 3s) ease-in-out var(--d, 0s) infinite; }
 @keyframes twinkle { 0%, 100% { transform: scale(.2) rotate(0); opacity: 0; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
 .cloud { animation: drift var(--t, 60s) ease-in-out infinite alternate; }

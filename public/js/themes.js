@@ -4,8 +4,8 @@
 (function () {
   var root = document.documentElement;
   var LABELS = {
-    en: { theme: 'Theme', normal: 'Normal', sunny: 'Sunny', nature: 'Nature', ocean: 'Ocean', dark: 'Dark' },
-    nl: { theme: 'Thema', normal: 'Normaal', sunny: 'Zonnig', nature: 'Natuur', ocean: 'Oceaan', dark: 'Donker' }
+    en: { theme: 'Theme', normal: 'Light', sunny: 'Sunny', nature: 'Nature', ocean: 'Ocean', dark: 'Dark' },
+    nl: { theme: 'Thema', normal: 'Licht', sunny: 'Zonnig', nature: 'Natuur', ocean: 'Oceaan', dark: 'Donker' }
   };
 
   // ---------- Drawing helpers ----------
@@ -53,10 +53,6 @@
   function sunny() {
     seed = 11;
     var out = '<div class="beams"><i></i></div>' + box('big-sun', '', svg('-100 -100 200 200', sun()));
-    // Small suns, mostly in the margins beside the text
-    [[4, 12, 84], [15, 40, 54], [6, 63, 70], [88, 56, 76], [80, 40, 48], [42, 1, 40]].forEach(function (s, i) {
-      out += box('small-sun', 'left:' + s[0] + '%;top:' + s[1] + '%;width:' + s[2] + 'px;--d:-' + i * 1.7 + 's', svg('-100 -100 200 200', sun()));
-    });
     [[1, 27, 210, 50], [72, 26, 170, 65], [22, 4, 150, 80]].forEach(function (c) {
       out += box('cloud', 'left:' + c[0] + '%;top:' + c[1] + '%;width:' + c[2] + 'px;--t:' + c[3] + 's',
         svg('0 0 200 90', '<g fill="#fff" opacity=".92"><ellipse cx="100" cy="66" rx="92" ry="22"/><circle cx="70" cy="48" r="30"/><circle cx="112" cy="38" r="36"/><circle cx="148" cy="54" r="24"/></g>'));
