@@ -1,0 +1,14 @@
+name: Controle weetjes
+on:
+  push:
+    branches: [weetjes-app]
+  pull_request:
+    branches: [weetjes-app]
+permissions:
+  contents: read
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node controle.mjs

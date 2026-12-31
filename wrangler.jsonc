@@ -1,0 +1,12 @@
+{
+  // Alleen nodig als worker.js verandert: npx wrangler deploy
+  // Het geheim VAPID_JWK staat in Cloudflare en blijft bij een deploy bewaard.
+  "name": "weetjes",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "routes": [{ "pattern": "weetjes.wouterbrozius.nl", "custom_domain": true }],
+  "triggers": { "crons": ["* 6,7 * * *"] },
+  "kv_namespaces": [{ "binding": "SUBS", "id": "7ffd558fceea43d0a86df01644683a3b" }],
+  "vars": { "VAPID_PUBLIC": "BOyQ3HvPGwlVu8d2y8QIz-gDJt01bd7Lg7L4-1JLleb73WaPrgV2QDJxg-8RPke0FGNwJvNfLKtkrnMXhVKKNfE" }
+}

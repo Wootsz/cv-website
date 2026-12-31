@@ -123,8 +123,19 @@ function foto(q){const i=q.img,f=el('figure',null,'foto'),p=encodeURIComponent(i
  img.src='https://commons.wikimedia.org/wiki/Special:FilePath/'+p+'?width=640';img.alt=q.alt||i.alt;img.onerror=()=>f.remove();a.href='https://commons.wikimedia.org/wiki/File:'+p;a.target='_blank';a.rel='noopener';c.append(a);f.append(img,c);return f}
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const day=(plus=0)=>new Date(Date.parse(new Date(Date.now()).toLocaleDateString('sv',{timeZone:'Europe/Amsterdam'}))+plus*864e5).toISOString().slice(0,10);
-const daily=(plus=0)=>Q[((Math.round((Date.parse(day(plus))-Date.parse('2026-12-31'))/864e5)%Q.length)+Q.length)%Q.length];
-const soon=q=>[0,1,2,3,4,5,6,7].some(i=>daily(i)===q);
+// rooster:begin (staat precies zo in index.html en sw.js; controle.mjs bewaakt dat)
+// Elke dag het voorste weetje uit de rij, daarna sluit het achteraan. Een nieuw weetje
+// (met "sinds") staat de dag na die datum vooraan, zonder de rest te verschuiven.
+function rooster(Q,dag,tel){
+ const start=Date.parse('2026-12-31'),n=Math.max(0,Math.round((Date.parse(dag)-start)/864e5)),op=q=>q.sinds?Date.parse(q.sinds):0;
+ const rij=Q.filter(q=>op(q)<start),later=Q.filter(q=>op(q)>=start).sort((a,b)=>op(a)-op(b));
+ for(let i=0;i<n+tel;i++){const nieuw=[];while(later.length&&op(later[0])<start+i*864e5)nieuw.push(later.shift());
+  rij.splice(i,0,...nieuw);rij.push(rij[i])}
+ return rij.slice(n,n+tel)}
+// rooster:eind
+let week=[],weekVan='';
+const komend=()=>{if(weekVan!==day()){weekVan=day();week=rooster(Q,weekVan,8)}return week};
+const daily=()=>komend()[0],soon=q=>komend().includes(q);
 const due=()=>Q.filter(q=>st.r[rid(q)]?.due<=day());
 const fresh=()=>Q.filter(q=>st.on.includes(q.t)&&!st.r[rid(q)]&&!soon(q));
 const go=q=>{show(q);$('card').scrollIntoView()};
@@ -157,15 +168,16 @@ let beurt=0;
 async function meld(){const m=$('meld'),t=$('meldtxt'),ik=++beurt;m.textContent='';
  if(!('serviceWorker' in navigator)||!('PushManager' in window)){t.textContent=/iPhone|iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?w('ios'):w('nopush');return}
  let reg,sub;try{reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;sub=await reg.pushManager.getSubscription()}catch(e){if(ik===beurt)t.textContent=w('nosw');return}
+ const abonneer=async()=>{const key=await(await fetch('/key')).text();return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))})};
+ if(!sub&&st.meld&&Notification.permission==='granted')sub=await abonneer().catch(()=>null);
  if(ik!==beurt)return;
  const post=(p,s)=>fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:s.endpoint})}).then(r=>{if(!r.ok)throw new Error(r.status)});
  const fail=()=>t.textContent=w('fail');
- if(sub){post('/subscribe',sub).catch(fail);
-  m.append(el('p',w('on'),'kind'),btn(w('test'),()=>post('/test',sub).then(()=>t.textContent=w('sent')).catch(e=>t.textContent=e.message==='429'?w('wait'):w('testfail')),'klein'),btn(w('off'),async()=>{await post('/unsubscribe',sub).catch(()=>{});await sub.unsubscribe();t.textContent=w('isoff');meld()},'klein'))}
+ if(sub){st.meld=1;save();post('/subscribe',sub).catch(()=>{});
+  m.append(el('p',w('on'),'kind'),btn(w('test'),()=>post('/test',sub).then(()=>t.textContent=w('sent')).catch(e=>t.textContent=e.message==='429'?w('wait'):w('testfail')),'klein'),btn(w('off'),async()=>{await post('/unsubscribe',sub).catch(()=>{});await sub.unsubscribe();st.meld=0;save();t.textContent=w('isoff');meld()},'klein'))}
  else m.append(btn(w('enable'),async()=>{try{if(await Notification.requestPermission()!=='granted')return fail();
-  const key=await(await fetch('/key')).text();
-  const s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
-  await post('/subscribe',s);t.textContent=w('ok');meld()}catch(e){fail()}},'go'))}
+  const s=await abonneer();
+  try{await post('/subscribe',s)}catch(e){await s.unsubscribe();throw e}t.textContent=w('ok');meld()}catch(e){fail()}},'go'))}
 // de melding leest de taal uit deze opslag, want die kan niet bij localStorage
 function taal(){document.documentElement.lang=st.lang;document.title=w('title');document.querySelectorAll('[data-l]').forEach(x=>x.textContent=w(x.dataset.l));
  if('caches' in window)caches.open('taal').then(c=>c.put('/taal',new Response(st.lang))).catch(()=>{})}
