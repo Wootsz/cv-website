@@ -4,4 +4,6 @@
     <color name="ink">#1f1d1a</color>
     <color name="muted">#6b665e</color>
     <color name="accent">#8a2c1f</color>
+    <color name="card">#f0eee9</color>
+    <color name="card_edge">#8d8a84</color>
 </resources>

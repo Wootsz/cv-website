@@ -51,7 +51,12 @@
         <div id="tags"></div>
         <div id="list"></div>
         <p id="empty" hidden></p>
-        <div class="list-foot">
+        <div class="list-foot" id="select-bar" hidden>
+          <button type="button" id="select-cancel" data-t="cancel"></button>
+          <button type="button" id="select-restore" data-t="restore"></button>
+          <button type="button" id="select-delete" class="danger"></button>
+        </div>
+        <div class="list-foot" id="list-foot">
           <button type="button" id="trash-view"></button>
           <button type="button" id="open-more" data-t="more"></button>
         </div>

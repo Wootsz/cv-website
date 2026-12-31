@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = 1; // raise this for every new version you install
+const VERSION = 2; // raise this for every new version you install
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const { ANDROID_HOME, JAVA_HOME } = process.env;

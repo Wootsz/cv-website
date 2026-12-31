@@ -23,6 +23,7 @@ const WORDS = {
     signOut: 'Sign out', signOutText: 'Also removes all notes from this device. They stay on the server.', signOutButton: 'Sign out here',
     signOutUnsent: 'Some notes on this device are not synced yet and will be lost. Sign out anyway?',
     foreverSure: 'Delete this note forever? This cannot be undone.',
+    cancel: 'Cancel', removeN: n => `Delete (${n})`, foreverN: n => `Delete forever (${n})`, trashed: 'Moved to the trash', foreverSureN: n => `Delete ${n} note(s) forever? This cannot be undone.`,
     signIn: 'Sign in', gate: 'This is my private notes app. Only I can sign in.', gateOffline: 'No connection. Sign in once while online; after that the app also works offline.',
     failed: 'That did not work. Check your connection and try again.', imageFailed: 'This image could not be added.', imageMissing: 'image not available offline',
     saveFailed: 'Not saved! This browser refuses to store the note.', saving: 'Saving…', synced: 'Synced', local: 'Saved on this device',
@@ -43,6 +44,7 @@ const WORDS = {
     signOut: 'Uitloggen', signOutText: 'Verwijdert ook alle notities van dit apparaat. Op de server blijven ze staan.', signOutButton: 'Hier uitloggen',
     signOutUnsent: 'Sommige notities op dit apparaat zijn nog niet gesynchroniseerd en gaan verloren. Toch uitloggen?',
     foreverSure: 'Deze notitie definitief verwijderen? Dit kan niet ongedaan worden gemaakt.',
+    cancel: 'Annuleren', removeN: n => `Verwijderen (${n})`, foreverN: n => `Definitief weg (${n})`, trashed: 'Naar de prullenbak verplaatst', foreverSureN: n => `${n} notitie(s) definitief verwijderen? Dit kan niet ongedaan worden gemaakt.`,
     signIn: 'Inloggen', gate: 'Dit is mijn privé-notitie-app. Alleen ik kan inloggen.', gateOffline: 'Geen verbinding. Log één keer online in; daarna werkt de app ook offline.',
     failed: 'Dat lukte niet. Controleer je verbinding en probeer het opnieuw.', imageFailed: 'Deze afbeelding kon niet worden toegevoegd.', imageMissing: 'afbeelding offline niet beschikbaar',
     saveFailed: 'Niet opgeslagen! Deze browser weigert de notitie te bewaren.', saving: 'Opslaan…', synced: 'Gesynchroniseerd', local: 'Opgeslagen op dit apparaat',
@@ -384,6 +386,13 @@ function drawList() {
     if (c.items.length !== ul.children.length || c.items.some((item, k) => item !== ul.children[k])) ul.replaceChildren(...c.items);
   });
   for (const id of cards.keys()) if (!store.notes.has(id)) cards.delete(id);
+  // Notes that disappeared from view can't stay selected.
+  for (const id of selected) if (!found.some(n => n.id === id)) selected.delete(id);
+  $('select-bar').hidden = !selecting;
+  $('list-foot').hidden = selecting;
+  $('select-restore').hidden = !filter.trash;
+  $('select-delete').textContent = t(filter.trash ? 'foreverN' : 'removeN')(selected.size);
+  $('select-delete').disabled = $('select-restore').disabled = !selected.size;
   $('empty').hidden = found.length > 0;
   $('empty').textContent = t(all.length ? 'emptySearch' : filter.trash ? 'emptyTrash' : 'emptyNotes');
 }
@@ -410,6 +419,7 @@ function card(n, words) {
     if (preview) link.append(Object.assign(document.createElement('span'), { textContent: preview }));
     link.append(Object.assign(document.createElement('small'), { textContent: date }));
     item.append(link);
+    item.dataset.id = n.id;
     // A rough height in lines, to balance the columns.
     const lines = preview ? preview.split('\n').reduce((sum, l) => sum + Math.ceil(l.length / 20), 0) : 0;
     c = { key, item, link, height: 3 + Math.min(lines, 8) + (image ? 5 : 0) };
@@ -417,9 +427,96 @@ function card(n, words) {
   }
   if (n.id === open.id) c.link.setAttribute('aria-current', 'true');
   else c.link.removeAttribute('aria-current');
+  c.item.classList.toggle('selected', selected.has(n.id));
   return c;
 }
 wide.addEventListener('change', () => { if (member) drawList(); });
+
+// ---------- Hold a card to select it, then tap others to add them ----------
+const selected = new Set();
+let selecting = false, holdTimer, holdFrom, justHeld = false;
+const cardAt = e => e.target.closest('#list li')?.dataset.id;
+
+function hold(id) {
+  clearTimeout(holdTimer);
+  if (justHeld || !id) return;
+  justHeld = true; // lifting the finger must not count as a tap
+  navigator.vibrate?.(30);
+  if (!selecting) {
+    selecting = true;
+    history.pushState(null, ''); // so the phone's Back button ends the selection
+  }
+  selected.add(id);
+  drawList();
+}
+function toggle(id) {
+  if (!selected.delete(id)) selected.add(id);
+  if (selected.size) drawList();
+  else endSelection();
+}
+function endSelection() {
+  return new Promise(resolve => {
+    addEventListener('popstate', resolve, { once: true });
+    history.back();
+  });
+}
+addEventListener('popstate', () => {
+  if (!selecting) return;
+  selecting = false;
+  selected.clear();
+  drawList();
+});
+
+$('list').addEventListener('pointerdown', e => {
+  justHeld = false;
+  clearTimeout(holdTimer);
+  const id = cardAt(e);
+  if (!id || e.button) return;
+  holdFrom = [e.clientX, e.clientY];
+  holdTimer = setTimeout(() => hold(id), 450);
+});
+$('list').addEventListener('pointermove', e => {
+  if (holdFrom && Math.hypot(e.clientX - holdFrom[0], e.clientY - holdFrom[1]) > 10) clearTimeout(holdTimer);
+});
+for (const type of ['pointerup', 'pointercancel', 'pointerleave']) $('list').addEventListener(type, () => clearTimeout(holdTimer));
+// Holding a link makes the phone show its own menu; select the note instead.
+$('list').addEventListener('contextmenu', e => {
+  if (e.pointerType === 'mouse') return;
+  e.preventDefault();
+  hold(cardAt(e));
+});
+$('list').addEventListener('click', e => {
+  if (!selecting && !justHeld) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (selecting && !justHeld && cardAt(e)) toggle(cardAt(e));
+  justHeld = false;
+}, true);
+$('list').addEventListener('keydown', e => { // the same without touch: Delete on a card
+  if (e.key === 'Delete' && cardAt(e)) { justHeld = false; hold(cardAt(e)); justHeld = false; }
+});
+
+$('select-cancel').onclick = endSelection;
+async function withSelected(action) {
+  const ids = [...selected], openToo = selected.has(open.id);
+  if (editing) await save();
+  await endSelection();
+  for (const id of ids) await action(id);
+  syncSoon();
+  if (openToo) {
+    open.longest = Infinity;
+    go('');
+  }
+}
+$('select-restore').onclick = () => withSelected(id => store.setFields(id, { deleted: 0 }));
+$('select-delete').onclick = async () => {
+  if (filter.trash) {
+    if (confirm(t('foreverSureN')(selected.size))) await withSelected(store.purge);
+  } else {
+    await withSelected(id => store.setFields(id, { deleted: Date.now(), pinned: 0 }));
+    say(t('trashed'));
+  }
+};
 
 function drawNote() {
   const note = current(), deleted = !!note?.deleted;
