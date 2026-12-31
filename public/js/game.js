@@ -35,6 +35,8 @@
       toolong: 'That would make the word too long — try another route.',
       where: 'This rule fits in several places. Where should it apply?',
       cancel: 'Cancel',
+      stuckTitle: 'You’ve reached a normal form',
+      stuck: 'No rule fits this word any more, so it can’t be rewritten further. It isn’t the target, though. Undo a move and try another route.',
       solved: function (m, p) { return m <= p ? 'Solved in ' + m + ' — that’s optimal!' : 'Solved in ' + m + ' moves. It can be done in ' + p + '.'; },
       allDone: 'You finished every level. Nicely rewritten!',
       history: 'Path'
@@ -46,6 +48,8 @@
       toolong: 'Dan wordt het woord te lang — probeer een andere route.',
       where: 'Deze regel past op meerdere plekken. Waar wil je hem toepassen?',
       cancel: 'Annuleren',
+      stuckTitle: 'Je hebt een normaalvorm bereikt',
+      stuck: 'Er past geen regel meer op dit woord, dus verder herschrijven kan niet. Het is alleen niet het doelwoord. Maak een zet ongedaan en probeer een andere route.',
       solved: function (m, p) { return m <= p ? 'Opgelost in ' + m + ' — optimaal!' : 'Opgelost in ' + m + ' zetten. Het kan in ' + p + '.'; },
       allDone: 'Je hebt alle levels gehaald. Mooi herschreven!',
       history: 'Pad'
@@ -86,7 +90,7 @@
 
   function wordView(w, opts) {
     opts = opts || {};
-    var box = el('div', { class: 'word' + (opts.small ? ' small' : '') + (opts.solved ? ' solved' : '') });
+    var box = el('div', { class: 'word' + (opts.small ? ' small' : '') + (opts.solved ? ' solved' : '') + (opts.stuck ? ' stuck' : '') });
     if (!w.length) { box.appendChild(el('span', { class: 'empty', text: 'ε' })); return box; }
     for (var i = 0; i < w.length; i++) {
       var inHl = opts.hl && i >= opts.hl[0] && i < opts.hl[0] + opts.hl[1];
@@ -152,6 +156,8 @@
     if (!root) return;
     var L = LEVELS[state.level];
     var won = state.word === L.target;
+    // A normal form: no rule applies anywhere in the word
+    var stuck = !won && !L.rules.some(function (r) { return matches(state.word, r[0]).length; });
     root.innerHTML = '';
 
     // Top: level label + level dots
@@ -172,7 +178,7 @@
     // Board
     var hl = state.choosing ? null : null;
     root.appendChild(el('div', { class: 'board' }, [
-      el('div', null, [el('div', { class: 'label', text: t('word') }), wordView(state.word, { pop: state.lastSpan, solved: won, label: t('word') })]),
+      el('div', null, [el('div', { class: 'label', text: t('word') }), wordView(state.word, { pop: state.lastSpan, solved: won, stuck: stuck, label: t('word') })]),
       el('div', { class: 'arrow', 'aria-hidden': 'true', text: '→' }),
       el('div', { class: 'target-wrap' }, [el('div', { class: 'label', text: t('target') }), wordView(L.target, { label: t('target') })])
     ]));
@@ -187,10 +193,17 @@
         'aria-label': (r[0] || 'ε') + ' → ' + (r[1] || 'ε'),
         onclick: function () { clickRule(i, b); }
       }, [wordView(r[0], { small: true }), el('span', { class: 'to', text: '→' }), wordView(r[1], { small: true })]);
-      if (won) b.disabled = true;
+      if (won || stuck) b.disabled = true;
       rules.appendChild(b);
     });
     root.appendChild(rules);
+
+    if (stuck) {
+      root.appendChild(el('div', { class: 'stuck-note' }, [
+        el('p', { class: 'stuck-title', text: t('stuckTitle') }),
+        el('p', { text: t('stuck') })
+      ]));
+    }
 
     // Position chooser
     if (state.choosing) {
@@ -208,7 +221,7 @@
 
     // Status + controls
     var btns = el('div', { class: 'btns' });
-    var undo = el('button', { type: 'button', class: 'btn', text: t('undo'), onclick: function () {
+    var undo = el('button', { type: 'button', class: 'btn' + (stuck ? ' primary' : ''), text: t('undo'), onclick: function () {
       if (!state.history.length) return;
       state.word = state.history.pop(); state.choosing = null; state.msg = ''; state.msgKind = ''; state.lastSpan = null; render();
     } });
