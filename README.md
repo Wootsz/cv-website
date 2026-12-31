@@ -120,6 +120,12 @@ Local notes are separate from the real ones.
 
 Always use the `www` address: a browser keeps separate offline notes per address.
 
+### Wishlist
+A wish is stored like a note, with `kind` = `wish` and JSON as its text (`public/notes/wish.js` says what is in it), so it syncs and goes to the trash the same way.
+Opening the list makes the Worker visit each shop link at most once per 6 hours (`worker/product.js`). It says it is an automated visit; shops that refuse, like bol and Amazon, show as "couldn't check".
+Shops have no way for other apps to read or change your wishlist there. Import reads a copied wishlist page; export makes text, a spreadsheet, or a list of links to open.
+After a change in `migrations/`: `npx wrangler d1 migrations apply wouter-notes --remote`, before deploying.
+
 ### Android app and widget
 One app: it opens the website full screen (a Trusted Web Activity in Chrome) and has the home screen widget.
 Needs Android 10 or newer, and Chrome. `npm run android` builds `android/build/notes.apk`; the top of `android/build.mjs` says what it needs.

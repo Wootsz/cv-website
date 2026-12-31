@@ -54,6 +54,16 @@ public class OpenActivity extends Activity {
             finish();
             return;
         }
+        // Shared from another app, and still inside that app's window: start over in our own.
+        if (Intent.ACTION_SEND.equals(getIntent().getAction())) {
+            String title = getIntent().getStringExtra(Intent.EXTRA_SUBJECT), text = getIntent().getStringExtra(Intent.EXTRA_TEXT);
+            String shared = text == null ? "" : title == null || text.contains(title) ? text : title + "\n" + text;
+            startActivity(new Intent(this, OpenActivity.class).setAction("nl.wouterbrozius.notes.OPEN")
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    .putExtra("hash", "#share=" + Uri.encode(shared.substring(0, Math.min(shared.length(), 2000)))));
+            finish();
+            return;
+        }
         Context app = getApplicationContext();
         if (connection != null) {
             try {

@@ -44,6 +44,10 @@
     <div id="app" hidden>
       <section class="list-pane" aria-labelledby="list-title">
         <div class="list-head">
+          <nav class="tabs" data-t-label="notes" id="note-tabs">
+            <a class="to-notes" href="/notes/" data-t="notes"></a>
+            <a class="to-wishes" href="#wishes" data-t="wishes"></a>
+          </nav>
           <h1 id="list-title"></h1>
           <button type="button" id="new" class="button" data-t="newNote"></button>
         </div>
@@ -84,7 +88,75 @@
         <div id="thumbs"></div>
         <article id="reader"></article>
       </section>
+
+      <section class="wish-pane" data-t-label="wishes">
+        <div class="list-head">
+          <nav class="tabs" data-t-label="notes">
+            <a class="to-notes" href="/notes/" data-t="notes"></a>
+            <a class="to-wishes" href="#wishes" data-t="wishes"></a>
+          </nav>
+          <button type="button" id="new-wish" class="button" data-t="newWish"></button>
+        </div>
+        <div class="wish-bar">
+          <button type="button" class="tag" data-wishes="toGet" data-t="toGet"></button>
+          <button type="button" class="tag" data-wishes="bought" data-t="boughtTab"></button>
+          <button type="button" class="tag" data-wishes="trash" data-t="trash"></button>
+          <select id="wish-sort" data-t-label="sortBy">
+            <option value="must" data-t="sortMust"></option>
+            <option value="price" data-t="sortPrice"></option>
+            <option value="new" data-t="sortNew"></option>
+          </select>
+        </div>
+        <ul id="wish-list"></ul>
+        <p id="wish-empty" hidden></p>
+        <div class="list-foot">
+          <span id="wish-total" role="status"></span>
+          <button type="button" id="open-transfer" data-t="transfer"></button>
+        </div>
+      </section>
     </div>
+
+    <dialog id="wish-dialog" aria-labelledby="wish-title">
+      <form id="wish-form" novalidate>
+        <h2 id="wish-title"></h2>
+        <h3 data-t="links"></h3>
+        <div id="wish-links"></div>
+        <button type="button" id="add-link" data-t="addLink"></button>
+        <p id="wish-message" role="status"></p>
+        <label><span data-t="wishName"></span><input type="text" id="wish-name" maxlength="200" autocomplete="off"></label>
+        <label><span data-t="wishNote"></span><textarea id="wish-note" rows="2" maxlength="2000"></textarea></label>
+        <label class="check"><input type="checkbox" id="wish-must"><span data-t="must"></span></label>
+        <div class="photo-row">
+          <img id="wish-photo" alt="" hidden>
+          <button type="button" id="photo-add" data-t="addPhoto"></button>
+          <button type="button" id="photo-remove" data-t="removePhoto"></button>
+          <input type="file" id="photo-file" accept="image/*" hidden>
+        </div>
+        <div class="dialog-foot">
+          <button type="button" id="wish-delete" data-t="remove"></button>
+          <button type="button" id="wish-cancel" data-t="cancel"></button>
+          <button type="submit" class="button" data-t="saveWish"></button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="transfer" aria-labelledby="transfer-title">
+      <h2 id="transfer-title" data-t="transfer"></h2>
+      <h3 data-t="import"></h3>
+      <p data-t="importText"></p>
+      <textarea id="import-paste" rows="3" data-t-ph="paste" data-t-label="paste"></textarea>
+      <p id="import-found" role="status"></p>
+      <ul id="import-list"></ul>
+      <button type="button" class="button" id="import-add" hidden></button>
+      <h3 data-t="exportWishes"></h3>
+      <button type="button" id="share-wishes" data-t="share"></button>
+      <button type="button" id="csv-wishes" data-t="csv"></button>
+      <h3 data-t="toShop"></h3>
+      <p data-t="toShopText"></p>
+      <div id="export-shops"></div>
+      <p id="transfer-message" role="status"></p>
+      <form method="dialog"><button data-t="close"></button></form>
+    </dialog>
 
     <dialog id="more" aria-labelledby="more-title">
       <h2 id="more-title" data-t="more"></h2>

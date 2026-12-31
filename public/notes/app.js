@@ -3,6 +3,7 @@ import * as store from './store.js';
 import { render, toggleTask } from './markdown.js';
 import { titleOf, previewOf, tagsOf, imagesOf, fold } from './text.js';
 import { zip } from './zip.js';
+import * as wishlist from './wishlist.js';
 
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
@@ -51,6 +52,8 @@ const WORDS = {
     offline: 'Offline, hier opgeslagen', signin: 'Hier opgeslagen. Log in om te synchroniseren', error: 'Hier opgeslagen, synchroniseren mislukt',
   },
 };
+Object.assign(WORDS.en, wishlist.words.en);
+Object.assign(WORDS.nl, wishlist.words.nl);
 const lang = () => root.getAttribute('data-lang') === 'nl' ? 'nl' : 'en';
 const t = key => WORDS[lang()][key];
 const wide = matchMedia('(min-width: 50rem)');
@@ -102,7 +105,7 @@ editor.addEventListener('input', () => {
   drawThumbs();
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (editing) save(); } else { store.sync(); update(); }
+  if (document.hidden) { if (editing) save(); } else { store.sync(); update(); wishlist.checkAll(); }
 });
 
 // Opened from the home screen there is no refresh button, and the app can stay in
@@ -110,7 +113,7 @@ document.addEventListener('visibilitychange', () => {
 let version;
 async function update() {
   try {
-    const files = ['', 'app.js', 'store.js', 'markdown.js', 'text.js', 'zip.js', 'notes.css'];
+    const files = ['', 'app.js', 'store.js', 'markdown.js', 'text.js', 'zip.js', 'wishlist.js', 'wish.js', 'notes.css'];
     const found = (await Promise.all(files.map(async f => {
       const res = await fetch('/notes/' + f, { method: 'HEAD', cache: 'no-store' });
       if (!res.ok || !res.headers.get('etag')) throw new Error('no version');
@@ -119,7 +122,7 @@ async function update() {
     version ??= found;
     // Never in the middle of writing, selecting or a dialog; then it's for the next time.
     const busy = selecting || document.querySelector('dialog[open]') || $('search').value
-      || (editing && (wide.matches || document.body.dataset.view === 'note'));
+      || (editing && document.body.dataset.tab !== 'wishes' && (wide.matches || document.body.dataset.view === 'note'));
     if (found !== version && !busy) location.reload();
   } catch {} // offline: next time
 }
@@ -157,8 +160,26 @@ async function route() {
   }
   editor.value = open.text;
   shown = null;
-  document.body.dataset.view = location.hash.length > 1 ? 'note' : 'list';
+  // The wishlist, or something shared from a shop's app: #share=<text>
+  const shared = /^#share=(.*)$/s.exec(location.hash)?.[1];
+  const wishes = shared !== undefined || location.hash === '#wishes';
+  if (shared !== undefined) history.replaceState(null, '', '#wishes');
+  document.body.dataset.tab = wishes ? 'wishes' : 'notes';
+  document.body.dataset.view = location.hash.length > 1 && !wishes ? 'note' : 'list';
+  for (const a of document.querySelectorAll('.tabs a')) {
+    if (a.classList.contains('to-wishes') === wishes) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
   refresh();
+  if (wishes) {
+    wishlist.show();
+    if (shared) {
+      let text = shared;
+      try { text = decodeURIComponent(shared); } catch {}
+      wishlist.addShared(text.slice(0, 5000));
+    }
+    return;
+  }
   if (editing && !waitingFor && (location.hash === '#new' || wide.matches)) editor.focus();
 }
 let waitingFor = null;
@@ -174,11 +195,13 @@ $('new').onclick = () => {
   $('search').value = '';
   go('#new');
 };
-$('back').onclick = e => {
+const toNotes = e => {
   e.preventDefault();
   history.pushState(null, '', '/notes/');
   route();
 };
+$('back').onclick = toNotes;
+for (const a of document.querySelectorAll('.to-notes')) a.onclick = toNotes;
 
 function setEditing(on) {
   if (on === editing) return;
@@ -271,10 +294,10 @@ editor.addEventListener('keydown', e => {
 // ---------- Images ----------
 const MAX_SIZE = 700_000; // bytes; the server accepts a bit more
 
-async function shrink(file) {
-  if (/^image\/(webp|jpeg|png|gif)$/.test(file.type) && file.size <= 400_000) return file;
+async function shrink(file, largest = 1600) {
+  if (/^image\/(webp|jpeg|png|gif)$/.test(file.type) && file.size <= (largest < 1600 ? 60_000 : 400_000)) return file;
   const picture = await createImageBitmap(file);
-  for (let side = 1600, quality = 0.82; side > 300; side *= 0.8, quality -= 0.05) {
+  for (let side = largest, quality = 0.82; side > 300; side *= 0.8, quality -= 0.05) {
     const scale = Math.min(1, side / Math.max(picture.width, picture.height));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(picture.width * scale));
@@ -376,6 +399,8 @@ function drawList() {
     .sort((a, b) => filter.trash ? b.deleted - a.deleted : b.pinned - a.pinned || b.updated - a.updated);
 
   $('list-title').textContent = t(filter.trash ? 'trash' : 'notes');
+  $('list-title').classList.toggle('unseen', !filter.trash);
+  $('note-tabs').hidden = filter.trash;
   $('trash-view').textContent = t(filter.trash ? 'back' : 'trash');
   $('new').hidden = filter.trash;
 
@@ -617,6 +642,7 @@ function refresh() {
   }
   drawNote();
   drawList();
+  wishlist.draw();
   drawStatus();
 }
 
@@ -662,6 +688,7 @@ $('export').onclick = async () => {
     const body = n.body.replace(/\(image:([0-9a-f-]{36})\)/g, (all, id) => extensions.has(id) ? `(images/${id}.${extensions.get(id)})` : all);
     files.push({ name: `${name}.md`, data: new TextEncoder().encode(body), time: n.updated });
   }
+  if (store.wishes.size) files.push({ name: `${t('wishes')}.csv`, data: new TextEncoder().encode(wishlist.asCsv()), time: Date.now() });
   const url = URL.createObjectURL(zip(files));
   Object.assign(document.createElement('a'), { href: url, download: `notes-${new Date().toLocaleDateString('sv')}.zip` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
@@ -691,6 +718,7 @@ $('sign-out').onclick = async () => {
 
 // ---------- Start ----------
 async function begin() {
+  await wishlist.setup({ t, lang, say, syncSoon, shrink, imageUrl });
   await store.start(refresh, async () => {
     if (!member && store.status === 'ok') {
       member = true;

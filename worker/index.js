@@ -1,6 +1,7 @@
 // The server side of the notes app at /notes/. All other pages are static
 // files that never reach this code (see run_worker_first in wrangler.jsonc).
 import { isOwner } from './auth.js';
+import { checkLink, fetchPhoto, isPublic } from './product.js';
 import { titleOf, snippetOf } from '../public/notes/text.js';
 
 const TRASH_DAYS = 30;
@@ -9,14 +10,16 @@ const MAX_BODY = 500_000;   // characters
 const MAX_IMAGE = 1_000_000; // bytes; stored as base64 it must stay below D1's 2 MB per row
 const IMAGE_TYPES = ['image/webp', 'image/jpeg', 'image/png', 'image/gif'];
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-const FIELDS = 'id, body, pinned, created, updated, deleted, purged, rev';
+const FIELDS = 'id, kind, body, pinned, created, updated, deleted, purged, rev';
 
 const json = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
 const fail = (status, error) => json({ error }, status);
 
 async function changes(url, env) {
   const since = Number(url.searchParams.get('since')) || 0;
-  const { results } = await env.DB.prepare(`SELECT ${FIELDS} FROM notes WHERE rev > ? ORDER BY rev LIMIT 50`).bind(since).all();
+  // A device that still runs the version without a wishlist would show wishes as notes.
+  const kinds = url.searchParams.get('kinds') === 'all' ? '' : "AND kind = 'note'";
+  const { results } = await env.DB.prepare(`SELECT ${FIELDS} FROM notes WHERE rev > ? ${kinds} ORDER BY rev LIMIT 50`).bind(since).all();
   return json({ notes: results, more: results.length === 50 });
 }
 
@@ -29,13 +32,13 @@ async function putNote(id, request, env) {
   let n;
   try { n = await request.json(); } catch { return fail(400, 'Not JSON'); }
   if (typeof n?.body !== 'string' || !isTime(n.created) || !isTime(n.updated) || !UUID.test(n.op) ||
-      !Number.isSafeInteger(n.base) || !Array.isArray(n.earlier) || !n.earlier.every(op => UUID.test(op))) return fail(400, 'Bad note');
+      !Number.isSafeInteger(n.base) || !Array.isArray(n.earlier) || !n.earlier.every(op => UUID.test(op)) || !['note', 'wish', undefined].includes(n.kind)) return fail(400, 'Bad note');
   if (n.body.length > MAX_BODY) return fail(413, 'Note too long');
 
   const now = Date.now();
   const saved = await env.DB.prepare(`
-    INSERT INTO notes (id, body, pinned, created, updated, deleted, purged, op, rev)
-    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, (SELECT COALESCE(MAX(rev), 0) + 1 FROM notes))
+    INSERT INTO notes (id, body, pinned, created, updated, deleted, purged, op, rev, kind)
+    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, (SELECT COALESCE(MAX(rev), 0) + 1 FROM notes), ?11)
     ON CONFLICT (id) DO UPDATE SET
       body = excluded.body, pinned = excluded.pinned, updated = excluded.updated, purged = excluded.purged,
       op = excluded.op, rev = excluded.rev,
@@ -43,7 +46,7 @@ async function putNote(id, request, env) {
     WHERE notes.rev = ?9 OR notes.op IN (SELECT value FROM json_each(?10))
     RETURNING ${FIELDS}`)
     .bind(id, n.purged ? '' : n.body, n.pinned ? 1 : 0, Math.min(n.created, now), Math.min(n.updated, now),
-      n.deleted ? now : 0, n.purged ? 1 : 0, n.op, n.base, JSON.stringify(n.earlier))
+      n.deleted ? now : 0, n.purged ? 1 : 0, n.op, n.base, JSON.stringify(n.earlier), n.kind || 'note')
     .first();
   if (saved) return json({ rev: saved.rev, deleted: saved.deleted });
   return json({ note: await env.DB.prepare(`SELECT ${FIELDS} FROM notes WHERE id = ?`).bind(id).first() }, 409);
@@ -68,6 +71,39 @@ async function getImage(id, env) {
   });
 }
 
+// ---------- Wishlist links ----------
+const CHECK_AGAIN = 6 * 60 * 60 * 1000; // often enough, without bothering the shops
+
+async function urlFrom(request) {
+  const { url } = await request.json().catch(() => ({}));
+  return typeof url === 'string' && url.length < 2000 && isPublic(url) ? url : null;
+}
+
+async function link(request, env) {
+  const url = await urlFrom(request);
+  if (!url) return fail(400, 'Not a web address');
+  const known = await env.DB.prepare('SELECT * FROM links WHERE url = ?').bind(url).first();
+  const now = Date.now();
+  if (known && now - known.checked < CHECK_AGAIN) return json(known);
+  const found = await checkLink(url);
+  // Without an answer, what the last visit found is still the best there is.
+  const saved = await env.DB.prepare(`
+    INSERT INTO links (url, checked, status, final, name, price, currency, image) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+    ON CONFLICT (url) DO UPDATE SET checked = ?2, status = ?3, final = COALESCE(?4, final), name = COALESCE(?5, name),
+      currency = CASE WHEN ?6 IS NULL THEN currency ELSE ?7 END, price = COALESCE(?6, price), image = COALESCE(?8, image)
+    RETURNING *`).bind(url, now, found.status, found.final, found.name, found.price, found.currency, found.image).first();
+  return json(saved);
+}
+
+async function photo(request) {
+  const url = await urlFrom(request);
+  if (!url) return fail(404, 'No photo');
+  let found;
+  try { found = await fetchPhoto(url); } catch { return fail(502, 'No answer'); }
+  if (!found) return fail(404, 'No photo');
+  return new Response(found.data, { headers: { 'Content-Type': found.type, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' } });
+}
+
 // ---------- Phone widget ----------
 // The widget can't sign in, so it has its own key. It can only read the
 // titles and first lines below. Making a new key disconnects the old one.
@@ -88,7 +124,7 @@ async function widget(request, env) {
   const found = key && await env.DB.prepare("SELECT 1 FROM meta WHERE key = 'widget' AND value = ?").bind(await hash(key)).first();
   if (!found) return fail(401, 'Not connected');
   const { results } = await env.DB.prepare(`SELECT id, substr(body, 1, 600) AS body, pinned FROM notes
-    WHERE deleted = 0 AND purged = 0 ORDER BY pinned DESC, updated DESC LIMIT 20`).all();
+    WHERE deleted = 0 AND purged = 0 AND kind = 'note' ORDER BY pinned DESC, updated DESC LIMIT 20`).all();
   return json({ notes: results.map(n => ({ id: n.id, title: titleOf(n.body), snippet: snippetOf(n.body), pinned: !!n.pinned })) });
 }
 
@@ -104,6 +140,8 @@ async function api(request, url, env) {
 
   if (extra === undefined) {
     if (kind === 'changes' && !id && method === 'GET') return changes(url, env);
+    if (kind === 'link' && !id && method === 'POST') return link(request, env);
+    if (kind === 'photo' && !id && method === 'POST') return photo(request);
     if (kind === 'widget-key' && !id && method === 'POST') return newWidgetKey(env);
     if (kind === 'widget-key' && !id && method === 'DELETE') {
       await env.DB.prepare("DELETE FROM meta WHERE key = 'widget'").run();
@@ -130,6 +168,7 @@ async function cleanUp(env) {
     env.DB.prepare(`UPDATE images SET unused_since = NULL WHERE unused_since IS NOT NULL AND ${used}`),
     env.DB.prepare(`UPDATE images SET unused_since = ? WHERE unused_since IS NULL AND NOT ${used}`).bind(now),
     env.DB.prepare('DELETE FROM images WHERE unused_since < ?').bind(limit),
+    env.DB.prepare('DELETE FROM links WHERE checked < ?').bind(limit),
   ]);
 }
 

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Notes</string>
+    <string name="add_wish">Add to wishlist</string>
     <string name="new_note">New note</string>
     <string name="refresh">Refresh</string>
     <string name="untitled">Untitled</string>

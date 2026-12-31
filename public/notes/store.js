@@ -1,11 +1,14 @@
 // Notes and images live in this browser's database (IndexedDB), so everything
 // works offline. sync() exchanges changes with the server when it can.
 
+import { readWish } from './wish.js';
+
 const API = '/notes/api/';
 const channel = new BroadcastChannel('notes');
 
-/** All notes on this device, by id. */
-export const notes = new Map();
+/** All notes on this device, by id; and all wishes, which are stored the same way. */
+export const notes = new Map(), wishes = new Map();
+const everything = () => [...notes.values(), ...wishes.values()];
 /** Called with no arguments whenever notes may have changed. */
 let changed = () => {};
 /** offline | signin | error | ok | busy */
@@ -50,12 +53,13 @@ async function within(name, mode, fn) {
 }
 
 export const getMeta = key => within('meta', 'readonly', s => done(s.get(key)));
-const setMeta = (key, value) => within('meta', 'readwrite', s => done(s.put(value, key)));
+export const setMeta = (key, value) => within('meta', 'readwrite', s => done(s.put(value, key)));
 
 async function reload() {
   const all = await within('notes', 'readonly', s => done(s.getAll()));
   notes.clear();
-  for (const n of all) notes.set(n.id, n);
+  wishes.clear();
+  for (const n of all) (n.kind === 'wish' ? wishes : notes).set(n.id, n);
   changed();
 }
 
@@ -71,21 +75,28 @@ export async function start(onChange, onStatus) {
   await reload();
 }
 
-const fresh = (id, body, now = Date.now()) =>
-  ({ id, body, pinned: 0, created: now, updated: now, deleted: 0, purged: 0, rev: 0, dirty: 1, ops: [] });
+const fresh = (id, body, kind = 'note', now = Date.now()) =>
+  ({ id, kind, body, pinned: 0, created: now, updated: now, deleted: 0, purged: 0, rev: 0, dirty: 1, ops: [] });
 
 function copyOf(note) {
-  const [first, ...rest] = note.body.split('\n');
-  return { ...fresh(crypto.randomUUID(), [`${first} (conflict copy)`, ...rest].join('\n')), created: note.created };
+  let body;
+  if (note.kind === 'wish') {
+    const wish = readWish(note.body);
+    body = JSON.stringify({ ...wish, name: `${wish.name} (conflict copy)` });
+  } else {
+    const [first, ...rest] = note.body.split('\n');
+    body = [`${first} (conflict copy)`, ...rest].join('\n');
+  }
+  return { ...fresh(crypto.randomUUID(), body, note.kind), created: note.created };
 }
 
 // Stores new text. `before` is the text the editor started from: if the stored
 // text is something else by now (changed on another device), keep that as a copy.
-export async function saveBody(id, before, body) {
+export async function saveBody(id, before, body, kind = 'note') {
   await within('notes', 'readwrite', async s => {
     const n = await done(s.get(id));
     if (n && !n.purged && n.body !== before && n.body !== body) s.put(copyOf(n));
-    s.put({ ...(n || fresh(id, body)), body, updated: Date.now(), deleted: 0, purged: 0, dirty: 1 });
+    s.put({ ...(n || fresh(id, body, kind)), body, updated: Date.now(), deleted: 0, purged: 0, dirty: 1 });
   });
   await announce();
 }
@@ -165,11 +176,11 @@ async function pushNote(id) {
     return n;
   });
   if (!sent?.dirty) return;
-  const { body, pinned, created, updated, deleted, purged, rev, ops } = sent;
+  const { kind, body, pinned, created, updated, deleted, purged, rev, ops } = sent;
   const res = await call(`notes/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ body, pinned, created, updated, deleted, purged, op, base: rev, earlier: ops }),
+    body: JSON.stringify({ kind, body, pinned, created, updated, deleted, purged, op, base: rev, earlier: ops }),
   });
   if (!res.ok && res.status !== 409) throw new Error(`Note not accepted: ${res.status}`);
   const answer = await res.json();
@@ -199,8 +210,9 @@ async function pushNote(id) {
 
 async function pull() {
   for (let more = true; more;) {
-    const since = (await getMeta('since')) || 0;
-    const res = await call(`changes?since=${since}`);
+    // Not 'since': before the wishlist existed, wishes were left out of that count.
+    const since = (await getMeta('since-all')) || 0;
+    const res = await call(`changes?since=${since}&kinds=all`);
     if (!res.ok) throw new Error(`Could not fetch notes: ${res.status}`);
     const answer = await res.json();
     more = answer.more;
@@ -214,7 +226,7 @@ async function pull() {
         else s.put({ ...theirs, dirty: 0, ops: [] });
       }
     });
-    await setMeta('since', answer.notes.at(-1).rev);
+    await setMeta('since-all', answer.notes.at(-1).rev);
     await announce();
   }
 }
@@ -240,7 +252,7 @@ export async function sync() {
         await reload();
         // One bad image or note must not hold up the others.
         for (const id of await waitingImages()) await pushImage(id).catch(e => { problem = stopsSync(e); });
-        for (const n of [...notes.values()].filter(n => n.dirty)) {
+        for (const n of everything().filter(n => n.dirty)) {
           await pushNote(n.id).catch(e => { problem = stopsSync(e); });
         }
         await pull();
@@ -257,8 +269,23 @@ export async function sync() {
   setStatus(result);
 }
 
-export const hasUnsent = () => [...notes.values()].some(n => n.dirty);
+export const hasUnsent = () => everything().some(n => n.dirty);
 export const hasUnsentImages = async () => (await waitingImages()).length > 0;
+
+// ---------- Shop pages, visited by the server ----------
+const post = (path, data) => call(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+
+/** What the server found at this address, or null if it can't be checked at all. */
+export async function checkLink(url) {
+  const res = await post('link', { url });
+  return res.ok ? res.json() : null;
+}
+/** A Blob, or null if there is no usable photo. */
+export async function fetchPhoto(url) {
+  const res = await post('photo', { url });
+  if (!res.ok && res.status !== 404) throw new Error(`No photo now: ${res.status}`);
+  return res.ok ? res.blob() : null;
+}
 
 // ---------- Phone widget and signing out ----------
 export async function newWidgetKey() {

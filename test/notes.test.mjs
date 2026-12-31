@@ -15,7 +15,7 @@ let proxy, env;
 before(async () => {
   proxy = await getPlatformProxy({ persist: false, envFiles: [] });
   env = { DB: proxy.env.DB, NOTES_DEV_OPEN: 'yes' };
-  const sql = readFileSync(new URL('../migrations/0001_notes.sql', import.meta.url), 'utf8').replace(/--.*$/gm, '');
+  const sql = ['0001_notes', '0002_wishlist'].map(f => readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), 'utf8')).join('\n').replace(/--.*$/gm, '');
   for (const statement of sql.split(';')) if (statement.trim()) await env.DB.prepare(statement).run();
 });
 after(() => proxy.dispose());
@@ -146,4 +146,18 @@ test('the export is a valid zip', async t => {
   const tar = process.platform === 'win32' ? `${process.env.SystemRoot}\\System32\\tar.exe` : 'bsdtar';
   try { assert.match(execFileSync(tar, ['-xOf', file, 'images/a.png']).toString('hex'), /^0{18}$/); }
   catch (e) { if (e.code === 'ENOENT') t.skip('no bsdtar here'); else throw e; }
+});
+
+test('wishes sync separately from notes', async () => {
+  const id = randomUUID();
+  const { rev } = await (await put(id, { kind: 'wish', body: '{"name":"Metronome"}' })).json();
+  assert.ok(!(await list()).some(n => n.id === id), 'older versions of the app must not see it');
+  const all = (await (await send(`api/changes?since=${rev - 1}&kinds=all`)).json()).notes;
+  assert.equal(all.find(n => n.id === id).kind, 'wish');
+  await put(id, { body: '{"name":"Metronome 2"}', base: rev }); // without kind: stays a wish
+  assert.ok(!(await list()).some(n => n.id === id));
+  assert.equal((await put(randomUUID(), { kind: 'other' })).status, 400);
+  const { key } = await (await send('api/widget-key', { method: 'POST' })).json();
+  const { notes } = await (await send('widget', { headers: { Authorization: `Bearer ${key}` } })).json();
+  assert.ok(!notes.some(n => n.id === id));
 });
