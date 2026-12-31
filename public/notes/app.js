@@ -449,7 +449,8 @@ let member = false; // has this device ever been signed in?
 
 function refresh() {
   $('app').hidden = !member;
-  $('gate').hidden = member || store.status === 'busy';
+  // Only once it's certain: while the app is still starting, `member` isn't known yet.
+  $('gate').hidden = member || !['signin', 'offline', 'error'].includes(store.status);
   if (!member) {
     $('gate-text').textContent = t(store.status === 'offline' ? 'gateOffline' : store.status === 'error' ? 'failed' : 'gate');
     $('status').textContent = '';
