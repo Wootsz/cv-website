@@ -120,6 +120,10 @@ Local notes are separate from the real ones.
 
 Always use the `www` address: a browser keeps separate offline notes per address.
 
+### To-do lists and the launcher
+A to-do list is stored like a note, with `kind` = `todo` and Markdown as its text: the name on the first line, then `- [ ] item` or `- [x] item` (`public/notes/text.js`).
+[Launcher](https://github.com/Wootsz/wouter-launcher), the home screen for Android, shows the lists and the titles of notes. It has its own key, which can read those and change to-do lists, but can't read the text of notes or delete anything. On your phone: **More → Connect launcher**. **Disconnect launcher** makes the key useless.
+
 ### Wishlist
 A wish is stored like a note, with `kind` = `wish` and JSON as its text (`public/notes/wish.js` says what is in it), so it syncs and goes to the trash the same way.
 Opening the list makes the Worker visit each shop link at most once per 6 hours (`worker/product.js`). It says it is an automated visit; shops that refuse the server, like bol and Amazon, are visited by the Android app instead (`Shops.java`), over the phone's own connection. If they refuse that too, they show as "couldn't check".

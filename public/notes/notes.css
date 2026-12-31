@@ -63,7 +63,7 @@ html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body.
 .tag[aria-pressed="true"] { background: var(--accent); color: var(--paper) !important; }
 
 /* ---------- List ---------- */
-.list-head { display: flex; justify-content: space-between; align-items: center; min-height: 2.2rem; }
+.list-head { display: flex; flex-wrap: wrap; gap: .4rem .75rem; justify-content: space-between; align-items: center; min-height: 2.2rem; }
 .list-head h1 { font-size: 1.4rem; font-weight: 400; margin: 0; }
 #search { margin-block: .75rem .6rem; padding: .4rem .7rem; font-family: var(--sans); font-size: .9rem; background: transparent; border: 1px solid var(--rule); border-radius: 8px; }
 #tags { display: flex; flex-wrap: wrap; gap: .35rem; max-height: 5.2rem; overflow-y: auto; flex-shrink: 0; }
@@ -122,8 +122,9 @@ html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body.
 #reader img { max-width: 100%; max-height: 80vh; border-radius: 8px; vertical-align: top; }
 
 /* ---------- Tabs and wishlist ---------- */
-.tabs { display: flex; gap: 1rem; }
-.tabs a { font-size: 1.15rem; color: var(--muted); text-decoration: none; padding-block: .25rem; border-bottom: 2px solid transparent; }
+.tabs { display: flex; gap: .9rem; }
+.list-head .button { white-space: nowrap; }
+.tabs a { white-space: nowrap; font-size: 1.15rem; color: var(--muted); text-decoration: none; padding-block: .25rem; border-bottom: 2px solid transparent; }
 .tabs a[aria-current] { color: var(--ink); border-color: var(--accent); }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .wish-pane { display: none; flex-direction: column; min-height: 0; min-width: 0; padding-top: 1rem !important; grid-column: 1 / -1; }
@@ -240,3 +241,24 @@ dialog form[method] { text-align: right; }
   .wish-foot label { min-height: 2.4rem; }
   html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body.notes { --gap-top: .5rem; --gap-bottom: 1.5rem; }
 }
+
+/* ---------- To-do lists ---------- */
+.todo-pane { display: none; flex-direction: column; min-height: 0; min-width: 0; padding-top: 1rem !important; grid-column: 1 / -1; }
+body[data-tab="todos"] .todo-pane { display: flex; }
+body[data-tab="todos"] :is(.list-pane, .note-pane) { display: none !important; }
+#todo-lists { flex: 1; min-height: 0; overflow-y: auto; margin-top: .75rem; padding: 3px 3px .5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: .6rem; align-content: start; }
+#todo-lists:empty { flex: 0; padding: 0; }
+#todo-empty { flex: 1; color: var(--muted); font-style: italic; margin-top: 0; }
+#todo-undo { font-family: var(--sans); font-size: .9rem; }
+.todo { background: var(--card); border: 1px solid var(--card-edge); border-radius: 12px; padding: .7rem .8rem !important; min-width: 0; }
+.todo input[type="text"] { box-sizing: border-box; width: 100%; font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 1px solid transparent; padding: .4rem 0; min-height: 2.4rem; }
+.todo input[type="text"]:focus { outline: none; border-color: var(--accent); }
+.todo input.todo-title { font-weight: 600; font-size: 1.1rem; }
+.todo ul { list-style: none; margin: 0; padding: 0; }
+.todo li { display: flex; align-items: flex-start; gap: .5rem; }
+.todo li label { flex: 1; min-width: 0; display: flex; gap: .6rem; align-items: baseline; padding-block: .45rem; cursor: pointer; overflow-wrap: anywhere; }
+.todo li input { width: 1.05rem; height: 1.05rem; flex-shrink: 0; accent-color: var(--accent); translate: 0 .15rem; margin: 0; }
+.todo li.done span { color: var(--muted); text-decoration: line-through; }
+.todo li button { background: none; border: 0; color: var(--muted); font-size: 1.2rem; min-width: 2.4rem; min-height: 2.4rem; cursor: pointer; }
+.todo-foot { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .4rem; }
+.todo-foot button, #todo-undo button { background: var(--accent-soft); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; padding: .4rem .8rem; cursor: pointer; font-family: var(--sans); font-size: .85rem; }

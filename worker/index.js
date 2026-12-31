@@ -27,12 +27,12 @@ const isTime = n => Number.isSafeInteger(n) && n > 0;
 
 // Saves a note if the device had seen the latest version; otherwise answers
 // 409 with that version, and the device sorts it out without losing text.
-async function putNote(id, request, env) {
+async function putNote(id, request, env, fixed = {}) {
   if (Number(request.headers.get('Content-Length')) > MAX_BODY * 4) return fail(413, 'Note too long');
   let n;
-  try { n = await request.json(); } catch { return fail(400, 'Not JSON'); }
+  try { n = { ...await request.json(), ...fixed }; } catch { return fail(400, 'Not JSON'); }
   if (typeof n?.body !== 'string' || !isTime(n.created) || !isTime(n.updated) || !UUID.test(n.op) ||
-      !Number.isSafeInteger(n.base) || !Array.isArray(n.earlier) || !n.earlier.every(op => UUID.test(op)) || !['note', 'wish', undefined].includes(n.kind)) return fail(400, 'Bad note');
+      !Number.isSafeInteger(n.base) || !Array.isArray(n.earlier) || !n.earlier.every(op => UUID.test(op)) || !['note', 'wish', 'todo', undefined].includes(n.kind)) return fail(400, 'Bad note');
   if (n.body.length > MAX_BODY) return fail(413, 'Note too long');
 
   const now = Date.now();
@@ -119,11 +119,24 @@ async function hash(text) {
   return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))).toHex();
 }
 
-async function newWidgetKey(env) {
+// `name`: widget | launcher. Each has its own key, so one can be disconnected without the other.
+async function newKey(name, env) {
   const key = crypto.getRandomValues(new Uint8Array(32)).toHex();
-  await env.DB.prepare("INSERT INTO meta (key, value) VALUES ('widget', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value")
-    .bind(await hash(key)).run();
+  await env.DB.prepare('INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value')
+    .bind(name, await hash(key)).run();
   return json({ key });
+}
+
+async function hasKey(name, request, env) {
+  const key = /^Bearer ([0-9a-f]{64})$/.exec(request.headers.get('Authorization') || '')?.[1];
+  // Comparing hashes: response timing reveals nothing useful about the key.
+  return !!key && !!await env.DB.prepare('SELECT 1 FROM meta WHERE key = ? AND value = ?').bind(name, await hash(key)).first();
+}
+
+async function latestNotes(env) {
+  const { results } = await env.DB.prepare(`SELECT id, substr(body, 1, 600) AS body, pinned FROM notes
+    WHERE deleted = 0 AND purged = 0 AND kind = 'note' ORDER BY pinned DESC, updated DESC LIMIT 20`).all();
+  return results.map(n => ({ id: n.id, title: titleOf(n.body), snippet: snippetOf(n.body), pinned: !!n.pinned }));
 }
 
 async function linksForPhone(env) {
@@ -148,17 +161,31 @@ async function phoneVisit(request, env) {
 }
 
 async function widget(request, url, env) {
-  const key = /^Bearer ([0-9a-f]{64})$/.exec(request.headers.get('Authorization') || '')?.[1];
-  // Comparing hashes: response timing reveals nothing useful about the key.
-  const found = key && await env.DB.prepare("SELECT 1 FROM meta WHERE key = 'widget' AND value = ?").bind(await hash(key)).first();
-  if (!found) return fail(401, 'Not connected');
+  if (!await hasKey('widget', request, env)) return fail(401, 'Not connected');
   if (request.method === 'POST') return phoneVisit(request, env);
   if (url.searchParams.has('links')) {
     return new Response((await linksForPhone(env)).map(l => l + '\n').join(''), { headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' } });
   }
-  const { results } = await env.DB.prepare(`SELECT id, substr(body, 1, 600) AS body, pinned FROM notes
-    WHERE deleted = 0 AND purged = 0 AND kind = 'note' ORDER BY pinned DESC, updated DESC LIMIT 20`).all();
-  return json({ notes: results.map(n => ({ id: n.id, title: titleOf(n.body), snippet: snippetOf(n.body), pinned: !!n.pinned })) });
+  return json({ notes: await latestNotes(env) });
+}
+
+// ---------- Launcher ----------
+// The home screen app (github.com/Wootsz/wouter-launcher). Its key can read and change
+// to-do lists, and read titles and first lines of notes. It can't delete a list.
+async function launcher(request, url, env) {
+  if (!await hasKey('launcher', request, env)) return fail(401, 'Not connected');
+  const id = url.pathname.slice('/notes/launcher/'.length);
+  if (!id && request.method === 'GET') {
+    const { results } = await env.DB.prepare(`SELECT id, body, pinned, created, rev FROM notes
+      WHERE deleted = 0 AND purged = 0 AND kind = 'todo' ORDER BY created LIMIT 100`).all();
+    return json({ todos: results, notes: await latestNotes(env) });
+  }
+  if (UUID.test(id) && request.method === 'PUT') {
+    const known = await env.DB.prepare('SELECT kind FROM notes WHERE id = ?').bind(id).first();
+    if (known && known.kind !== 'todo') return fail(403, 'Not a to-do list');
+    return putNote(id, request, env, { kind: 'todo', deleted: 0, purged: 0 });
+  }
+  return fail(404, 'Not found');
 }
 
 // ---------- Routes ----------
@@ -175,9 +202,10 @@ async function api(request, url, env) {
     if (kind === 'changes' && !id && method === 'GET') return changes(url, env);
     if (kind === 'link' && !id && method === 'POST') return link(request, env);
     if (kind === 'photo' && !id && method === 'POST') return photo(request);
-    if (kind === 'widget-key' && !id && method === 'POST') return newWidgetKey(env);
-    if (kind === 'widget-key' && !id && method === 'DELETE') {
-      await env.DB.prepare("DELETE FROM meta WHERE key = 'widget'").run();
+    const app = { 'widget-key': 'widget', 'launcher-key': 'launcher' }[kind];
+    if (app && !id && method === 'POST') return newKey(app, env);
+    if (app && !id && method === 'DELETE') {
+      await env.DB.prepare('DELETE FROM meta WHERE key = ?').bind(app).run();
       return json({ ok: true });
     }
     if (UUID.test(id)) {
@@ -211,6 +239,7 @@ export default {
     try {
       if (url.pathname.startsWith('/notes/api/')) return await api(request, url, env);
       if (url.pathname === '/notes/widget' && ['GET', 'POST'].includes(request.method)) return await widget(request, url, env);
+      if (/^\/notes\/launcher(\/|$)/.test(url.pathname)) return await launcher(request, url, env);
     } catch (e) {
       console.error(JSON.stringify({ message: 'notes request failed', method: request.method, path: url.pathname, error: String(e) }));
       return fail(500, 'Something went wrong');

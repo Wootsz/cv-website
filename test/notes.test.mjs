@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { getPlatformProxy } from 'wrangler';
 import worker from '../worker/index.js';
-import { titleOf, snippetOf, previewOf, tagsOf } from '../public/notes/text.js';
+import { titleOf, snippetOf, previewOf, tagsOf, readTodo, addItem, removeLine, clearDone, renameTodo } from '../public/notes/text.js';
 import { toggleTask } from '../public/notes/markdown.js';
 import { zip } from '../public/notes/zip.js';
 
@@ -97,6 +97,49 @@ test('the widget key reads titles, and nothing else', async () => {
   assert.equal((await send('api/changes', { headers, as })).status, 401);
   await send('api/widget-key', { method: 'DELETE' });
   assert.equal((await send('widget', { headers, as })).status, 401);
+});
+
+test('the launcher key changes to-do lists, and nothing else', async () => {
+  const note = randomUUID(), old = randomUUID(), fresh = randomUUID();
+  await put(note, { body: 'Private\nfirst line' });
+  const { rev } = await (await put(old, { body: 'Shop\n- [ ] milk', kind: 'todo' })).json();
+  const { key } = await (await send('api/launcher-key', { method: 'POST' })).json();
+  const headers = { Authorization: `Bearer ${key}` }, as = { DB: env.DB };
+  const write = (id, fields) => send(`launcher/${id}`, { method: 'PUT', as, headers,
+    body: JSON.stringify({ body: '', pinned: 0, created: 1000, updated: 1000, op: randomUUID(), base: 0, earlier: [], ...fields }) });
+  const read = async () => (await send('launcher', { headers, as })).json();
+
+  const first = await read();
+  assert.equal(first.todos.find(x => x.id === old).body, 'Shop\n- [ ] milk');
+  assert.ok(first.notes.some(n => n.id === note) && !first.notes.some(n => n.id === old));
+  assert.equal((await write(old, { body: 'Shop\n- [x] milk', base: rev })).status, 200);
+  assert.equal((await write(old, { body: 'late', base: rev })).status, 409);
+  assert.equal((await write(fresh, { body: 'New' })).status, 200);
+  assert.equal((await (await send('api/changes?kinds=all')).json()).notes.find(n => n.id === fresh).kind, 'todo');
+
+  assert.equal((await write(note, { body: 'overwritten', base: 99999 })).status, 403, 'a note');
+  const now = (await read()).todos.find(x => x.id === old);
+  await write(old, { body: 'still here', base: now.rev, deleted: 1, purged: 1, kind: 'note' });
+  assert.equal((await read()).todos.find(x => x.id === old).body, 'still here', 'it cannot delete');
+  assert.equal((await send('launcher', { as })).status, 401);
+  assert.equal((await send('widget', { headers, as })).status, 401, 'not the key of the widget');
+  assert.equal((await send('api/changes', { headers, as })).status, 401);
+  await send('api/widget-key', { method: 'DELETE' });
+  assert.equal((await send('launcher', { headers, as })).status, 200);
+  await send('api/launcher-key', { method: 'DELETE' });
+  assert.equal((await send('launcher', { headers, as })).status, 401);
+});
+
+test('reading and changing the text of a to-do list', () => {
+  const body = '# Shop\n- [ ] milk\n- [x] bread\n\nrest';
+  assert.deepEqual(readTodo(body), { title: 'Shop', items: [{ line: 1, done: false, text: 'milk' }, { line: 2, done: true, text: 'bread' }] });
+  assert.equal(readTodo('- [ ] a').title, '');
+  assert.equal(addItem(body, ' eggs\nham '), '# Shop\n- [ ] milk\n- [x] bread\n- [ ] eggs ham\n\nrest');
+  assert.equal(addItem('Shop\n\n', 'eggs'), 'Shop\n- [ ] eggs\n\n');
+  assert.equal(removeLine(body, 1), '# Shop\n- [x] bread\n\nrest');
+  assert.equal(clearDone(body), '# Shop\n- [ ] milk\n\nrest');
+  assert.equal(renameTodo(body, 'Food'), 'Food\n- [ ] milk\n- [x] bread\n\nrest');
+  assert.equal(renameTodo('- [ ] a', 'Food'), 'Food\n- [ ] a');
 });
 
 test('sign-in: only a valid Access token gets in', async t => {

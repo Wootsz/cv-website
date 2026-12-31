@@ -38,3 +38,39 @@ export const imagesOf = body => [...new Set([...body.matchAll(/\(image:([0-9a-f-
 
 // For searching: no capitals or accents, so "reunie" finds "Reünie".
 export const fold = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+// ---------- To-do lists ----------
+// A list is a note too: a title, then lines like "- [ ] milk". The launcher app
+// reads and changes that text the same way (TodoText.java).
+const TASK = /^(\s*(?:[-*+]|\d+[.)])\s+\[)([ xX])(\]\s+)(.*?)\s*$/;
+const isTask = line => TASK.test(line);
+
+/** The title, and the items with the line each one is on. */
+export function readTodo(body) {
+  const lines = body.split('\n');
+  const first = lines.find(l => l.trim()) || '';
+  return {
+    title: isTask(first) ? '' : first.replace(/^\s*#{1,6}\s+/, '').trim(),
+    items: lines.flatMap((l, line) => { const m = TASK.exec(l); return m ? [{ line, done: m[2] !== ' ', text: m[4] }] : []; }),
+  };
+}
+
+export function addItem(body, text) {
+  const lines = body.split('\n');
+  let at = lines.findLastIndex(isTask);
+  if (at < 0) at = Math.max(0, lines.findLastIndex(l => l.trim()));
+  lines.splice(at + 1, 0, '- [ ] ' + text.replace(/\s+/g, ' ').trim());
+  return lines.join('\n');
+}
+
+export const removeLine = (body, line) => body.split('\n').filter((_, i) => i !== line).join('\n');
+export const clearDone = body => body.split('\n').filter(l => !(isTask(l) && TASK.exec(l)[2] !== ' ')).join('\n');
+
+export function renameTodo(body, title) {
+  const lines = body.split('\n'), name = title.replace(/\s+/g, ' ').trim();
+  const at = lines.findIndex(l => l.trim());
+  if (at < 0) return name;
+  if (isTask(lines[at])) lines.splice(at, 0, name);
+  else lines[at] = name;
+  return lines.join('\n');
+}

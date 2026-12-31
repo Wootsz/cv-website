@@ -6,9 +6,9 @@ import { readWish } from './wish.js';
 const API = '/notes/api/';
 const channel = new BroadcastChannel('notes');
 
-/** All notes on this device, by id; and all wishes, which are stored the same way. */
-export const notes = new Map(), wishes = new Map();
-const everything = () => [...notes.values(), ...wishes.values()];
+/** All notes on this device, by id; and all wishes and to-do lists, which are stored the same way. */
+export const notes = new Map(), wishes = new Map(), todos = new Map();
+const everything = () => [...notes.values(), ...wishes.values(), ...todos.values()];
 /** Called with no arguments whenever notes may have changed. */
 let changed = () => {};
 /** offline | signin | error | ok | busy */
@@ -59,7 +59,8 @@ async function reload() {
   const all = await within('notes', 'readonly', s => done(s.getAll()));
   notes.clear();
   wishes.clear();
-  for (const n of all) (n.kind === 'wish' ? wishes : notes).set(n.id, n);
+  todos.clear();
+  for (const n of all) (n.kind === 'wish' ? wishes : n.kind === 'todo' ? todos : notes).set(n.id, n);
   changed();
 }
 
@@ -287,14 +288,15 @@ export async function fetchPhoto(url) {
   return res.ok ? res.blob() : null;
 }
 
-// ---------- Phone widget and signing out ----------
-export async function newWidgetKey() {
-  const res = await call('widget-key', { method: 'POST' });
+// ---------- Phone widget, launcher and signing out ----------
+/** app: widget | launcher */
+export async function newKey(app) {
+  const res = await call(`${app}-key`, { method: 'POST' });
   if (!res.ok) throw new Error(res.status);
   return (await res.json()).key;
 }
-export async function removeWidgetKey() {
-  const res = await call('widget-key', { method: 'DELETE' });
+export async function removeKey(app) {
+  const res = await call(`${app}-key`, { method: 'DELETE' });
   if (!res.ok) throw new Error(res.status);
 }
 

@@ -4,6 +4,7 @@ import { render, toggleTask } from './markdown.js';
 import { titleOf, previewOf, tagsOf, imagesOf, fold } from './text.js';
 import { zip } from './zip.js';
 import * as wishlist from './wishlist.js';
+import * as todo from './todo.js';
 
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
@@ -22,6 +23,8 @@ const WORDS = {
     widgetConnect: 'Connect widget', widgetOpen: 'Finish connecting', widgetRemove: 'Disconnect widget',
     widgetPhone: 'Open this page on your Android phone to connect the widget.', widgetGone: 'The widget no longer has access.',
     updateApp: n => `Update the Android app to version ${n}`, updateHow: 'Downloading. Open the file when it’s done and tap Update.', androidGet: 'Download the Android app', androidVersion: n => `Android app: version ${n}.`,
+    launcher: 'Launcher', launcherText: 'Shows your to-do lists and latest notes in the launcher on your Android phone. Install the launcher first, then connect it here, on your phone. Anyone who can see your home screen can read them.',
+    launcherConnect: 'Connect launcher', launcherRemove: 'Disconnect launcher', launcherGone: 'The launcher no longer has access.',
     signOut: 'Sign out', signOutText: 'Also removes all notes from this device. They stay on the server.', signOutButton: 'Sign out here',
     signOutUnsent: 'Some notes on this device are not synced yet and will be lost. Sign out anyway?',
     foreverSure: 'Delete this note forever? This cannot be undone.',
@@ -44,6 +47,8 @@ const WORDS = {
     widgetConnect: 'Widget koppelen', widgetOpen: 'Koppelen afronden', widgetRemove: 'Widget ontkoppelen',
     widgetPhone: 'Open deze pagina op je Android-telefoon om de widget te koppelen.', widgetGone: 'De widget heeft geen toegang meer.',
     updateApp: n => `Android-app bijwerken naar versie ${n}`, updateHow: 'Downloaden… Open het bestand als het klaar is en tik op Bijwerken.', androidGet: 'Android-app downloaden', androidVersion: n => `Android-app: versie ${n}.`,
+    launcher: 'Launcher', launcherText: 'Toont je takenlijsten en nieuwste notities in de launcher op je Android-telefoon. Installeer eerst de launcher en koppel die dan hier, op je telefoon. Wie je startscherm ziet, kan ze lezen.',
+    launcherConnect: 'Launcher koppelen', launcherRemove: 'Launcher ontkoppelen', launcherGone: 'De launcher heeft geen toegang meer.',
     signOut: 'Uitloggen', signOutText: 'Verwijdert ook alle notities van dit apparaat. Op de server blijven ze staan.', signOutButton: 'Hier uitloggen',
     signOutUnsent: 'Sommige notities op dit apparaat zijn nog niet gesynchroniseerd en gaan verloren. Toch uitloggen?',
     foreverSure: 'Deze notitie definitief verwijderen? Dit kan niet ongedaan worden gemaakt.',
@@ -54,8 +59,8 @@ const WORDS = {
     offline: 'Offline, hier opgeslagen', signin: 'Hier opgeslagen. Log in om te synchroniseren', error: 'Hier opgeslagen, synchroniseren mislukt',
   },
 };
-Object.assign(WORDS.en, wishlist.words.en);
-Object.assign(WORDS.nl, wishlist.words.nl);
+Object.assign(WORDS.en, wishlist.words.en, todo.words.en);
+Object.assign(WORDS.nl, wishlist.words.nl, todo.words.nl);
 const lang = () => root.getAttribute('data-lang') === 'nl' ? 'nl' : 'en';
 const t = key => WORDS[lang()][key];
 const wide = matchMedia('(min-width: 50rem)');
@@ -115,7 +120,7 @@ document.addEventListener('visibilitychange', () => {
 let version;
 async function update() {
   try {
-    const files = ['', 'app.js', 'store.js', 'markdown.js', 'text.js', 'zip.js', 'wishlist.js', 'wish.js', 'notes.css'];
+    const files = ['', 'app.js', 'store.js', 'markdown.js', 'text.js', 'zip.js', 'wishlist.js', 'wish.js', 'todo.js', 'notes.css'];
     const found = (await Promise.all(files.map(async f => {
       const res = await fetch('/notes/' + f, { method: 'HEAD', cache: 'no-store' });
       if (!res.ok || !res.headers.get('etag')) throw new Error('no version');
@@ -123,8 +128,8 @@ async function update() {
     }))).join();
     version ??= found;
     // Never in the middle of writing, selecting or a dialog; then it's for the next time.
-    const busy = selecting || document.querySelector('dialog[open]') || $('search').value
-      || (editing && document.body.dataset.tab !== 'wishes' && (wide.matches || document.body.dataset.view === 'note'));
+    const busy = selecting || document.querySelector('dialog[open]') || $('search').value || todo.busy()
+      || (editing && document.body.dataset.tab === 'notes' && (wide.matches || document.body.dataset.view === 'note'));
     if (found !== version && !busy) location.reload();
   } catch {} // offline: next time
 }
@@ -164,12 +169,12 @@ async function route() {
   shown = null;
   // The wishlist, or something shared from a shop's app: #share=<text>
   const shared = /^#share=(.*)$/s.exec(location.hash)?.[1];
-  const wishes = shared !== undefined || location.hash === '#wishes';
+  const wishes = shared !== undefined || location.hash === '#wishes', todos = location.hash === '#todos';
   if (shared !== undefined) history.replaceState(null, '', '#wishes');
-  document.body.dataset.tab = wishes ? 'wishes' : 'notes';
-  document.body.dataset.view = location.hash.length > 1 && !wishes ? 'note' : 'list';
+  const tab = document.body.dataset.tab = wishes ? 'wishes' : todos ? 'todos' : 'notes';
+  document.body.dataset.view = location.hash.length > 1 && tab === 'notes' ? 'note' : 'list';
   for (const a of document.querySelectorAll('.tabs a')) {
-    if (a.classList.contains('to-wishes') === wishes) a.setAttribute('aria-current', 'page');
+    if (a.classList.contains('to-' + tab)) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   refresh();
@@ -182,6 +187,7 @@ async function route() {
     }
     return;
   }
+  if (todos) return;
   if (editing && !waitingFor && (location.hash === '#new' || wide.matches)) editor.focus();
 }
 let waitingFor = null;
@@ -646,6 +652,7 @@ function refresh() {
   drawNote();
   drawList();
   wishlist.draw();
+  todo.draw();
   drawStatus();
 }
 
@@ -668,7 +675,7 @@ $('trash-view').onclick = () => {
 };
 
 // ---------- More: export, widget, sign out ----------
-$('open-more').onclick = () => { $('more-message').textContent = ''; $('widget-result').hidden = true; $('more').showModal(); };
+$('open-more').onclick = () => { $('more-message').textContent = ''; $('widget-result').hidden = $('launcher-result').hidden = true; $('more').showModal(); };
 const tell = text => { $('more-message').textContent = text; };
 
 $('export').onclick = async () => {
@@ -691,6 +698,9 @@ $('export').onclick = async () => {
     const body = n.body.replace(/\(image:([0-9a-f-]{36})\)/g, (all, id) => extensions.has(id) ? `(images/${id}.${extensions.get(id)})` : all);
     files.push({ name: `${name}.md`, data: new TextEncoder().encode(body), time: n.updated });
   }
+  for (const n of store.todos.values()) {
+    if (!n.deleted && !n.purged) files.push({ name: `${t('todos')}/${n.id}.md`, data: new TextEncoder().encode(n.body), time: n.updated });
+  }
   if (store.wishes.size) files.push({ name: `${t('wishes')}.csv`, data: new TextEncoder().encode(wishlist.asCsv()), time: Date.now() });
   const url = URL.createObjectURL(zip(files));
   Object.assign(document.createElement('a'), { href: url, download: `notes-${new Date().toLocaleDateString('sv')}.zip` }).click();
@@ -701,14 +711,25 @@ $('export').onclick = async () => {
 $('widget-connect').onclick = async () => {
   if (!/Android/i.test(navigator.userAgent)) return tell(t('widgetPhone'));
   try {
-    const key = await store.newWidgetKey();
+    const key = await store.newKey('widget');
     // Naming the package means only the Android app can receive the key.
     $('widget-link').href = `intent://connect?key=${key}#Intent;scheme=wouternotes;package=nl.wouterbrozius.notes;end`;
     $('widget-result').hidden = false;
     tell('');
   } catch { tell(t('failed')); }
 };
-$('widget-remove').onclick = () => store.removeWidgetKey().then(() => tell(t('widgetGone')), () => tell(t('failed')));
+$('widget-remove').onclick = () => store.removeKey('widget').then(() => tell(t('widgetGone')), () => tell(t('failed')));
+
+$('launcher-connect').onclick = async () => {
+  if (!/Android/i.test(navigator.userAgent)) return tell(t('widgetPhone'));
+  try {
+    const key = await store.newKey('launcher');
+    $('launcher-link').href = `intent://connect?key=${key}#Intent;scheme=wouterlauncher;package=nl.wouterbrozius.launcher;end`;
+    $('launcher-result').hidden = false;
+    tell('');
+  } catch { tell(t('failed')); }
+};
+$('launcher-remove').onclick = () => store.removeKey('launcher').then(() => tell(t('launcherGone')), () => tell(t('failed')));
 
 $('sign-out').onclick = async () => {
   if (editing) await save();
@@ -749,6 +770,7 @@ $('android-link').onclick = () => tell(t('updateHow'));
 // ---------- Start ----------
 async function begin() {
   await wishlist.setup({ t, lang, say, syncSoon, shrink, imageUrl });
+  todo.setup({ t, syncSoon });
   await store.start(refresh, async () => {
     if (!member && store.status === 'ok') {
       member = true;

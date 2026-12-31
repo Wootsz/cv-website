@@ -48,6 +48,7 @@
         <div class="list-head">
           <nav class="tabs" data-t-label="notes" id="note-tabs">
             <a class="to-notes" href="/notes/" data-t="notes"></a>
+            <a class="to-todos" href="#todos" data-t="todos"></a>
             <a class="to-wishes" href="#wishes" data-t="wishes"></a>
           </nav>
           <h1 id="list-title"></h1>
@@ -91,10 +92,25 @@
         <article id="reader"></article>
       </section>
 
+      <section class="todo-pane" data-t-label="todos">
+        <div class="list-head">
+          <nav class="tabs" data-t-label="notes">
+            <a class="to-notes" href="/notes/" data-t="notes"></a>
+            <a class="to-todos" href="#todos" data-t="todos"></a>
+            <a class="to-wishes" href="#wishes" data-t="wishes"></a>
+          </nav>
+          <button type="button" id="new-todo" class="button" data-t="newList"></button>
+        </div>
+        <div id="todo-lists"></div>
+        <p id="todo-empty" data-t="noLists" hidden></p>
+        <p id="todo-undo" role="status" hidden></p>
+      </section>
+
       <section class="wish-pane" data-t-label="wishes">
         <div class="list-head">
           <nav class="tabs" data-t-label="notes">
             <a class="to-notes" href="/notes/" data-t="notes"></a>
+            <a class="to-todos" href="#todos" data-t="todos"></a>
             <a class="to-wishes" href="#wishes" data-t="wishes"></a>
           </nav>
           <button type="button" id="new-wish" class="button" data-t="newWish"></button>
@@ -171,6 +187,11 @@
       <button type="button" class="button" id="widget-connect" data-t="widgetConnect"></button>
       <button type="button" id="widget-remove" data-t="widgetRemove"></button>
       <p id="android-app"><span id="android-version"></span> <a id="android-link" href="/notes/notes.apk" download data-t="androidGet"></a></p>
+      <h3 data-t="launcher"></h3>
+      <p data-t="launcherText"></p>
+      <p id="launcher-result" hidden><a class="button" id="launcher-link" data-t="widgetOpen"></a></p>
+      <button type="button" class="button" id="launcher-connect" data-t="launcherConnect"></button>
+      <button type="button" id="launcher-remove" data-t="launcherRemove"></button>
       <h3 data-t="signOut"></h3>
       <p data-t="signOutText"></p>
       <button type="button" id="sign-out" data-t="signOutButton"></button>

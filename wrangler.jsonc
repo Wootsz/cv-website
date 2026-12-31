@@ -11,7 +11,7 @@
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",
     // Only these run Worker code; everything else is served as a plain file.
-    "run_worker_first": ["/notes/api/*", "/notes/widget"]
+    "run_worker_first": ["/notes/api/*", "/notes/widget", "/notes/launcher", "/notes/launcher/*"]
   },
   // The notes database.
   "d1_databases": [
