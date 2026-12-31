@@ -129,7 +129,7 @@ After a change in `migrations/`: `npx wrangler d1 migrations apply wouter-notes 
 ### Android app and widget
 One app: it opens the website full screen (a Trusted Web Activity in Chrome) and has the home screen widget.
 Needs Android 10 or newer, and Chrome. `npm run android` builds `android/build/notes.apk`; the top of `android/build.mjs` says what it needs.
-Copy the file to your phone and open it to install. For the widget, open the app: **More → Connect widget**.
+Raise `VERSION` in that file first. The build also puts the app on the website (`public/notes/notes.apk`, public but without anything secret), and after `npm run deploy` the installed app offers the update. The first time, open the notes on your phone and choose **More → Download the Android app**. For the widget, open the app: **More → Connect widget**.
 If the app shows an address bar, `public/.well-known/assetlinks.json` doesn't match the key the app was signed with.
 The Android app has its own key, which can only read titles, first lines and refused wishlist links, and store what it found at those links. **Disconnect widget** makes the key useless.
 Keep a copy of `android/signing.p12` (not in git); without it you can't install updates over the old version.

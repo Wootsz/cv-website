@@ -21,6 +21,7 @@ const WORDS = {
     widget: 'Phone widget', widgetText: 'Shows your notes on your Android home screen. Install the Notes app for Android first, then connect it here, on your phone. Anyone who can see your home screen can read the titles and first lines.',
     widgetConnect: 'Connect widget', widgetOpen: 'Finish connecting', widgetRemove: 'Disconnect widget',
     widgetPhone: 'Open this page on your Android phone to connect the widget.', widgetGone: 'The widget no longer has access.',
+    updateApp: n => `Update the Android app to version ${n}`, updateHow: 'Downloading. Open the file when it’s done and tap Update.', androidGet: 'Download the Android app', androidVersion: n => `Android app: version ${n}.`,
     signOut: 'Sign out', signOutText: 'Also removes all notes from this device. They stay on the server.', signOutButton: 'Sign out here',
     signOutUnsent: 'Some notes on this device are not synced yet and will be lost. Sign out anyway?',
     foreverSure: 'Delete this note forever? This cannot be undone.',
@@ -42,6 +43,7 @@ const WORDS = {
     widget: 'Telefoonwidget', widgetText: 'Toont je notities op het startscherm van je Android-telefoon. Installeer eerst de Notities-app voor Android en koppel de widget dan hier, op je telefoon. Wie je startscherm ziet, kan de titels en eerste regels lezen.',
     widgetConnect: 'Widget koppelen', widgetOpen: 'Koppelen afronden', widgetRemove: 'Widget ontkoppelen',
     widgetPhone: 'Open deze pagina op je Android-telefoon om de widget te koppelen.', widgetGone: 'De widget heeft geen toegang meer.',
+    updateApp: n => `Android-app bijwerken naar versie ${n}`, updateHow: 'Downloaden… Open het bestand als het klaar is en tik op Bijwerken.', androidGet: 'Android-app downloaden', androidVersion: n => `Android-app: versie ${n}.`,
     signOut: 'Uitloggen', signOutText: 'Verwijdert ook alle notities van dit apparaat. Op de server blijven ze staan.', signOutButton: 'Hier uitloggen',
     signOutUnsent: 'Sommige notities op dit apparaat zijn nog niet gesynchroniseerd en gaan verloren. Toch uitloggen?',
     foreverSure: 'Deze notitie definitief verwijderen? Dit kan niet ongedaan worden gemaakt.',
@@ -105,7 +107,7 @@ editor.addEventListener('input', () => {
   drawThumbs();
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (editing) save(); } else { store.sync(); update(); wishlist.checkAll(); }
+  if (document.hidden) { if (editing) save(); } else { store.sync(); update(); wishlist.checkAll(); findAppUpdate(); }
 });
 
 // Opened from the home screen there is no refresh button, and the app can stay in
@@ -619,6 +621,7 @@ let member = false; // has this device ever been signed in?
 
 function refresh() {
   $('app').hidden = !member;
+  drawAppUpdate();
   // Only once it's certain: while the app is still starting, `member` isn't known yet.
   $('gate').hidden = member || !['signin', 'offline', 'error'].includes(store.status);
   if (!member) {
@@ -716,6 +719,33 @@ $('sign-out').onclick = async () => {
   location.href = location.hostname === 'localhost' ? '/notes/' : '/cdn-cgi/access/logout';
 };
 
+// ---------- Newer version of the Android app ----------
+// The app opens /notes/?app=<its version>. Kept, as later visits in it have no such address.
+const appVersion = new URLSearchParams(location.search).get('app');
+if (/^\d{1,6}$/.test(appVersion || '')) {
+  localStorage.setItem('app-version', appVersion);
+  history.replaceState(null, '', location.pathname + location.hash);
+}
+let latestApp = 0;
+async function findAppUpdate() {
+  try {
+    const res = await fetch('/notes/android.json', { cache: 'no-store' });
+    if (res.ok) latestApp = Number((await res.json()).version) || 0;
+  } catch {} // offline: next time
+  drawAppUpdate();
+}
+function drawAppUpdate() {
+  const mine = Number(localStorage.getItem('app-version'));
+  $('app-update').hidden = !member || !mine || mine >= latestApp;
+  $('app-update').textContent = t('updateApp')(latestApp);
+  // The address changes with the version, so an old download can't come from a cache.
+  $('app-update').href = $('android-link').href = '/notes/notes.apk?v=' + latestApp;
+  $('android-app').hidden = !/Android/i.test(navigator.userAgent);
+  $('android-version').textContent = mine ? t('androidVersion')(mine) : '';
+}
+$('app-update').onclick = () => say(t('updateHow'));
+$('android-link').onclick = () => tell(t('updateHow'));
+
 // ---------- Start ----------
 async function begin() {
   await wishlist.setup({ t, lang, say, syncSoon, shrink, imageUrl });
@@ -731,6 +761,7 @@ async function begin() {
   translate();
   if (member) await route();
   store.sync();
+  findAppUpdate();
 }
 begin();
 update(); // remember which version this is

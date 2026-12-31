@@ -6,6 +6,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Binder;
 import android.os.Bundle;
@@ -111,11 +112,20 @@ public class OpenActivity extends Activity {
         }
     }
 
+    /** The website offers a newer version of this app if there is one. */
+    private long version() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode();
+        } catch (PackageManager.NameNotFoundException e) {
+            return 0;
+        }
+    }
+
     private void open(boolean inside) {
         if (opened) return;
         opened = true;
         String hash = getIntent().getStringExtra("hash");
-        Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(Api.NOTES + (hash == null ? "" : hash)));
+        Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(Api.NOTES + "?app=" + version() + (hash == null ? "" : hash)));
         if (inside) {
             Bundle extras = new Bundle();
             extras.putBinder(EXTRA + "SESSION", SESSION);

@@ -6,11 +6,11 @@
 // installs an update over the old app if it is signed with the same key, and
 // public/.well-known/assetlinks.json holds that key's fingerprint.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = 5; // raise this for every new version you install
+const VERSION = 6; // raise this for every new version you install
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const { ANDROID_HOME, JAVA_HOME } = process.env;
@@ -44,4 +44,8 @@ if (!existsSync(key)) {
     '-keyalg', 'RSA', '-keysize', '3072', '-validity', '20000', '-dname', 'CN=Notes widget');
 }
 java('java', '-jar', join(tools, 'lib/apksigner.jar'), 'sign', '--ks', key, '--ks-pass', password, '--out', 'notes.apk', 'aligned.apk');
+// The website offers this version to phones that have an older one, after the next deploy.
+const site = join(here, '../public/notes');
+copyFileSync(join(out, 'notes.apk'), join(site, 'notes.apk'));
+writeFileSync(join(site, 'android.json'), JSON.stringify({ version: VERSION }) + '\n');
 console.log(`Made ${join(out, 'notes.apk')}`);

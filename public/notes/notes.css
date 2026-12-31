@@ -10,7 +10,9 @@ html body.notes {
 .notes [hidden] { display: none !important; }
 .notes .site-header { width: 100%; padding-block: .9rem .7rem; flex-wrap: nowrap; }
 .notes .site-nav { flex-wrap: nowrap; justify-content: flex-end; min-width: 0; }
-.notes main { width: 100%; flex: 1; min-height: 0; padding-bottom: 1rem; }
+.notes main { width: 100%; flex: 1; min-height: 0; padding-bottom: 1rem; display: flex; flex-direction: column; }
+.notes #app-update { flex-shrink: 0; margin-bottom: .7rem; padding: .7rem 1rem; text-align: center; border-radius: 12px; font-size: 1rem; }
+#android-app { margin-top: .8rem !important; }
 .notes section { padding: 0; }
 .notes button, .notes input, .notes textarea { font: inherit; color: inherit; }
 
@@ -28,7 +30,7 @@ html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body.
 #gate { max-width: 30rem; margin: 15vh auto 0; text-align: center; }
 #gate h1 { font-weight: 400; }
 
-#app { height: 100%; display: grid; grid-template-columns: 19rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 1.75rem; border-top: 1px solid var(--rule); }
+#app { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: 19rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 1.75rem; border-top: 1px solid var(--rule); }
 .list-pane, .note-pane { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding-top: 1rem !important; }
 .list-pane { border-right: 1px solid var(--rule); }
 .list-pane > * { margin-right: 1rem; }

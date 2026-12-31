@@ -14,3 +14,6 @@
 /notes/*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
   X-Robots-Tag: noindex
+
+/notes/notes.apk
+  Content-Type: application/vnd.android.package-archive
