@@ -17,8 +17,8 @@ const WORDS = {
     daysLeft: n => n === 1 ? 'Deleted for good in 1 day' : `Deleted for good in ${n} days`,
     export: 'Export', exportText: 'All notes as Markdown files, with their images, in one zip file.', exportButton: 'Download notes',
     exportMissing: n => `Exported, but ${n} image(s) could not be loaded. Try again when you are online.`, exportDone: 'Exported.',
-    widget: 'Phone widget', widgetText: 'Shows your notes on your Android home screen. Install the widget app first, then connect it here, on your phone. Anyone who can see your home screen can read the titles and first lines.',
-    widgetConnect: 'Connect widget', widgetOpen: 'Finish in the widget app', widgetRemove: 'Disconnect widget',
+    widget: 'Phone widget', widgetText: 'Shows your notes on your Android home screen. Install the Notes app for Android first, then connect it here, on your phone. Anyone who can see your home screen can read the titles and first lines.',
+    widgetConnect: 'Connect widget', widgetOpen: 'Finish connecting', widgetRemove: 'Disconnect widget',
     widgetPhone: 'Open this page on your Android phone to connect the widget.', widgetGone: 'The widget no longer has access.',
     signOut: 'Sign out', signOutText: 'Also removes all notes from this device. They stay on the server.', signOutButton: 'Sign out here',
     signOutUnsent: 'Some notes on this device are not synced yet and will be lost. Sign out anyway?',
@@ -38,8 +38,8 @@ const WORDS = {
     daysLeft: n => n === 1 ? 'Over 1 dag definitief weg' : `Over ${n} dagen definitief weg`,
     export: 'Exporteren', exportText: 'Alle notities als Markdown-bestanden, met hun afbeeldingen, in één zipbestand.', exportButton: 'Notities downloaden',
     exportMissing: n => `Geëxporteerd, maar ${n} afbeelding(en) konden niet worden geladen. Probeer het opnieuw als je online bent.`, exportDone: 'Geëxporteerd.',
-    widget: 'Telefoonwidget', widgetText: 'Toont je notities op het startscherm van je Android-telefoon. Installeer eerst de widget-app en koppel die dan hier, op je telefoon. Wie je startscherm ziet, kan de titels en eerste regels lezen.',
-    widgetConnect: 'Widget koppelen', widgetOpen: 'Afronden in de widget-app', widgetRemove: 'Widget ontkoppelen',
+    widget: 'Telefoonwidget', widgetText: 'Toont je notities op het startscherm van je Android-telefoon. Installeer eerst de Notities-app voor Android en koppel de widget dan hier, op je telefoon. Wie je startscherm ziet, kan de titels en eerste regels lezen.',
+    widgetConnect: 'Widget koppelen', widgetOpen: 'Koppelen afronden', widgetRemove: 'Widget ontkoppelen',
     widgetPhone: 'Open deze pagina op je Android-telefoon om de widget te koppelen.', widgetGone: 'De widget heeft geen toegang meer.',
     signOut: 'Uitloggen', signOutText: 'Verwijdert ook alle notities van dit apparaat. Op de server blijven ze staan.', signOutButton: 'Hier uitloggen',
     signOutUnsent: 'Sommige notities op dit apparaat zijn nog niet gesynchroniseerd en gaan verloren. Toch uitloggen?',
@@ -672,7 +672,7 @@ $('widget-connect').onclick = async () => {
   if (!/Android/i.test(navigator.userAgent)) return tell(t('widgetPhone'));
   try {
     const key = await store.newWidgetKey();
-    // Naming the package means only the widget app can receive the key.
+    // Naming the package means only the Android app can receive the key.
     $('widget-link').href = `intent://connect?key=${key}#Intent;scheme=wouternotes;package=nl.wouterbrozius.notes;end`;
     $('widget-result').hidden = false;
     tell('');

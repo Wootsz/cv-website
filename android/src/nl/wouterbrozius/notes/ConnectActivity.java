@@ -27,7 +27,11 @@ public class ConnectActivity extends Activity {
         text.setPadding(0, 0, 0, space);
         Button button = new Button(this);
         button.setText(R.string.open_notes);
-        button.setOnClickListener(v -> startActivity(new Intent(this, OpenActivity.class)));
+        button.setOnClickListener(v -> {
+            // Usually the notes are still open right behind this screen.
+            if (isTaskRoot()) startActivity(new Intent(this, OpenActivity.class));
+            finish();
+        });
         page.addView(text);
         page.addView(button);
         setContentView(page);

@@ -51,6 +51,8 @@ public class NotesWidget extends AppWidgetProvider {
     }
 
     private static Intent open(Context context) {
-        return new Intent(context, OpenActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        // Replaces the notes if they are already open, so they don't pile up behind each other.
+        return new Intent(context, OpenActivity.class).setAction("nl.wouterbrozius.notes.OPEN")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
     }
 }

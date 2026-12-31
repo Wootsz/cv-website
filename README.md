@@ -18,7 +18,7 @@ public/
   notes/              the notes app (browser side)
 worker/               the notes app (server side) and its sign-in check
 migrations/           the notes database
-android/              home screen widget for the notes app
+android/              Android app for the notes, with a home screen widget
 test/                 tests for the notes app: npm test
 wrangler.jsonc        Cloudflare config
 ```
@@ -120,8 +120,10 @@ Local notes are separate from the real ones.
 
 Always use the `www` address: a browser keeps separate offline notes per address.
 
-### Android widget
-Needs Android 10 or newer. `npm run widget` builds `android/build/notes-widget.apk`; the top of `android/build.mjs` says what it needs.
-Copy the file to your phone and open it to install. Then open the notes app on the phone: **More → Connect widget**.
+### Android app and widget
+One app: it opens the website full screen (a Trusted Web Activity in Chrome) and has the home screen widget.
+Needs Android 10 or newer, and Chrome. `npm run android` builds `android/build/notes.apk`; the top of `android/build.mjs` says what it needs.
+Copy the file to your phone and open it to install. For the widget, open the app: **More → Connect widget**.
+If the app shows an address bar, `public/.well-known/assetlinks.json` doesn't match the key the app was signed with.
 The widget has its own key, which can only read titles and first lines. **Disconnect widget** makes the key useless.
 Keep a copy of `android/signing.p12` (not in git); without it you can't install updates over the old version.

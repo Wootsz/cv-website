@@ -1,15 +1,16 @@
-// Builds the widget app: android/build/notes-widget.apk.  Run: npm run widget
+// Builds the Android app, with the widget: android/build/notes.apk.  Run: npm run android
 // Needs, besides Node:
 //   ANDROID_HOME  an Android SDK with platforms/android-36 and build-tools/36.0.0
 //   JAVA_HOME     a JDK, version 17 or newer (the one inside IntelliJ or Android Studio is fine)
 // The first build makes android/signing.p12. Keep that file: Android only
-// installs an update over the old app if it is signed with the same key.
+// installs an update over the old app if it is signed with the same key, and
+// public/.well-known/assetlinks.json holds that key's fingerprint.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = 2; // raise this for every new version you install
+const VERSION = 3; // raise this for every new version you install
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const { ANDROID_HOME, JAVA_HOME } = process.env;
@@ -42,5 +43,5 @@ if (!existsSync(key)) {
   java('keytool', '-genkeypair', '-keystore', key, '-storetype', 'PKCS12', '-storepass', password.slice(5), '-alias', 'notes',
     '-keyalg', 'RSA', '-keysize', '3072', '-validity', '20000', '-dname', 'CN=Notes widget');
 }
-java('java', '-jar', join(tools, 'lib/apksigner.jar'), 'sign', '--ks', key, '--ks-pass', password, '--out', 'notes-widget.apk', 'aligned.apk');
-console.log(`Made ${join(out, 'notes-widget.apk')}`);
+java('java', '-jar', join(tools, 'lib/apksigner.jar'), 'sign', '--ks', key, '--ks-pass', password, '--out', 'notes.apk', 'aligned.apk');
+console.log(`Made ${join(out, 'notes.apk')}`);

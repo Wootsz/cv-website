@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "nl.wouterbrozius.notes",
+      "sha256_cert_fingerprints": [
+        "8E:5C:BA:2C:01:4D:9F:B4:95:B3:FA:C4:C3:F8:AB:3A:14:70:E1:9E:E2:EF:DB:C1:58:71:A3:BF:64:EC:2E:B3"
+      ]
+    }
+  }
+]

@@ -7,7 +7,7 @@
     "predeploy": "npm run pdf",
     "deploy": "wrangler deploy",
     "test": "node --test test/",
-    "widget": "node android/build.mjs"
+    "android": "node android/build.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.177.0"
