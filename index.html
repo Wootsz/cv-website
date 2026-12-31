@@ -73,84 +73,106 @@ footer::after{content:"🌷 🐌 🌼 🐞 🌷";display:block;font-size:1.5rem;
 #card{scroll-margin-top:48px}
 figure.foto{margin:12px 0}figure.foto img{display:block;width:100%;max-height:280px;object-fit:contain;border-radius:18px;background:var(--soft)}
 figure.foto figcaption{font-size:.72rem;color:var(--mute);margin-top:4px}
+.taal{display:flex;justify-content:flex-end;margin-bottom:8px}
+.taal select{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:99px;min-height:44px;padding:6px 12px}
+.taal select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 </style></head><body><main>
-<h1>Hoe werkt dat?</h1>
-<p class="kind">Elke dag een klein weetje om blij van te worden. Raad maar, fout bestaat niet echt.</p>
+<div class="taal"><select id="lang" aria-label="Taal / Language"></select></div>
+<h1 data-l="title">Hoe werkt dat?</h1>
+<p class="kind" data-l="intro">Elke dag een klein weetje om blij van te worden. Raad maar, fout bestaat niet echt.</p>
 <section class="card" id="card"></section>
 <div class="stack" id="extra"></div>
 <div class="stack" id="meld"></div>
 <p class="kind" id="meldtxt" aria-live="polite"></p>
-<h2 style="margin-top:24px">Onderwerpen voor extra weetjes</h2>
-<div class="chips" id="chips" role="group" aria-label="Interesses"></div>
-<h2 style="margin-top:24px">Mijn lievelingsweetjes</h2>
+<h2 style="margin-top:24px" id="topics" data-l="topics">Onderwerpen voor extra weetjes</h2>
+<div class="chips" id="chips" role="group" aria-labelledby="topics"></div>
+<h2 style="margin-top:24px" data-l="favs">Mijn lievelingsweetjes</h2>
 <div id="saved"></div>
-<footer>Je keuzes en bewaarde weetjes blijven op dit toestel.</footer>
+<footer data-l="foot">Je keuzes en bewaarde weetjes blijven op dit toestel.</footer>
 </main>
 <script>
+const L={
+nl:{"name":"Nederlands","title":"Hoe werkt dat?","intro":"Elke dag een klein weetje om blij van te worden. Raad maar, fout bestaat niet echt.","topics":"Onderwerpen voor extra weetjes","favs":"Mijn lievelingsweetjes","foot":"Je keuzes en bewaarde weetjes blijven op dit toestel.","t":["Dieren","Natuur","Lichaam","Techniek","Muziek","Water en kaarten","Geschiedenis","Taal en gewoontes"],"more":"Nog een nieuw weetje","old":"Een oudje ophalen 🌷","back":"Terug naar vandaag","none":"Weetjes die je bewaart, komen hier te staan.","today":"Vandaag","again":"Weet je nog?","photo":"Foto: ","src":"Bron:","share":"Leuk om aan iemand door te vertellen.","saved":"★ Bewaard","keep":"☆ Dit verraste me, bewaar","yes":"Ja, klopt! 🌷","no":"Leuk geprobeerd!","slider":"Jouw schatting in procenten","guess":"Dit is mijn gok","near":"Wauw, heel dichtbij! 🌷","far":"Mooie gok!","done":"Deze had je vandaag al. Nog even nagenieten 🌷","ios":"Voor een dagelijkse melding: tik in Safari op Deel, dan \"Zet op beginscherm\", en open de app vanaf je beginscherm.","nopush":"Deze browser kan geen meldingen ontvangen.","nosw":"Meldingen aanzetten lukt niet in deze browser. Open de app op je telefoon in Chrome of Safari.","fail":"Dat lukte niet. Controleer of meldingen zijn toegestaan en probeer het opnieuw.","on":"✓ Elke ochtend om 8:00 krijg je een vraag.","test":"Stuur een testmelding","sent":"Verstuurd. Hij komt zo binnen.","wait":"Testen kan één keer per minuut.","testfail":"De testmelding versturen lukte niet. Probeer het later nog eens.","off":"Melding uitzetten","isoff":"Melding staat uit.","enable":"Zet de dagelijkse melding aan (8:00)","ok":"Gelukt!","load":"De weetjes laden niet. Vernieuw de pagina."},
+en:{"name":"English","title":"How does that work?","intro":"A little fact every day to make you smile. Just guess, there’s no real wrong answer.","topics":"Topics for extra facts","favs":"My favourite facts","foot":"Your choices and saved facts stay on this device.","t":["Animals","Nature","Body","Technology","Music","Water and maps","History","Language and customs"],"more":"Another new fact","old":"Bring back an old one 🌷","back":"Back to today","none":"Facts you save will appear here.","today":"Today","again":"Remember this one?","photo":"Photo: ","src":"Source:","share":"A nice one to tell someone.","saved":"★ Saved","keep":"☆ This surprised me, save it","yes":"Yes, that’s right! 🌷","no":"Nice try!","slider":"Your estimate as a percentage","guess":"This is my guess","near":"Wow, really close! 🌷","far":"Good guess!","done":"You already had this one today. Enjoy it once more 🌷","ios":"For a daily notification: in Safari, tap Share, then “Add to Home Screen”, and open the app from your home screen.","nopush":"This browser can’t receive notifications.","nosw":"Notifications can’t be turned on in this browser. Open the app on your phone in Chrome or Safari.","fail":"That didn’t work. Check that notifications are allowed and try again.","on":"✓ You’ll get a question every morning at 8:00 (Amsterdam time).","test":"Send a test notification","sent":"Sent. It will arrive in a moment.","wait":"You can test once a minute.","testfail":"The test notification couldn’t be sent. Try again later.","off":"Turn off notification","isoff":"Notification is off.","enable":"Turn on the daily notification (8:00 Amsterdam time)","ok":"Done!","load":"The facts won’t load. Refresh the page."},
+de:{"name":"Deutsch","title":"Wie funktioniert das?","intro":"Jeden Tag ein kleines Aha zum Freuen. Rate einfach, falsch gibt es hier nicht wirklich.","topics":"Themen für weitere Fakten","favs":"Meine Lieblingsfakten","foot":"Deine Auswahl und gespeicherte Fakten bleiben auf diesem Gerät.","t":["Tiere","Natur","Körper","Technik","Musik","Wasser und Karten","Geschichte","Sprache und Bräuche"],"more":"Noch ein neuer Fakt","old":"Einen alten hervorholen 🌷","back":"Zurück zu heute","none":"Fakten, die du speicherst, erscheinen hier.","today":"Heute","again":"Weißt du noch?","photo":"Foto: ","src":"Quelle:","share":"Schön zum Weitererzählen.","saved":"★ Gespeichert","keep":"☆ Das hat mich überrascht, speichern","yes":"Ja, stimmt! 🌷","no":"Netter Versuch!","slider":"Deine Schätzung in Prozent","guess":"Das ist mein Tipp","near":"Wow, ganz nah dran! 🌷","far":"Schöner Tipp!","done":"Den hattest du heute schon. Genieß ihn noch einmal 🌷","ios":"Für eine tägliche Mitteilung: Tippe in Safari auf „Teilen“, dann auf „Zum Home-Bildschirm“, und öffne die App von dort.","nopush":"Dieser Browser kann keine Mitteilungen empfangen.","nosw":"In diesem Browser lassen sich Mitteilungen nicht einschalten. Öffne die App auf deinem Handy in Chrome oder Safari.","fail":"Das hat nicht geklappt. Prüfe, ob Mitteilungen erlaubt sind, und versuche es noch einmal.","on":"✓ Jeden Morgen um 8:00 Uhr bekommst du eine Frage.","test":"Testmitteilung senden","sent":"Gesendet. Sie kommt gleich an.","wait":"Testen geht einmal pro Minute.","testfail":"Die Testmitteilung konnte nicht gesendet werden. Versuche es später noch einmal.","off":"Mitteilung ausschalten","isoff":"Mitteilung ist aus.","enable":"Tägliche Mitteilung einschalten (8:00 Uhr)","ok":"Geschafft!","load":"Die Fakten laden nicht. Lade die Seite neu."},
+fr:{"name":"Français","title":"Comment ça marche ?","intro":"Chaque jour, une petite découverte pour sourire. Devine, il n’y a pas vraiment de mauvaise réponse.","topics":"Thèmes pour d’autres découvertes","favs":"Mes découvertes préférées","foot":"Tes choix et tes découvertes gardées restent sur cet appareil.","t":["Animaux","Nature","Corps","Technique","Musique","Eau et cartes","Histoire","Langue et coutumes"],"more":"Encore une découverte","old":"En ressortir une ancienne 🌷","back":"Retour à aujourd’hui","none":"Les découvertes que tu gardes apparaîtront ici.","today":"Aujourd’hui","again":"Tu t’en souviens ?","photo":"Photo : ","src":"Source :","share":"À raconter à quelqu’un.","saved":"★ Gardée","keep":"☆ Ça m’a surpris, garder","yes":"Oui, c’est ça ! 🌷","no":"Bien essayé !","slider":"Ton estimation en pourcentage","guess":"Voilà mon estimation","near":"Waouh, tout près ! 🌷","far":"Belle tentative !","done":"Tu l’as déjà eue aujourd’hui. Profites-en encore un peu 🌷","ios":"Pour une notification quotidienne : dans Safari, touche Partager, puis « Sur l’écran d’accueil », et ouvre l’app depuis cet écran.","nopush":"Ce navigateur ne peut pas recevoir de notifications.","nosw":"Impossible d’activer les notifications dans ce navigateur. Ouvre l’app sur ton téléphone dans Chrome ou Safari.","fail":"Ça n’a pas marché. Vérifie que les notifications sont autorisées et réessaie.","on":"✓ Tu reçois une question chaque matin à 8 h.","test":"Envoyer une notification de test","sent":"Envoyée. Elle arrive bientôt.","wait":"Un test par minute, pas plus.","testfail":"L’envoi du test a échoué. Réessaie plus tard.","off":"Désactiver la notification","isoff":"La notification est désactivée.","enable":"Activer la notification quotidienne (8 h)","ok":"C’est fait !","load":"Les découvertes ne se chargent pas. Actualise la page."},
+es:{"name":"Español","title":"¿Cómo funciona eso?","intro":"Cada día, una pequeña curiosidad para sonreír. Adivina, aquí nadie se equivoca de verdad.","topics":"Temas para más curiosidades","favs":"Mis curiosidades favoritas","foot":"Tus elecciones y curiosidades guardadas se quedan en este dispositivo.","t":["Animales","Naturaleza","Cuerpo","Tecnología","Música","Agua y mapas","Historia","Lengua y costumbres"],"more":"Otra curiosidad nueva","old":"Recuperar una antigua 🌷","back":"Volver a hoy","none":"Las curiosidades que guardes aparecerán aquí.","today":"Hoy","again":"¿Te acuerdas?","photo":"Foto: ","src":"Fuente:","share":"Ideal para contárselo a alguien.","saved":"★ Guardada","keep":"☆ Me ha sorprendido, guardar","yes":"¡Sí, correcto! 🌷","no":"¡Buen intento!","slider":"Tu estimación en porcentaje","guess":"Esta es mi apuesta","near":"¡Guau, muy cerca! 🌷","far":"¡Buena apuesta!","done":"Esta ya te salió hoy. Disfrútala un poco más 🌷","ios":"Para recibir un aviso diario: en Safari, toca Compartir, luego «Añadir a pantalla de inicio», y abre la app desde ahí.","nopush":"Este navegador no puede recibir avisos.","nosw":"No se pueden activar los avisos en este navegador. Abre la app en tu móvil con Chrome o Safari.","fail":"No ha funcionado. Comprueba que los avisos están permitidos e inténtalo de nuevo.","on":"✓ Cada mañana a las 8:00 recibirás una pregunta.","test":"Enviar un aviso de prueba","sent":"Enviado. Llegará enseguida.","wait":"Solo se puede probar una vez por minuto.","testfail":"No se pudo enviar el aviso de prueba. Inténtalo más tarde.","off":"Desactivar el aviso","isoff":"El aviso está desactivado.","enable":"Activar el aviso diario (8:00)","ok":"¡Listo!","load":"Las curiosidades no se cargan. Actualiza la página."}};
 const T=['Dieren','Natuur','Lichaam','Techniek','Muziek','Water en kaarten','Geschiedenis','Taal en gewoontes'],GAP=[1,3,7,21,60];
 const M={'Dieren':'🦊','Natuur':'🦔','Lichaam':'🐨','Techniek':'🐝','Muziek':'🐸','Water en kaarten':'🦆','Geschiedenis':'🐢','Taal en gewoontes':'🦉'};
 function feest(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  for(let i=0;i<14;i++){const s=document.createElement('span'),a=i/14*2*Math.PI;s.className='feest';s.textContent=['💛','🌸','✨','🐾'][i%4];s.setAttribute('aria-hidden','true');
   s.style.setProperty('--x',Math.cos(a)*150+'px');s.style.setProperty('--y',Math.sin(a)*190+'px');document.body.append(s);setTimeout(()=>s.remove(),1200)}}
 let Q=[],st={on:[...T],r:{},fav:[]},cur;
+const nieuw=(()=>{try{return !localStorage.getItem('weetjes')}catch(e){return true}})();
 try{Object.assign(st,JSON.parse(localStorage.getItem('weetjes')||'{}'))}catch(e){}
 if(!st.taal){st.taal=1;if(Array.isArray(st.on)&&!st.on.includes('Taal en gewoontes'))st.on.push('Taal en gewoontes')}
 if(!st.dieren){st.dieren=1;if(!st.on.includes('Dieren'))st.on.push('Dieren')}
 if(!Array.isArray(st.on))st.on=['Dieren','Natuur','Lichaam','Techniek','Muziek','Water en kaarten','Geschiedenis','Taal en gewoontes'];if(!Array.isArray(st.fav))st.fav=[];if(!st.r||typeof st.r!=='object')st.r={};
+// wie de app al gebruikte houdt Nederlands, anders de taal van het toestel
+if(!Object.hasOwn(L,st.lang))st.lang=nieuw?(navigator.languages||[navigator.language||'']).map(x=>x.slice(0,2).toLowerCase()).find(x=>Object.hasOwn(L,x))||'en':'nl';
+const w=k=>L[st.lang][k],topic=t=>w('t')[T.indexOf(t)]||t;
+// een taal kan een eigen spreekwoord hebben (met eigen bron): dat telt dan als apart weetje
+const eigen=q=>st.lang!=='nl'&&q[st.lang]?.bron,rid=q=>eigen(q)?q.id+'.'+st.lang:q.id;
+const tx=q=>st.lang!=='nl'&&q[st.lang]?{...q,...(eigen(q)?{img:null}:{}),...q[st.lang],id:rid(q)}:q;
 const save=()=>{try{localStorage.setItem('weetjes',JSON.stringify(st))}catch(e){}};
 const $=i=>document.getElementById(i);
 function el(t,txt,cls){const e=document.createElement(t);if(txt)e.textContent=txt;if(cls)e.className=cls;return e}
 const btn=(t,f,cls)=>{const b=el('button',t,cls);b.onclick=f;return b};
 const link=q=>{const a=el('a',q.bron.naam,'link');a.href=q.bron.url;a.target='_blank';a.rel='noopener';return a};
-function foto(q){const i=q.img,f=el('figure',null,'foto'),p=encodeURIComponent(i.f),img=el('img'),c=el('figcaption','Foto: '),a=el('a',(i.by?i.by+', ':'')+i.lic+', via Wikimedia Commons');
- img.src='https://commons.wikimedia.org/wiki/Special:FilePath/'+p+'?width=640';img.alt=i.alt;img.onerror=()=>f.remove();a.href='https://commons.wikimedia.org/wiki/File:'+p;a.target='_blank';a.rel='noopener';c.append(a);f.append(img,c);return f}
+function foto(q){const i=q.img,f=el('figure',null,'foto'),p=encodeURIComponent(i.f),img=el('img'),c=el('figcaption',w('photo')),a=el('a',(i.by?i.by+', ':'')+i.lic+', via Wikimedia Commons');
+ img.src='https://commons.wikimedia.org/wiki/Special:FilePath/'+p+'?width=640';img.alt=q.alt||i.alt;img.onerror=()=>f.remove();a.href='https://commons.wikimedia.org/wiki/File:'+p;a.target='_blank';a.rel='noopener';c.append(a);f.append(img,c);return f}
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const day=(plus=0)=>new Date(Date.parse(new Date(Date.now()).toLocaleDateString('sv',{timeZone:'Europe/Amsterdam'}))+plus*864e5).toISOString().slice(0,10);
 const daily=(plus=0)=>Q[((Math.round((Date.parse(day(plus))-Date.parse('2026-12-31'))/864e5)%Q.length)+Q.length)%Q.length];
 const soon=q=>[0,1,2,3,4,5,6,7].some(i=>daily(i)===q);
-const due=()=>Q.filter(q=>st.r[q.id]&&st.r[q.id].due<=day());
-const fresh=()=>Q.filter(q=>st.on.includes(q.t)&&!st.r[q.id]&&!soon(q));
+const due=()=>Q.filter(q=>st.r[rid(q)]?.due<=day());
+const fresh=()=>Q.filter(q=>st.on.includes(q.t)&&!st.r[rid(q)]&&!soon(q));
 const go=q=>{show(q);$('card').scrollIntoView()};
-function side(){$('chips').textContent='';T.forEach(n=>{const b=btn(n,()=>{st.on=st.on.includes(n)?st.on.filter(x=>x!==n):[...st.on,n];save();side();[...$('chips').children].find(x=>x.textContent===n)?.focus()});b.setAttribute('aria-pressed',st.on.includes(n));b.dataset.e=M[n];$('chips').append(b)});
+function side(){$('chips').textContent='';T.forEach(n=>{const b=btn(topic(n),()=>{st.on=st.on.includes(n)?st.on.filter(x=>x!==n):[...st.on,n];save();side();[...$('chips').children].find(x=>x.dataset.t===n)?.focus()});b.setAttribute('aria-pressed',st.on.includes(n));b.dataset.e=M[n];b.dataset.t=n;$('chips').append(b)});
  const x=$('extra');x.textContent='';const d=due(),f=fresh();
  
- if(f.length)x.append(btn('Nog een nieuw weetje',()=>go(mix(f)[0]),'go'));
- if(d.length&&d[0]!==cur)x.append(btn('Een oudje ophalen 🌷',()=>go(d[0])));
- if(cur!==daily())x.append(btn('Terug naar vandaag',()=>go(daily())));
- const s=$('saved'),open=[...s.querySelectorAll('details[open]')].map(x=>x.dataset.id);s.textContent='';const v=Q.filter(q=>st.fav.includes(q.id));
- if(!v.length)s.append(el('p','Weetjes die je bewaart, komen hier te staan.','kind'));
- v.forEach(q=>{const d=el('details');d.dataset.id=q.id;d.open=open.includes(q.id);d.append(el('summary',q.q),...(q.img?[foto(q)]:[]),el('p',q.info+' '+q.more),link(q));s.append(d)})}
-function show(q){cur=q;const c=$('card');c.textContent='';
+ if(f.length)x.append(btn(w('more'),()=>go(mix(f)[0]),'go'));
+ if(d.length&&d[0]!==cur)x.append(btn(w('old'),()=>go(d[0])));
+ if(cur!==daily())x.append(btn(w('back'),()=>go(daily())));
+ const s=$('saved'),open=[...s.querySelectorAll('details[open]')].map(x=>x.dataset.id);s.textContent='';const v=Q.filter(q=>st.fav.includes(rid(q)));
+ if(!v.length)s.append(el('p',w('none'),'kind'));
+ v.map(tx).forEach(q=>{const d=el('details');d.dataset.id=q.id;d.open=open.includes(q.id);d.append(el('summary',q.q),...(q.img?[foto(q)]:[]),el('p',q.info+' '+q.more),link(q));s.append(d)})}
+function show(v){cur=v;const q=tx(v);const c=$('card');c.textContent='';
  const rec=st.r[q.id],done=rec&&rec.at===day(),box=el('div',null,'stack'),res=el('div');res.setAttribute('aria-live','polite');
  const maatje=el('div',M[q.t]||'🐾','maatje');maatje.setAttribute('aria-hidden','true');
- c.append(maatje,el('div',(q===daily()?'Vandaag · ':rec&&!done?'Weet je nog? · ':'')+q.t,'kind'),el('h2',q.q),box,res);
+ c.append(maatje,el('div',(v===daily()?w('today')+' · ':rec&&!done?w('again')+' · ':'')+topic(q.t),'kind'),el('h2',q.q),box,res);
  const after=(msg,good)=>{box.querySelectorAll('button,input').forEach(x=>x.disabled=true);
   box.querySelector('[data-k="'+q.ok+'"]')?.classList.add('juist');res.className='res';res.append(el('strong',msg,'good'));if(q.img)res.append(foto(q));res.append(el('p',q.info),el('p',q.more));
-  if(q.order)q.order.forEach((x,i)=>res.append(el('p',(i+1)+'. '+x[0]+', '+x[1])));
-  res.append(el('span','Bron:','kind'),link(q),el('p','Leuk om aan iemand door te vertellen.','kind'));
+  res.append(el('span',w('src'),'kind'),link(q),el('p',w('share'),'kind'));
   const fav=btn('',()=>{st.fav=st.fav.includes(q.id)?st.fav.filter(x=>x!==q.id):[...st.fav,q.id];save();label();side()});
-  const label=()=>fav.textContent=st.fav.includes(q.id)?'★ Bewaard':'☆ Dit verraste me, bewaar';label();res.append(fav)};
+  const label=()=>fav.textContent=st.fav.includes(q.id)?w('saved'):w('keep');label();res.append(fav)};
  const answer=(msg,good,k)=>{const n=good?Math.min((st.r[q.id]?.n??-1)+1,GAP.length-1):0;st.r[q.id]={n,ok:good,at:day(),due:day(GAP[n]),k};save();after(msg,good);side();maatje.classList.add('blij');if(good)feest()};
- if(q.opts)mix(q.opts.map((o,k)=>[o,k])).forEach(([o,k])=>{const b=btn(o,()=>{b.classList.add('gekozen');answer(k===q.ok?'Ja, klopt! 🌷':'Leuk geprobeerd!',k===q.ok,k)});b.dataset.k=k;box.append(b)});
- if('guess' in q){const r=el('input'),o=el('strong','50%');r.type='range';r.id='gok';r.min=0;r.max=100;r.value=50;r.setAttribute('aria-label','Jouw schatting in procenten');r.oninput=()=>o.textContent=r.value+'%';
-  box.append(o,r,btn('Dit is mijn gok',()=>{const x=Math.abs(r.value-q.guess);answer(x<=5?'Wauw, heel dichtbij! 🌷':'Mooie gok!',x<=5)},'go'))}
- if(q.order){const names=q.order.map(x=>x[0]),order=mix(names);let pick=[];
-  const draw=()=>{box.textContent='';order.forEach(n=>{const k=pick.indexOf(n);box.append(btn((k<0?'○':k+1+'.')+'  '+n,()=>{k<0?pick.push(n):pick.splice(k,1);draw();if(pick.length===names.length){const good=pick.every((p,i)=>p===names[i]);answer(good?'Helemaal goed!':'Dit is de goede volgorde:',good)}}))})};draw()}
+ if(q.opts)mix(q.opts.map((o,k)=>[o,k])).forEach(([o,k])=>{const b=btn(o,()=>{b.classList.add('gekozen');answer(k===q.ok?w('yes'):w('no'),k===q.ok,k)});b.dataset.k=k;box.append(b)});
+ if('guess' in q){const r=el('input'),o=el('strong','50%');r.type='range';r.id='gok';r.min=0;r.max=100;r.value=50;r.setAttribute('aria-label',w('slider'));r.oninput=()=>o.textContent=r.value+'%';
+  box.append(o,r,btn(w('guess'),()=>{const x=Math.abs(r.value-q.guess);answer(x<=5?w('near'):w('far'),x<=5)},'go'))}
  if(done)box.querySelector('[data-k="'+rec.k+'"]')?.classList.add('gekozen');
- if(done)after('Deze had je vandaag al. Nog even nagenieten 🌷',true);
+ if(done)after(w('done'),true);
  side()}
-async function meld(){const m=$('meld'),t=$('meldtxt');m.textContent='';
- if(!('serviceWorker' in navigator)||!('PushManager' in window)){t.textContent=/iPhone|iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'Voor een dagelijkse melding: tik in Safari op Deel, dan "Zet op beginscherm", en open de app vanaf je beginscherm.':'Deze browser kan geen meldingen ontvangen.';return}
- let reg,sub;try{reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;sub=await reg.pushManager.getSubscription()}catch(e){t.textContent='Meldingen aanzetten lukt niet in deze browser. Open de app op je telefoon in Chrome of Safari.';return}
+let beurt=0;
+async function meld(){const m=$('meld'),t=$('meldtxt'),ik=++beurt;m.textContent='';
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)){t.textContent=/iPhone|iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?w('ios'):w('nopush');return}
+ let reg,sub;try{reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;sub=await reg.pushManager.getSubscription()}catch(e){if(ik===beurt)t.textContent=w('nosw');return}
+ if(ik!==beurt)return;
  const post=(p,s)=>fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:s.endpoint})}).then(r=>{if(!r.ok)throw new Error(r.status)});
- const fail=()=>t.textContent='Dat lukte niet. Controleer of meldingen zijn toegestaan en probeer het opnieuw.';
+ const fail=()=>t.textContent=w('fail');
  if(sub){post('/subscribe',sub).catch(fail);
-  m.append(el('p','✓ Elke ochtend om 8:00 krijg je een vraag.','kind'),btn('Stuur een testmelding',()=>post('/test',sub).then(()=>t.textContent='Verstuurd. Hij komt zo binnen.').catch(e=>t.textContent=e.message==='429'?'Testen kan één keer per minuut.':'De testmelding versturen lukte niet. Probeer het later nog eens.'),'klein'),btn('Melding uitzetten',async()=>{await post('/unsubscribe',sub).catch(()=>{});await sub.unsubscribe();t.textContent='Melding staat uit.';meld()},'klein'))}
- else m.append(btn('Zet de dagelijkse melding aan (8:00)',async()=>{try{if(await Notification.requestPermission()!=='granted')return fail();
+  m.append(el('p',w('on'),'kind'),btn(w('test'),()=>post('/test',sub).then(()=>t.textContent=w('sent')).catch(e=>t.textContent=e.message==='429'?w('wait'):w('testfail')),'klein'),btn(w('off'),async()=>{await post('/unsubscribe',sub).catch(()=>{});await sub.unsubscribe();t.textContent=w('isoff');meld()},'klein'))}
+ else m.append(btn(w('enable'),async()=>{try{if(await Notification.requestPermission()!=='granted')return fail();
   const key=await(await fetch('/key')).text();
   const s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
-  await post('/subscribe',s);t.textContent='Gelukt!';meld()}catch(e){fail()}},'go'))}
+  await post('/subscribe',s);t.textContent=w('ok');meld()}catch(e){fail()}},'go'))}
+// de melding leest de taal uit deze opslag, want die kan niet bij localStorage
+function taal(){document.documentElement.lang=st.lang;document.title=w('title');document.querySelectorAll('[data-l]').forEach(x=>x.textContent=w(x.dataset.l));
+ if('caches' in window)caches.open('taal').then(c=>c.put('/taal',new Response(st.lang))).catch(()=>{})}
+Object.entries(L).forEach(([k,v])=>{const o=el('option',v.name);o.value=k;o.lang=k;$('lang').append(o)});$('lang').value=st.lang;
+$('lang').onchange=e=>{st.lang=e.target.value;save();taal();$('meldtxt').textContent='';if(cur){show(cur);meld()}};
+taal();
 let shown=day();const nieuweDag=()=>{if(Q.length&&!document.hidden&&day()!==shown){shown=day();show(daily())}};
 document.addEventListener('visibilitychange',nieuweDag);setInterval(nieuweDag,60000);
-fetch('/weetjes.json').then(r=>r.json()).then(a=>{Q=a;show(daily());meld()}).catch(()=>$('card').append(el('p','De weetjes laden niet. Vernieuw de pagina.')));
+fetch('/weetjes.json').then(r=>r.json()).then(a=>{Q=a;show(daily());meld()}).catch(()=>$('card').append(el('p',w('load'))));
 </script></body></html>

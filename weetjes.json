@@ -20,6 +20,50 @@
    "by": "Onbekende middeleeuwse kunstenaar",
    "lic": "Public domain",
    "alt": "Oude schildering van paus Silvester en keizer Constantijn"
+  },
+  "en": {
+   "q": "In Germany, New Year’s Eve is called ‘Silvester’. Who was that?",
+   "opts": [
+    "A firework maker",
+    "A pope",
+    "A king who loved parties"
+   ],
+   "info": "A pope: Sylvester I.",
+   "more": "31 December is his feast day. He had nothing to do with the new year itself, his name simply stuck to the evening.",
+   "alt": "Old painting of Pope Sylvester and Emperor Constantine"
+  },
+  "de": {
+   "q": "Der letzte Abend des Jahres heißt ‚Silvester‘. Wer war das eigentlich?",
+   "opts": [
+    "Ein Feuerwerksmacher",
+    "Ein Papst",
+    "Ein König, der gern feierte"
+   ],
+   "info": "Ein Papst: Silvester I.",
+   "more": "Der 31. Dezember ist sein Gedenktag. Mit dem neuen Jahr selbst hatte er nichts zu tun, sein Name blieb einfach an dem Abend hängen.",
+   "alt": "Altes Gemälde von Papst Silvester und Kaiser Konstantin"
+  },
+  "fr": {
+   "q": "Le 31 décembre, c’est la Saint-Sylvestre, et les Allemands appellent toute la soirée « Silvester ». Qui était-ce ?",
+   "opts": [
+    "Un fabricant de feux d’artifice",
+    "Un pape",
+    "Un roi qui aimait la fête"
+   ],
+   "info": "Un pape : Sylvestre Ier.",
+   "more": "Le 31 décembre est le jour de sa fête. Il n’avait rien à voir avec le nouvel an, mais son nom est resté attaché à cette soirée.",
+   "alt": "Peinture ancienne du pape Sylvestre et de l’empereur Constantin"
+  },
+  "es": {
+   "q": "En Alemania, la Nochevieja se llama «Silvester». ¿Quién era?",
+   "opts": [
+    "Un fabricante de fuegos artificiales",
+    "Un papa",
+    "Un rey muy fiestero"
+   ],
+   "info": "Un papa: Silvestre I.",
+   "more": "El 31 de diciembre es su día. No tuvo nada que ver con el año nuevo, pero su nombre se quedó unido a esa noche.",
+   "alt": "Pintura antigua del papa Silvestre y el emperador Constantino"
   }
  },
  {
@@ -43,6 +87,50 @@
    "by": "Marshal Hedin",
    "lic": "CC BY-SA 2.0",
    "alt": "Een zeeotter"
+  },
+  "en": {
+   "q": "What do sea otters sometimes do when they float asleep?",
+   "opts": [
+    "They hold each other’s paws",
+    "They snore in chorus",
+    "They sleep on their tummies"
+   ],
+   "info": "They sometimes hold paws.",
+   "more": "That way they don’t drift apart. They also wrap themselves in seaweed, like a little anchor.",
+   "alt": "A sea otter"
+  },
+  "de": {
+   "q": "Was machen Seeotter manchmal, wenn sie im Wasser treibend schlafen?",
+   "opts": [
+    "Sie halten Pfötchen",
+    "Sie schnarchen im Chor",
+    "Sie schlafen auf dem Bauch"
+   ],
+   "info": "Sie halten manchmal Pfötchen.",
+   "more": "So treiben sie nicht auseinander. Sie wickeln sich auch in Seetang ein, wie an einen kleinen Anker.",
+   "alt": "Ein Seeotter"
+  },
+  "fr": {
+   "q": "Que font parfois les loutres de mer quand elles dorment en flottant ?",
+   "opts": [
+    "Elles se tiennent par la patte",
+    "Elles ronflent en chœur",
+    "Elles dorment sur le ventre"
+   ],
+   "info": "Elles se tiennent parfois par la patte.",
+   "more": "Ainsi, elles ne dérivent pas chacune de leur côté. Elles s’enroulent aussi dans des algues, comme avec une petite ancre.",
+   "alt": "Une loutre de mer"
+  },
+  "es": {
+   "q": "¿Qué hacen a veces las nutrias marinas cuando duermen flotando?",
+   "opts": [
+    "Se cogen de la patita",
+    "Roncan a coro",
+    "Duermen boca abajo"
+   ],
+   "info": "A veces se cogen de la patita.",
+   "more": "Así no se separan con la corriente. También se envuelven en algas, como si fueran una pequeña ancla.",
+   "alt": "Una nutria marina"
   }
  },
  {
@@ -66,6 +154,50 @@
    "by": "Albert Kok",
    "lic": "Public domain",
    "alt": "Een octopus"
+  },
+  "en": {
+   "q": "How many hearts does an octopus have?",
+   "opts": [
+    "One",
+    "Three",
+    "Eight"
+   ],
+   "info": "An octopus has three hearts.",
+   "more": "Two hearts pump blood through the gills, where it picks up oxygen. The third sends that oxygen-rich blood to the rest of the body.",
+   "alt": "An octopus"
+  },
+  "de": {
+   "q": "Wie viele Herzen hat ein Krake?",
+   "opts": [
+    "Eins",
+    "Drei",
+    "Acht"
+   ],
+   "info": "Ein Krake hat drei Herzen.",
+   "more": "Zwei Herzen pumpen das Blut durch die Kiemen, wo es Sauerstoff aufnimmt. Das dritte schickt das sauerstoffreiche Blut in den restlichen Körper.",
+   "alt": "Ein Krake"
+  },
+  "fr": {
+   "q": "Combien de cœurs a une pieuvre ?",
+   "opts": [
+    "Un",
+    "Trois",
+    "Huit"
+   ],
+   "info": "Une pieuvre a trois cœurs.",
+   "more": "Deux cœurs font passer le sang dans les branchies, où il se charge d’oxygène. Le troisième envoie ce sang oxygéné dans le reste du corps.",
+   "alt": "Une pieuvre"
+  },
+  "es": {
+   "q": "¿Cuántos corazones tiene un pulpo?",
+   "opts": [
+    "Uno",
+    "Tres",
+    "Ocho"
+   ],
+   "info": "Un pulpo tiene tres corazones.",
+   "more": "Dos bombean la sangre por las branquias, donde recoge oxígeno. El tercero envía esa sangre oxigenada al resto del cuerpo.",
+   "alt": "Un pulpo"
   }
  },
  {
@@ -83,6 +215,46 @@
   "bron": {
    "naam": "Wikipedia: Blinde vlek (biologie)",
    "url": "https://nl.wikipedia.org/wiki/Blinde_vlek_(biologie)"
+  },
+  "en": {
+   "q": "Your eye has a spot without any light-sensitive cells. Why don’t you usually see a hole there?",
+   "opts": [
+    "The spot is behind your eyelid",
+    "Your pupil steers the light around it",
+    "Your brain fills in the missing piece"
+   ],
+   "info": "Your brain fills in the blind spot with whatever is around it.",
+   "more": "That is where the optic nerve leaves the eye, so there is no room for light-sensitive cells."
+  },
+  "de": {
+   "q": "Dein Auge hat eine Stelle ohne lichtempfindliche Zellen. Warum siehst du dort meistens kein Loch?",
+   "opts": [
+    "Die Stelle liegt hinter deinem Augenlid",
+    "Deine Pupille lenkt das Licht darum herum",
+    "Dein Gehirn ergänzt das fehlende Stück"
+   ],
+   "info": "Dein Gehirn füllt den blinden Fleck mit dem, was drum herum zu sehen ist.",
+   "more": "An dieser Stelle verlässt der Sehnerv das Auge, deshalb ist dort kein Platz für lichtempfindliche Zellen."
+  },
+  "fr": {
+   "q": "Ton œil a un endroit sans cellules sensibles à la lumière. Pourquoi n’y vois-tu généralement pas de trou ?",
+   "opts": [
+    "Cet endroit est derrière ta paupière",
+    "Ta pupille fait passer la lumière autour",
+    "Ton cerveau complète le morceau manquant"
+   ],
+   "info": "Ton cerveau remplit la tache aveugle avec ce qu’il y a autour.",
+   "more": "C’est là que le nerf optique quitte l’œil : il n’y a donc pas de place pour des cellules sensibles à la lumière."
+  },
+  "es": {
+   "q": "Tu ojo tiene un punto sin células sensibles a la luz. ¿Por qué normalmente no ves ahí un agujero?",
+   "opts": [
+    "Ese punto está detrás del párpado",
+    "Tu pupila desvía la luz a su alrededor",
+    "Tu cerebro completa el trozo que falta"
+   ],
+   "info": "Tu cerebro rellena el punto ciego con lo que hay alrededor.",
+   "more": "Por ahí sale del ojo el nervio óptico, así que no queda sitio para células sensibles a la luz."
   }
  },
  {
@@ -100,6 +272,46 @@
   "bron": {
    "naam": "Wikipedia: Magnetron (oven)",
    "url": "https://nl.wikipedia.org/wiki/Magnetron_(oven)"
+  },
+  "en": {
+   "q": "Why is a microwave oven so good at making water molecules move?",
+   "opts": [
+    "They have a positive and a negative side",
+    "They are magnetic, like iron",
+    "They are radioactive"
+   ],
+   "info": "Water has a slight plus side and a slight minus side.",
+   "more": "The microwave keeps tugging at them, so the molecules turn back and forth. That wiggling is heat."
+  },
+  "de": {
+   "q": "Warum kann eine Mikrowelle Wassermoleküle so gut in Bewegung bringen?",
+   "opts": [
+    "Sie haben eine positive und eine negative Seite",
+    "Sie sind magnetisch wie Eisen",
+    "Sie sind radioaktiv"
+   ],
+   "info": "Wasser hat eine leichte Plus-Seite und eine leichte Minus-Seite.",
+   "more": "Die Mikrowelle zieht ständig daran, sodass sich die Moleküle hin und her drehen. Dieses Gewackel ist Wärme."
+  },
+  "fr": {
+   "q": "Pourquoi un micro-ondes fait-il si bien bouger les molécules d’eau ?",
+   "opts": [
+    "Elles ont un côté positif et un côté négatif",
+    "Elles sont magnétiques comme le fer",
+    "Elles sont radioactives"
+   ],
+   "info": "L’eau a un côté légèrement plus et un côté légèrement moins.",
+   "more": "Le micro-ondes tire sans cesse dessus, et les molécules tournent dans un sens puis dans l’autre. Ce frétillement, c’est de la chaleur."
+  },
+  "es": {
+   "q": "¿Por qué un microondas mueve tan bien las moléculas de agua?",
+   "opts": [
+    "Tienen un lado positivo y otro negativo",
+    "Son magnéticas como el hierro",
+    "Son radiactivas"
+   ],
+   "info": "El agua tiene un lado ligeramente positivo y otro ligeramente negativo.",
+   "more": "El microondas tira de ellos sin parar, y las moléculas giran de un lado a otro. Ese meneo es calor."
   }
  },
  {
@@ -118,6 +330,50 @@
   "bron": {
    "naam": "Universiteit Utrecht: Muziekinstrumenten, rietinstrumenten",
    "url": "https://muziekinstrumenten.sites.uu.nl/wp-content/uploads/sites/419/2018/07/Muziekinstrumenten-08-Rietinstrumenten.pdf"
+  },
+  "en": {
+   "q": "A clarinet doesn’t overblow at the octave. At which interval does it?",
+   "opts": [
+    "The fifth",
+    "The double octave",
+    "The twelfth (an octave plus a fifth)",
+    "The major tenth"
+   ],
+   "info": "The twelfth: an octave plus a fifth.",
+   "more": "The tube is roughly the same width all the way and ‘closed’ at the reed. That makes the clarinet skip an overtone."
+  },
+  "de": {
+   "q": "Eine Klarinette überbläst nicht in die Oktave. In welches Intervall dann?",
+   "opts": [
+    "In die Quinte",
+    "In die Doppeloktave",
+    "In die Duodezime (Oktave plus Quinte)",
+    "In die große Dezime"
+   ],
+   "info": "In die Duodezime: eine Oktave plus eine Quinte.",
+   "more": "Das Rohr ist fast überall gleich weit und am Rohrblatt ‚geschlossen‘. Deshalb überspringt die Klarinette einen Oberton."
+  },
+  "fr": {
+   "q": "La clarinette n’octavie pas. À quel intervalle passe-t-elle quand on change de registre ?",
+   "opts": [
+    "À la quinte",
+    "À la double octave",
+    "À la douzième (octave plus quinte)",
+    "À la dixième majeure"
+   ],
+   "info": "À la douzième : une octave plus une quinte.",
+   "more": "Le tube a presque partout la même largeur et il est « fermé » du côté de l’anche. La clarinette saute donc une harmonique."
+  },
+  "es": {
+   "q": "Al pasar al registro agudo, el clarinete no salta una octava. ¿Qué intervalo salta?",
+   "opts": [
+    "La quinta",
+    "La doble octava",
+    "La duodécima (octava más quinta)",
+    "La décima mayor"
+   ],
+   "info": "La duodécima: una octava más una quinta.",
+   "more": "El tubo tiene casi la misma anchura en todas partes y está «cerrado» por la caña. Por eso el clarinete se salta un armónico."
   }
  },
  {
@@ -141,6 +397,50 @@
    "by": "",
    "lic": "CC BY-SA 3.0",
    "alt": "Een ezelspinguïn"
+  },
+  "en": {
+   "q": "What does a gentoo penguin bring along for the nest?",
+   "opts": [
+    "A snowball",
+    "A pebble",
+    "An ice cube"
+   ],
+   "info": "A pebble.",
+   "more": "They build their nests out of little stones, so the eggs don’t lie on the cold ground.",
+   "alt": "A gentoo penguin"
+  },
+  "de": {
+   "q": "Was bringt ein Eselspinguin fürs Nest mit?",
+   "opts": [
+    "Einen Schneeball",
+    "Einen Kieselstein",
+    "Einen Eiswürfel"
+   ],
+   "info": "Einen Kieselstein.",
+   "more": "Aus Steinchen bauen sie ihr Nest, damit die Eier nicht auf dem kalten Boden liegen.",
+   "alt": "Ein Eselspinguin"
+  },
+  "fr": {
+   "q": "Qu’est-ce qu’un manchot papou rapporte pour le nid ?",
+   "opts": [
+    "Une boule de neige",
+    "Un petit caillou",
+    "Un glaçon"
+   ],
+   "info": "Un petit caillou.",
+   "more": "Ils construisent leur nid avec des cailloux, pour que les œufs ne soient pas posés sur le sol froid.",
+   "alt": "Un manchot papou"
+  },
+  "es": {
+   "q": "¿Qué lleva un pingüino papúa para el nido?",
+   "opts": [
+    "Una bola de nieve",
+    "Una piedrecita",
+    "Un cubito de hielo"
+   ],
+   "info": "Una piedrecita.",
+   "more": "Construyen el nido con piedrecitas para que los huevos no toquen el suelo frío.",
+   "alt": "Un pingüino papúa"
   }
  },
  {
@@ -164,6 +464,66 @@
    "by": "Miguelrangeljr",
    "lic": "CC BY-SA 3.0",
    "alt": "Een aapje"
+  },
+  "en": {
+   "q": "‘You stole my thunder!’ What was that thunder at first?",
+   "opts": [
+    "A noise machine in a theatre",
+    "A storm at sea",
+    "A very loud horse"
+   ],
+   "ok": 0,
+   "info": "A thunder machine for a play.",
+   "more": "Playwright John Dennis built one. His play flopped, but the theatre used his thunder for someone else’s play. He was furious!",
+   "bron": {
+    "naam": "Wikipedia: Stealing thunder",
+    "url": "https://en.wikipedia.org/wiki/Stealing_thunder"
+   }
+  },
+  "de": {
+   "q": "Wer etwas angestellt hat, hat ‚etwas auf dem Kerbholz‘. Wofür war so ein Holz da?",
+   "opts": [
+    "Zum Feuermachen",
+    "Um Schulden festzuhalten",
+    "Um Hunde zu rufen"
+   ],
+   "ok": 1,
+   "info": "Um Schulden festzuhalten.",
+   "more": "Für jede Schuld kam eine Kerbe ins Holz. Beide Seiten bekamen eine Hälfte, so konnte niemand schummeln.",
+   "bron": {
+    "naam": "Kulturerbe Niedersachsen: Kerbholz",
+    "url": "https://kulturerbe.niedersachsen.de/objekt/isil_DE-1811-HA_STAWO_10_Slg_Nr_2/3/"
+   }
+  },
+  "fr": {
+   "q": "Un passe-temps qu’on adore, c’est un « violon d’Ingres ». Qui était Ingres ?",
+   "opts": [
+    "Un luthier",
+    "Un peintre qui adorait le violon",
+    "Un professeur de musique"
+   ],
+   "ok": 1,
+   "info": "Un peintre qui adorait jouer du violon.",
+   "more": "Il a même joué dans un orchestre à Toulouse. Peindre était son métier, le violon son plaisir.",
+   "bron": {
+    "naam": "La langue française : violon d’Ingres",
+    "url": "https://www.lalanguefrancaise.com/expressions/violon-d-ingres-definition-et-origine"
+   }
+  },
+  "es": {
+   "q": "Quien está distraído «está en Babia». ¿Qué es Babia?",
+   "opts": [
+    "Una nube",
+    "Una comarca de León",
+    "Un planeta inventado"
+   ],
+   "ok": 1,
+   "info": "Una comarca de verdad, en León.",
+   "more": "Se cuenta que los reyes iban allí a descansar y no se enteraban de nada. Otros piensan en pastores que echaban de menos su tierra.",
+   "bron": {
+    "naam": "Ministerio (MITECO): Babia",
+    "url": "https://www.miteco.gob.es/es/parques-nacionales-oapn/reservas-biosfera-mab/programa-mab-espana/nuestras-reservas-de-la-biosfera/babia.html"
+   }
   }
  },
  {
@@ -187,6 +547,50 @@
    "by": "M. Minderhoud",
    "lic": "CC BY-SA 3.0",
    "alt": "Het NAP-peilmerk in Amsterdam"
+  },
+  "en": {
+   "q": "The Dutch measure heights from a zero point called NAP. Which water level did it originally come from?",
+   "opts": [
+    "The North Sea at Den Helder",
+    "The IJ, the water beside Amsterdam",
+    "The Rhine at Lobith"
+   ],
+   "info": "The IJ: mayor Hudde had the water level measured there for a year.",
+   "more": "The average high tide in summer became the ‘Amsterdam level’. Only much later did it become the reference for the whole country.",
+   "alt": "The NAP height marker in Amsterdam"
+  },
+  "de": {
+   "q": "Die Niederländer messen Höhen ab einem Nullpunkt namens NAP. Von welchem Wasserstand stammt er ursprünglich?",
+   "opts": [
+    "Von der Nordsee bei Den Helder",
+    "Vom IJ, dem Wasser bei Amsterdam",
+    "Vom Rhein bei Lobith"
+   ],
+   "info": "Vom IJ: Bürgermeister Hudde ließ dort ein Jahr lang den Wasserstand messen.",
+   "more": "Das mittlere Hochwasser im Sommer wurde zum ‚Amsterdamer Pegel‘. Erst viel später galt er für das ganze Land.",
+   "alt": "Die NAP-Höhenmarke in Amsterdam"
+  },
+  "fr": {
+   "q": "Les Néerlandais mesurent les altitudes à partir d’un point zéro, le NAP. De quel niveau d’eau vient-il à l’origine ?",
+   "opts": [
+    "De la mer du Nord à Den Helder",
+    "De l’IJ, le plan d’eau d’Amsterdam",
+    "Du Rhin à Lobith"
+   ],
+   "info": "De l’IJ : le bourgmestre Hudde y a fait mesurer le niveau de l’eau pendant un an.",
+   "more": "La marée haute moyenne en été est devenue le « niveau d’Amsterdam ». Bien plus tard, il a servi de référence à tout le pays.",
+   "alt": "Le repère d’altitude NAP à Amsterdam"
+  },
+  "es": {
+   "q": "Los neerlandeses miden las alturas desde un punto cero llamado NAP. ¿De qué nivel de agua viene en su origen?",
+   "opts": [
+    "Del mar del Norte en Den Helder",
+    "Del IJ, las aguas junto a Ámsterdam",
+    "Del Rin en Lobith"
+   ],
+   "info": "Del IJ: el alcalde Hudde mandó medir allí el nivel del agua durante un año.",
+   "more": "La marea alta media del verano se convirtió en el «nivel de Ámsterdam». Mucho después pasó a ser la referencia de todo el país.",
+   "alt": "La marca de altura NAP en Ámsterdam"
   }
  },
  {
@@ -210,6 +614,50 @@
    "by": "Brits postbedrijf",
    "lic": "Public domain",
    "alt": "De eerste postzegel"
+  },
+  "en": {
+   "q": "Who usually paid for the delivery of a letter before postage stamps existed?",
+   "opts": [
+    "The receiver",
+    "The sender",
+    "The town council"
+   ],
+   "info": "Usually the receiver.",
+   "more": "Anyone who refused a letter or had moved away didn’t pay. So Rowland Hill suggested that the sender should pay in advance, and that is how the stamp came about.",
+   "alt": "The first postage stamp"
+  },
+  "de": {
+   "q": "Wer bezahlte meistens die Zustellung eines Briefes, bevor es Briefmarken gab?",
+   "opts": [
+    "Der Empfänger",
+    "Der Absender",
+    "Die Gemeinde"
+   ],
+   "info": "Meistens der Empfänger.",
+   "more": "Wer einen Brief ablehnte oder umgezogen war, zahlte nicht. Rowland Hill schlug deshalb vor, dass der Absender im Voraus bezahlt, und so entstand die Briefmarke.",
+   "alt": "Die erste Briefmarke"
+  },
+  "fr": {
+   "q": "Qui payait généralement la livraison d’une lettre avant l’invention du timbre ?",
+   "opts": [
+    "Le destinataire",
+    "L’expéditeur",
+    "La commune"
+   ],
+   "info": "Généralement le destinataire.",
+   "more": "Celui qui refusait la lettre ou avait déménagé ne payait pas. Rowland Hill a donc proposé que l’expéditeur paie d’avance, et le timbre est né.",
+   "alt": "Le premier timbre-poste"
+  },
+  "es": {
+   "q": "¿Quién solía pagar la entrega de una carta antes de que existiera el sello?",
+   "opts": [
+    "El destinatario",
+    "El remitente",
+    "El ayuntamiento"
+   ],
+   "info": "Normalmente, el destinatario.",
+   "more": "Quien rechazaba la carta o se había mudado no pagaba. Por eso Rowland Hill propuso que el remitente pagara por adelantado, y así nació el sello.",
+   "alt": "El primer sello de correos"
   }
  },
  {
@@ -233,6 +681,50 @@
    "by": "Wing-Chi Poon",
    "lic": "CC BY-SA 2.5",
    "alt": "Een regenboog boven een bos"
+  },
+  "en": {
+   "q": "What shape is a rainbow when the horizon isn’t in the way?",
+   "opts": [
+    "A half circle",
+    "An oval",
+    "A full circle"
+   ],
+   "info": "A rainbow can be a complete circle.",
+   "more": "From the ground you miss the part below the horizon. From a plane or a mountain top you can sometimes see the whole ring.",
+   "alt": "A rainbow above a forest"
+  },
+  "de": {
+   "q": "Welche Form hat ein Regenbogen, wenn der Horizont nicht im Weg ist?",
+   "opts": [
+    "Einen Halbkreis",
+    "Ein Oval",
+    "Einen ganzen Kreis"
+   ],
+   "info": "Ein Regenbogen kann ein vollständiger Kreis sein.",
+   "more": "Vom Boden aus fehlt dir der Teil unter dem Horizont. Aus dem Flugzeug oder von einem Berggipfel kannst du manchmal den ganzen Ring sehen.",
+   "alt": "Ein Regenbogen über einem Wald"
+  },
+  "fr": {
+   "q": "Quelle forme a un arc-en-ciel quand l’horizon ne gêne pas ?",
+   "opts": [
+    "Un demi-cercle",
+    "Un ovale",
+    "Un cercle entier"
+   ],
+   "info": "Un arc-en-ciel peut être un cercle complet.",
+   "more": "Depuis le sol, il te manque la partie sous l’horizon. Depuis un avion ou un sommet, on voit parfois l’anneau entier.",
+   "alt": "Un arc-en-ciel au-dessus d’une forêt"
+  },
+  "es": {
+   "q": "¿Qué forma tiene un arcoíris cuando el horizonte no estorba?",
+   "opts": [
+    "Medio círculo",
+    "Un óvalo",
+    "Un círculo entero"
+   ],
+   "info": "Un arcoíris puede ser un círculo completo.",
+   "more": "Desde el suelo te pierdes la parte que queda bajo el horizonte. Desde un avión o una cima a veces se ve el anillo entero.",
+   "alt": "Un arcoíris sobre un bosque"
   }
  },
  {
@@ -256,6 +748,50 @@
    "by": "National Park Service",
    "lic": "Public domain",
    "alt": "Een rat"
+  },
+  "en": {
+   "q": "What happens when you tickle a cheerful rat?",
+   "opts": [
+    "It falls asleep",
+    "It starts washing itself",
+    "It giggles, but too high for us to hear"
+   ],
+   "info": "Rats giggle in ultrasonic squeaks.",
+   "more": "They only do it when they feel at ease. Just like with people, the mood has to be right.",
+   "alt": "A rat"
+  },
+  "de": {
+   "q": "Was passiert, wenn du eine fröhliche Ratte kitzelst?",
+   "opts": [
+    "Sie schläft ein",
+    "Sie fängt an, sich zu putzen",
+    "Sie kichert, aber so hoch, dass wir es nicht hören"
+   ],
+   "info": "Ratten kichern mit Ultraschall-Piepsern.",
+   "more": "Das tun sie nur, wenn sie sich wohlfühlen. Wie bei Menschen muss die Stimmung stimmen.",
+   "alt": "Eine Ratte"
+  },
+  "fr": {
+   "q": "Que se passe-t-il quand on chatouille un rat joyeux ?",
+   "opts": [
+    "Il s’endort",
+    "Il se met à faire sa toilette",
+    "Il glousse, mais trop aigu pour nos oreilles"
+   ],
+   "info": "Les rats gloussent en petits cris ultrasoniques.",
+   "more": "Ils ne le font que s’ils se sentent bien. Comme chez les humains, il faut être d’humeur.",
+   "alt": "Un rat"
+  },
+  "es": {
+   "q": "¿Qué pasa si le haces cosquillas a una rata contenta?",
+   "opts": [
+    "Se queda dormida",
+    "Se pone a lavarse",
+    "Se ríe, pero tan agudo que no la oímos"
+   ],
+   "info": "Las ratas se ríen con chilliditos ultrasónicos.",
+   "more": "Solo lo hacen cuando se sienten a gusto. Igual que las personas, tienen que estar de humor.",
+   "alt": "Una rata"
   }
  },
  {
@@ -273,6 +809,46 @@
   "bron": {
    "naam": "MAX Vandaag: Kippenvel, wat is het en waarom krijgt u het?",
    "url": "https://www.maxvandaag.nl/sessies/themas/gezondheid-sport/kippenvel-wat-is-het-precies-en-waarom-krijgt-u-het-soms-onverwacht/"
+  },
+  "en": {
+   "q": "What are goosebumps in humans a leftover of?",
+   "opts": [
+    "Of being insulated by fur",
+    "Of a way to sweat",
+    "Of shaking off water"
+   ],
+   "info": "Goosebumps are a leftover from the time body hair kept us warm.",
+   "more": "Tiny muscles pull each hair upright. In a thick coat that traps warmth, but we have too little hair for it."
+  },
+  "de": {
+   "q": "Wovon ist Gänsehaut beim Menschen ein Überbleibsel?",
+   "opts": [
+    "Von der Wärmedämmung durch ein Fell",
+    "Von einer Art zu schwitzen",
+    "Vom Abschütteln von Wasser"
+   ],
+   "info": "Gänsehaut ist ein Rest aus der Zeit, als Körperhaar uns warm hielt.",
+   "more": "Winzige Muskeln richten jedes Härchen auf. In einem dichten Fell hält das die Wärme fest, aber dafür haben wir zu wenig Haare."
+  },
+  "fr": {
+   "q": "De quoi la chair de poule est-elle un vestige chez l’humain ?",
+   "opts": [
+    "De l’isolation par une fourrure",
+    "D’une façon de transpirer",
+    "D’un réflexe pour secouer l’eau"
+   ],
+   "info": "La chair de poule est un reste de l’époque où nos poils nous tenaient chaud.",
+   "more": "De minuscules muscles redressent chaque poil. Dans une fourrure épaisse, cela retient la chaleur, mais nous avons trop peu de poils pour ça."
+  },
+  "es": {
+   "q": "¿De qué es un vestigio la piel de gallina en los humanos?",
+   "opts": [
+    "De abrigarnos con el pelaje",
+    "De una forma de sudar",
+    "De sacudirse el agua"
+   ],
+   "info": "La piel de gallina es un resto de cuando el vello nos daba calor.",
+   "more": "Unos músculos diminutos levantan cada pelo. En un pelaje espeso eso retiene el calor, pero nosotros tenemos muy poco pelo."
   }
  },
  {
@@ -296,6 +872,50 @@
    "by": "Grillo",
    "lic": "CC BY-SA 3.0",
    "alt": "Een inductiekookplaat"
+  },
+  "en": {
+   "q": "Where is the heat made when you cook on an induction hob?",
+   "opts": [
+    "In a glowing coil under the glass",
+    "In the glass plate itself",
+    "In the bottom of the pan"
+   ],
+   "info": "The heat is made in the bottom of the pan itself.",
+   "more": "A coil under the glass creates a rapidly changing magnetic field. That sets off swirling currents in the pan, and the metal’s electrical resistance turns them into heat.",
+   "alt": "An induction hob"
+  },
+  "de": {
+   "q": "Wo entsteht beim Kochen mit Induktion die Wärme?",
+   "opts": [
+    "In einer Glühspirale unter dem Glas",
+    "In der Glasplatte selbst",
+    "Im Boden des Topfes"
+   ],
+   "info": "Die Wärme entsteht direkt im Topfboden.",
+   "more": "Eine Spule unter dem Glas erzeugt ein schnell wechselndes Magnetfeld. Das löst im Boden Wirbelströme aus, die durch den elektrischen Widerstand des Metalls Wärme erzeugen.",
+   "alt": "Ein Induktionskochfeld"
+  },
+  "fr": {
+   "q": "Où naît la chaleur sur une plaque à induction ?",
+   "opts": [
+    "Dans une résistance rougeoyante sous le verre",
+    "Dans la plaque de verre elle-même",
+    "Dans le fond de la casserole"
+   ],
+   "info": "La chaleur naît directement dans le fond de la casserole.",
+   "more": "Une bobine sous le verre crée un champ magnétique qui change très vite. Il fait naître dans le métal des courants tourbillonnants, que sa résistance électrique transforme en chaleur.",
+   "alt": "Une plaque à induction"
+  },
+  "es": {
+   "q": "¿Dónde se produce el calor al cocinar por inducción?",
+   "opts": [
+    "En una resistencia al rojo bajo el cristal",
+    "En el propio cristal",
+    "En la base de la olla"
+   ],
+   "info": "El calor se produce en la propia base de la olla.",
+   "more": "Una bobina bajo el cristal crea un campo magnético que cambia muy rápido. Eso genera en el metal unas corrientes en remolino, y su resistencia eléctrica las convierte en calor.",
+   "alt": "Una placa de inducción"
   }
  },
  {
@@ -319,6 +939,50 @@
    "by": "Ludwig Pietsch",
    "lic": "Public domain",
    "alt": "Tekening van Wodan"
+  },
+  "en": {
+   "q": "Who is Wednesday named after?",
+   "opts": [
+    "The wind",
+    "A washing day",
+    "The chief god Woden"
+   ],
+   "info": "After Woden, a chief god of the Germanic peoples.",
+   "more": "Thursday has a namesake like that too: Thor, the god of thunder.",
+   "alt": "Drawing of Woden"
+  },
+  "de": {
+   "q": "Mittwoch heißt auf Englisch ‚Wednesday‘ und auf Niederländisch ‚woensdag‘. Nach wem ist der Tag dort benannt?",
+   "opts": [
+    "Nach dem Wind",
+    "Nach einem Waschtag",
+    "Nach dem obersten Gott Wodan"
+   ],
+   "info": "Nach Wodan, einem obersten Gott der Germanen.",
+   "more": "Auch im deutschen Donnerstag steckt so ein Namensgeber: Donar, der Gott des Donners.",
+   "alt": "Zeichnung von Wodan"
+  },
+  "fr": {
+   "q": "En français, mercredi vient de Mercure. D’où vient le mot anglais « Wednesday » ?",
+   "opts": [
+    "Du vent",
+    "D’un jour de lessive",
+    "Du dieu suprême Woden"
+   ],
+   "info": "De Woden, ou Odin, un grand dieu des peuples germaniques.",
+   "more": "« Thursday » (jeudi) a aussi son dieu : Thor, le dieu du tonnerre.",
+   "alt": "Dessin de Woden"
+  },
+  "es": {
+   "q": "En español, miércoles viene de Mercurio. ¿De dónde viene la palabra inglesa «Wednesday»?",
+   "opts": [
+    "Del viento",
+    "De un día de colada",
+    "Del dios supremo Woden"
+   ],
+   "info": "De Woden, u Odín, un gran dios de los pueblos germánicos.",
+   "more": "«Thursday» (jueves) también tiene su dios: Thor, el del trueno.",
+   "alt": "Dibujo de Woden"
   }
  },
  {
@@ -342,6 +1006,50 @@
    "by": "",
    "lic": "Public domain",
    "alt": "Een paukenist"
+  },
+  "en": {
+   "q": "Which vibration of a timpani head mostly sets the pitch you hear?",
+   "opts": [
+    "The lowest, with the whole head moving up and down together",
+    "The first one where the two halves move in opposite directions",
+    "The vibration of the copper bowl itself"
+   ],
+   "info": "Not the lowest vibration, but the one where the two halves take turns moving.",
+   "more": "Overtones at roughly a fifth and an octave help out. That is why timpani sound so clearly tuned.",
+   "alt": "A timpanist"
+  },
+  "de": {
+   "q": "Welche Schwingung des Paukenfells bestimmt vor allem die Tonhöhe, die du hörst?",
+   "opts": [
+    "Die tiefste, bei der das ganze Fell gemeinsam auf und ab geht",
+    "Die erste, bei der sich die beiden Hälften gegeneinander bewegen",
+    "Die Schwingung des Kupferkessels selbst"
+   ],
+   "info": "Nicht die tiefste Schwingung, sondern die, bei der sich die beiden Hälften abwechselnd bewegen.",
+   "more": "Obertöne ungefähr im Abstand einer Quinte und einer Oktave helfen mit. Deshalb klingt eine Pauke so klar gestimmt.",
+   "alt": "Ein Pauker"
+  },
+  "fr": {
+   "q": "Quelle vibration de la peau d’une timbale détermine surtout la hauteur que tu entends ?",
+   "opts": [
+    "La plus grave, où toute la peau monte et descend ensemble",
+    "La première où les deux moitiés bougent en sens opposé",
+    "La vibration du fût en cuivre lui-même"
+   ],
+   "info": "Pas la vibration la plus grave, mais celle où les deux moitiés bougent tour à tour.",
+   "more": "Des partiels situés à peu près à la quinte et à l’octave renforcent cette note. C’est pourquoi une timbale sonne si juste.",
+   "alt": "Un timbalier"
+  },
+  "es": {
+   "q": "¿Qué vibración del parche de un timbal determina sobre todo la altura que oyes?",
+   "opts": [
+    "La más grave, en la que todo el parche sube y baja a la vez",
+    "La primera en la que las dos mitades se mueven en sentido contrario",
+    "La vibración de la propia caldera de cobre"
+   ],
+   "info": "No la vibración más grave, sino aquella en la que las dos mitades se mueven por turnos.",
+   "more": "Ayudan otros sonidos situados más o menos a una quinta y a una octava. Por eso un timbal suena tan claramente afinado.",
+   "alt": "Un timbalero"
   }
  },
  {
@@ -365,6 +1073,50 @@
    "by": "Strebe",
    "lic": "CC BY-SA 3.0",
    "alt": "Wereldkaart in Mercatorprojectie"
+  },
+  "en": {
+   "q": "On the well-known Mercator map, Greenland looks about as big as Africa. How many times does Greenland really fit into Africa?",
+   "opts": [
+    "About 2 times",
+    "About 5 times",
+    "About 14 times"
+   ],
+   "info": "About 14 times.",
+   "more": "The map was made for sailors and keeps angles correct. To do so, it has to stretch areas more and more the closer they are to the poles.",
+   "alt": "World map in the Mercator projection"
+  },
+  "de": {
+   "q": "Auf der bekannten Mercator-Karte wirkt Grönland ungefähr so groß wie Afrika. Wie oft passt Grönland in Wirklichkeit in Afrika hinein?",
+   "opts": [
+    "Ungefähr 2-mal",
+    "Ungefähr 5-mal",
+    "Ungefähr 14-mal"
+   ],
+   "info": "Ungefähr 14-mal.",
+   "more": "Die Karte wurde für die Seefahrt gemacht und gibt Winkel richtig wieder. Dafür muss sie Gebiete immer stärker strecken, je näher sie an den Polen liegen.",
+   "alt": "Weltkarte in Mercator-Projektion"
+  },
+  "fr": {
+   "q": "Sur la célèbre carte de Mercator, le Groenland paraît presque aussi grand que l’Afrique. Combien de fois tient-il en réalité dans l’Afrique ?",
+   "opts": [
+    "Environ 2 fois",
+    "Environ 5 fois",
+    "Environ 14 fois"
+   ],
+   "info": "Environ 14 fois.",
+   "more": "La carte a été faite pour les marins et conserve les angles. Pour cela, elle doit étirer les régions de plus en plus à l’approche des pôles.",
+   "alt": "Carte du monde en projection de Mercator"
+  },
+  "es": {
+   "q": "En el famoso mapa de Mercator, Groenlandia parece casi tan grande como África. ¿Cuántas veces cabe en realidad en África?",
+   "opts": [
+    "Unas 2 veces",
+    "Unas 5 veces",
+    "Unas 14 veces"
+   ],
+   "info": "Unas 14 veces.",
+   "more": "El mapa se hizo para navegar y conserva los ángulos. Para eso tiene que estirar las zonas cada vez más cuanto más cerca están de los polos.",
+   "alt": "Mapamundi en proyección de Mercator"
   }
  },
  {
@@ -388,6 +1140,50 @@
    "by": "Peter Trimming",
    "lic": "CC BY 2.0",
    "alt": "Een rode eekhoorn"
+  },
+  "en": {
+   "q": "What happens to the nuts a squirrel can’t find again?",
+   "opts": [
+    "New trees can grow from them",
+    "They turn to stone",
+    "Other squirrels bring them back"
+   ],
+   "info": "A new tree may simply grow from them.",
+   "more": "Squirrels hide supplies for the winter. Whatever is left behind can sprout, so they plant forests by accident.",
+   "alt": "A red squirrel"
+  },
+  "de": {
+   "q": "Was passiert mit den Nüssen, die ein Eichhörnchen nicht wiederfindet?",
+   "opts": [
+    "Daraus können neue Bäume wachsen",
+    "Sie versteinern",
+    "Andere Eichhörnchen bringen sie zurück"
+   ],
+   "info": "Daraus kann einfach ein neuer Baum wachsen.",
+   "more": "Eichhörnchen verstecken Vorräte für den Winter. Was liegen bleibt, kann keimen: So pflanzen sie aus Versehen Wald.",
+   "alt": "Ein rotes Eichhörnchen"
+  },
+  "fr": {
+   "q": "Que deviennent les noisettes qu’un écureuil ne retrouve pas ?",
+   "opts": [
+    "De nouveaux arbres peuvent en pousser",
+    "Elles se changent en pierre",
+    "D’autres écureuils les rapportent"
+   ],
+   "info": "Un nouvel arbre peut tout simplement en pousser.",
+   "more": "Les écureuils cachent des provisions pour l’hiver. Ce qui reste peut germer : ils plantent des forêts sans le vouloir.",
+   "alt": "Un écureuil roux"
+  },
+  "es": {
+   "q": "¿Qué pasa con las nueces que una ardilla no vuelve a encontrar?",
+   "opts": [
+    "De ellas pueden crecer árboles nuevos",
+    "Se convierten en piedra",
+    "Otras ardillas se las devuelven"
+   ],
+   "info": "De ellas puede crecer un árbol nuevo.",
+   "more": "Las ardillas esconden provisiones para el invierno. Lo que se queda allí puede germinar: así plantan bosques sin querer.",
+   "alt": "Una ardilla roja"
   }
  },
  {
@@ -412,6 +1208,54 @@
    "by": "",
    "lic": "Public domain",
    "alt": "Oude afbeelding van Guido van Arezzo"
+  },
+  "en": {
+   "q": "Where do the note names ut (now do), re, mi, fa, sol and la come from?",
+   "opts": [
+    "From the names of six monks",
+    "From the opening syllables in a Latin hymn",
+    "From Greek numbers",
+    "From the strings of the lute"
+   ],
+   "info": "From a Latin hymn: Ut queant laxis.",
+   "more": "Long ago, Guido of Arezzo used it as a memory aid for singers: each line of the song starts one note higher.",
+   "alt": "Old picture of Guido of Arezzo"
+  },
+  "de": {
+   "q": "Woher kommen die Tonnamen ut (heute do), re, mi, fa, sol und la?",
+   "opts": [
+    "Von den Namen von sechs Mönchen",
+    "Von den Anfangssilben in einem lateinischen Hymnus",
+    "Von griechischen Zahlwörtern",
+    "Von den Saiten der Laute"
+   ],
+   "info": "Von einem lateinischen Hymnus: Ut queant laxis.",
+   "more": "Guido von Arezzo nutzte ihn vor langer Zeit als Merkhilfe für Sänger: Jede Zeile des Liedes beginnt einen Ton höher.",
+   "alt": "Altes Bild von Guido von Arezzo"
+  },
+  "fr": {
+   "q": "D’où viennent les noms de notes ut (aujourd’hui do), ré, mi, fa, sol et la ?",
+   "opts": [
+    "Des noms de six moines",
+    "De syllabes initiales d’un hymne latin",
+    "De nombres grecs",
+    "Des cordes du luth"
+   ],
+   "info": "D’un hymne latin : Ut queant laxis.",
+   "more": "Il y a longtemps, Guido d’Arezzo s’en servait comme aide-mémoire pour les chanteurs : chaque vers commence une note plus haut.",
+   "alt": "Image ancienne de Guido d’Arezzo"
+  },
+  "es": {
+   "q": "¿De dónde vienen los nombres de las notas ut (hoy do), re, mi, fa, sol y la?",
+   "opts": [
+    "De los nombres de seis monjes",
+    "De sílabas iniciales de un himno latino",
+    "De números griegos",
+    "De las cuerdas del laúd"
+   ],
+   "info": "De un himno latino: Ut queant laxis.",
+   "more": "Hace mucho tiempo, Guido de Arezzo lo usaba para ayudar a los cantantes a recordar: cada verso empieza una nota más arriba.",
+   "alt": "Imagen antigua de Guido de Arezzo"
   }
  },
  {
@@ -436,6 +1280,54 @@
    "by": "",
    "lic": "GPL",
    "alt": "Bijen op een raat"
+  },
+  "en": {
+   "q": "In the dark hive, a honeybee dances straight up the comb. What does that mean?",
+   "opts": [
+    "Fly towards the sun",
+    "The food is high up in a tree",
+    "Danger is coming from above",
+    "The hive is full"
+   ],
+   "info": "Straight up means: towards the sun.",
+   "more": "In the waggle dance, the bee turns the angle to the sun into an angle to ‘up’. If she walks exactly to the left, the food is 90 degrees to the left of the sun.",
+   "alt": "Bees on a honeycomb"
+  },
+  "de": {
+   "q": "Eine Honigbiene tanzt im dunklen Stock senkrecht nach oben über die Wabe. Was bedeutet das?",
+   "opts": [
+    "Flieg in Richtung Sonne",
+    "Das Futter hängt hoch in einem Baum",
+    "Von oben droht Gefahr",
+    "Der Stock ist voll"
+   ],
+   "info": "Senkrecht nach oben heißt: in Richtung Sonne.",
+   "more": "Beim Schwänzeltanz übersetzt die Biene den Winkel zur Sonne in einen Winkel zu ‚oben‘. Läuft sie genau nach links, liegt das Futter 90 Grad links von der Sonne.",
+   "alt": "Bienen auf einer Wabe"
+  },
+  "fr": {
+   "q": "Dans la ruche obscure, une abeille danse tout droit vers le haut du rayon. Qu’est-ce que cela veut dire ?",
+   "opts": [
+    "Vole en direction du soleil",
+    "La nourriture est en haut d’un arbre",
+    "Un danger vient d’en haut",
+    "La ruche est pleine"
+   ],
+   "info": "Tout droit vers le haut signifie : en direction du soleil.",
+   "more": "Dans la danse frétillante, l’abeille traduit l’angle par rapport au soleil en un angle par rapport au « haut ». Si elle va exactement vers la gauche, la nourriture est à 90 degrés à gauche du soleil.",
+   "alt": "Des abeilles sur un rayon"
+  },
+  "es": {
+   "q": "En la colmena oscura, una abeja baila en línea recta hacia arriba por el panal. ¿Qué significa?",
+   "opts": [
+    "Vuela hacia el sol",
+    "La comida está en lo alto de un árbol",
+    "Hay peligro arriba",
+    "La colmena está llena"
+   ],
+   "info": "Hacia arriba significa: en dirección al sol.",
+   "more": "En la danza del meneo, la abeja convierte el ángulo respecto al sol en un ángulo respecto a «arriba». Si va justo hacia la izquierda, la comida está 90 grados a la izquierda del sol.",
+   "alt": "Abejas en un panal"
   }
  },
  {
@@ -453,6 +1345,46 @@
   "bron": {
    "naam": "MAX Vandaag: Waarom klinkt uw eigen stem anders?",
    "url": "https://www.maxvandaag.nl/sessies/themas/gezondheid-sport/waarom-klinkt-uw-eigen-stem-anders-als-u-hem-zelf-hoort/"
+  },
+  "en": {
+   "q": "Why does your voice sound different on a recording?",
+   "opts": [
+    "A microphone raises every voice",
+    "Your ears are switched off while you talk",
+    "You also hear your own voice from inside, through your head"
+   ],
+   "info": "When you talk, you hear yourself through the air and through your skull.",
+   "more": "A recording only holds the sound that travels through the air. The inner part, which makes your voice fuller to you, is missing."
+  },
+  "de": {
+   "q": "Warum klingt deine Stimme auf einer Aufnahme anders, als du es gewohnt bist?",
+   "opts": [
+    "Ein Mikrofon macht jede Stimme höher",
+    "Deine Ohren sind beim Sprechen ausgeschaltet",
+    "Du selbst hörst deine Stimme auch von innen, durch deinen Kopf"
+   ],
+   "info": "Beim Sprechen hörst du dich über die Luft und über deinen Schädel.",
+   "more": "Eine Aufnahme enthält nur den Schall aus der Luft. Der innere Teil, der deine Stimme für dich voller macht, fehlt."
+  },
+  "fr": {
+   "q": "Pourquoi ta voix sonne-t-elle autrement sur un enregistrement ?",
+   "opts": [
+    "Un micro rend toutes les voix plus aiguës",
+    "Tes oreilles s’éteignent quand tu parles",
+    "Toi, tu entends aussi ta voix de l’intérieur, à travers ta tête"
+   ],
+   "info": "Quand tu parles, tu t’entends par l’air et par ton crâne.",
+   "more": "Un enregistrement ne contient que le son qui passe par l’air. Il manque la partie intérieure, qui rend ta voix plus pleine pour toi."
+  },
+  "es": {
+   "q": "¿Por qué tu voz suena distinta en una grabación?",
+   "opts": [
+    "Un micrófono vuelve más aguda cualquier voz",
+    "Tus oídos se apagan mientras hablas",
+    "Tú también oyes tu voz desde dentro, a través de la cabeza"
+   ],
+   "info": "Al hablar te oyes por el aire y también por el cráneo.",
+   "more": "Una grabación solo recoge el sonido que va por el aire. Falta la parte interior, que hace que tu voz te suene más llena."
   }
  },
  {
@@ -476,6 +1408,66 @@
    "by": "fir0002, flagstaffotos.com.au",
    "lic": "GFDL 1.2",
    "alt": "Verschillende witte broden"
+  },
+  "en": {
+   "q": "What is hidden inside the word ‘goodbye’?",
+   "opts": [
+    "Good boy",
+    "God be with you",
+    "A good buy"
+   ],
+   "ok": 1,
+   "info": "‘God be with you’, squeezed together.",
+   "more": "People said it so often that it shrank. The ‘good’ probably slipped in because of ‘good day’ and ‘good evening’.",
+   "bron": {
+    "naam": "Merriam-Webster: goodbye",
+    "url": "https://www.merriam-webster.com/dictionary/Goodbye"
+   }
+  },
+  "de": {
+   "q": "Eine Merkhilfe heißt ‚Eselsbrücke‘. Welches Bild steckt wohl dahinter?",
+   "opts": [
+    "Ein Esel, dem eine kleine Brücke übers Wasser hilft",
+    "Eine Brücke in Form eines Esels",
+    "Ein Esel, der Brücken baut"
+   ],
+   "ok": 0,
+   "info": "Ein Esel, dem eine kleine Brücke übers Wasser hilft.",
+   "more": "So hilft auch die Merkhilfe über eine schwierige Stelle hinweg. Ganz sicher belegt ist die Herkunft nicht.",
+   "bron": {
+    "naam": "Superprof: Mit Eselsbrücken Dinge merken",
+    "url": "https://www.superprof.de/blog/mit-eselsbruecken-dinge-merken/"
+   }
+  },
+  "fr": {
+   "q": "Que vient faire le canard dans « un froid de canard » ?",
+   "opts": [
+    "Les canards adorent la glace",
+    "Les canards ont toujours froid",
+    "Les chasseurs l’attendaient, immobiles, dans le froid"
+   ],
+   "ok": 2,
+   "info": "Sans doute une histoire de chasseurs gelés.",
+   "more": "Ils restaient longtemps sans bouger près de l’eau, à guetter les canards. L’origine exacte n’est pas certaine.",
+   "bron": {
+    "naam": "La langue française : froid de canard",
+    "url": "https://www.lalanguefrancaise.com/expressions/froid-de-canard"
+   }
+  },
+  "es": {
+   "q": "¿Por qué decimos «dormir como un lirón»?",
+   "opts": [
+    "El lirón pasa todo el invierno dormido",
+    "El lirón ronca muy fuerte",
+    "El lirón duerme de pie"
+   ],
+   "ok": 0,
+   "info": "Porque el lirón pasa todo el invierno aletargado.",
+   "more": "Es un roedor pequeño que se parece a un ratón. ¡Un campeón de las siestas!",
+   "bron": {
+    "naam": "RAE: lirón",
+    "url": "https://dle.rae.es/lirón"
+   }
   }
  },
  {
@@ -499,6 +1491,50 @@
    "by": "NASA",
    "lic": "Public domain",
    "alt": "Een tuimelaar springt uit het water"
+  },
+  "en": {
+   "q": "How does a dolphin tell others who it is?",
+   "opts": [
+    "With a jump",
+    "With its own whistle, a kind of name",
+    "With a colour"
+   ],
+   "info": "Every bottlenose dolphin has its own signature whistle.",
+   "more": "Dolphins can also copy the whistle of a good friend, as if calling them by name.",
+   "alt": "A bottlenose dolphin leaping out of the water"
+  },
+  "de": {
+   "q": "Wie zeigt ein Delfin den anderen, wer er ist?",
+   "opts": [
+    "Mit einem Sprung",
+    "Mit einem eigenen Pfiff, einer Art Namen",
+    "Mit einer Farbe"
+   ],
+   "info": "Jeder Große Tümmler hat seinen eigenen Erkennungspfiff.",
+   "more": "Delfine können auch den Pfiff eines guten Bekannten nachmachen, als würden sie ihn beim Namen rufen.",
+   "alt": "Ein Großer Tümmler springt aus dem Wasser"
+  },
+  "fr": {
+   "q": "Comment un dauphin fait-il savoir qui il est ?",
+   "opts": [
+    "Par un saut",
+    "Par un sifflement à lui, une sorte de prénom",
+    "Par une couleur"
+   ],
+   "info": "Chaque grand dauphin a son propre sifflement.",
+   "more": "Les dauphins savent aussi imiter le sifflement d’un proche, comme s’ils l’appelaient par son prénom.",
+   "alt": "Un grand dauphin bondit hors de l’eau"
+  },
+  "es": {
+   "q": "¿Cómo hace saber un delfín quién es?",
+   "opts": [
+    "Con un salto",
+    "Con un silbido propio, una especie de nombre",
+    "Con un color"
+   ],
+   "info": "Cada delfín mular tiene su propio silbido.",
+   "more": "Los delfines también saben imitar el silbido de un buen conocido, como si lo llamaran por su nombre.",
+   "alt": "Un delfín mular salta fuera del agua"
   }
  },
  {
@@ -516,6 +1552,46 @@
   "bron": {
    "naam": "Wikipedia: Koelkast",
    "url": "https://nl.wikipedia.org/wiki/Koelkast"
+  },
+  "en": {
+   "q": "What does a fridge actually do to keep things cold?",
+   "opts": [
+    "It makes cold and blows it inside",
+    "It moves warmth from the inside to the outside",
+    "It turns warmth into electricity"
+   ],
+   "info": "It takes warmth out of the fridge and releases it outside.",
+   "more": "That is why the back or side often feels nice and warm."
+  },
+  "de": {
+   "q": "Was macht ein Kühlschrank eigentlich, damit es innen kalt wird?",
+   "opts": [
+    "Er macht Kälte und bläst sie hinein",
+    "Er bringt Wärme von innen nach außen",
+    "Er verwandelt Wärme in Strom"
+   ],
+   "info": "Er holt Wärme aus dem Kühlschrank und gibt sie draußen ab.",
+   "more": "Deshalb fühlt er sich an der Rückseite oder an der Seite oft schön warm an."
+  },
+  "fr": {
+   "q": "Que fait vraiment un frigo pour garder son contenu au froid ?",
+   "opts": [
+    "Il fabrique du froid et le souffle à l’intérieur",
+    "Il déplace la chaleur de l’intérieur vers l’extérieur",
+    "Il transforme la chaleur en électricité"
+   ],
+   "info": "Il retire la chaleur du frigo et la rejette dehors.",
+   "more": "C’est pourquoi l’arrière ou le côté est souvent agréablement chaud."
+  },
+  "es": {
+   "q": "¿Qué hace en realidad una nevera para enfriar lo que hay dentro?",
+   "opts": [
+    "Fabrica frío y lo sopla hacia dentro",
+    "Traslada el calor de dentro hacia fuera",
+    "Convierte el calor en electricidad"
+   ],
+   "info": "Saca el calor de la nevera y lo suelta fuera.",
+   "more": "Por eso la parte de atrás o el lateral suele estar calentito."
   }
  },
  {
@@ -533,6 +1609,46 @@
   "bron": {
    "naam": "Wikipedia: Verschiltoon",
    "url": "https://nl.wikipedia.org/wiki/Verschiltoon"
+  },
+  "en": {
+   "q": "Two players hold a perfectly tuned A4 (440 Hz) and E5 (660 Hz). Which extra note might you hear?",
+   "opts": [
+    "A3 (220 Hz)",
+    "C♯5 (550 Hz)",
+    "A5 (880 Hz)"
+   ],
+   "info": "The low A: a ghost note that nobody is playing.",
+   "more": "It is called a Tartini tone: 660 − 440 = 220 Hz. If it sounds off, the interval isn’t in tune."
+  },
+  "de": {
+   "q": "Zwei Spieler halten sauber a' (440 Hz) und e'' (660 Hz) aus. Welchen zusätzlichen Ton kannst du dabei hören?",
+   "opts": [
+    "a (220 Hz)",
+    "cis'' (550 Hz)",
+    "a'' (880 Hz)"
+   ],
+   "info": "Das tiefe a: ein Geisterton, den niemand spielt.",
+   "more": "Er heißt Tartini-Ton: 660 − 440 = 220 Hz. Klingt er schief, ist das Intervall nicht sauber."
+  },
+  "fr": {
+   "q": "Deux musiciens tiennent bien juste un la (440 Hz) et le mi au-dessus (660 Hz). Quelle note en plus peut-on entendre ?",
+   "opts": [
+    "Le la plus grave (220 Hz)",
+    "Le do dièse entre les deux (550 Hz)",
+    "Le la plus aigu (880 Hz)"
+   ],
+   "info": "Le la grave : une note fantôme que personne ne joue.",
+   "more": "C’est le son de Tartini : 660 − 440 = 220 Hz. S’il sonne faux, l’intervalle n’est pas juste."
+  },
+  "es": {
+   "q": "Dos músicos mantienen bien afinados un la (440 Hz) y el mi de encima (660 Hz). ¿Qué nota extra puedes oír?",
+   "opts": [
+    "El la más grave (220 Hz)",
+    "El do sostenido entre ambos (550 Hz)",
+    "El la más agudo (880 Hz)"
+   ],
+   "info": "El la grave: una nota fantasma que nadie toca.",
+   "more": "Se llama tono de Tartini: 660 − 440 = 220 Hz. Si suena desafinado, el intervalo no está bien afinado."
   }
  },
  {
@@ -556,6 +1672,50 @@
    "by": "",
    "lic": "CC BY 1.0",
    "alt": "Een kronkelende rivier"
+  },
+  "en": {
+   "q": "Where does a winding river mostly wear away its bank?",
+   "opts": [
+    "In the outer bend",
+    "In the inner bend",
+    "Along the straight parts"
+   ],
+   "info": "In the outer bend, where the water flows fastest.",
+   "more": "Soil washes away there, while material stays behind on the other side. So the bend keeps getting wider.",
+   "alt": "A winding river"
+  },
+  "de": {
+   "q": "Wo trägt ein geschlängelter Fluss sein Ufer vor allem ab?",
+   "opts": [
+    "In der Außenkurve",
+    "In der Innenkurve",
+    "Auf den geraden Strecken"
+   ],
+   "info": "In der Außenkurve, wo das Wasser am schnellsten fließt.",
+   "more": "Dort wird Erde weggespült, während auf der anderen Seite Material liegen bleibt. So wird die Kurve immer weiter.",
+   "alt": "Ein geschlängelter Fluss"
+  },
+  "fr": {
+   "q": "Où une rivière sinueuse use-t-elle surtout sa berge ?",
+   "opts": [
+    "À l’extérieur du virage",
+    "À l’intérieur du virage",
+    "Dans les parties droites"
+   ],
+   "info": "À l’extérieur du virage, là où l’eau coule le plus vite.",
+   "more": "La terre y est emportée, tandis que des sédiments se déposent en face. Le virage s’élargit donc toujours plus.",
+   "alt": "Une rivière sinueuse"
+  },
+  "es": {
+   "q": "¿Dónde desgasta sobre todo su orilla un río con curvas?",
+   "opts": [
+    "En la parte exterior de la curva",
+    "En la parte interior de la curva",
+    "En los tramos rectos"
+   ],
+   "info": "En la parte exterior de la curva, donde el agua va más rápido.",
+   "more": "Allí se lleva la tierra, mientras que en el lado contrario se va quedando material. Así la curva se hace cada vez más ancha.",
+   "alt": "Un río con curvas"
   }
  },
  {
@@ -579,6 +1739,50 @@
    "by": "Homeros 29",
    "lic": "CC BY-SA 3.0",
    "alt": "Een oude typemachine"
+  },
+  "en": {
+   "q": "Where does the QWERTY layout of your keyboard come from?",
+   "opts": [
+    "From the telephone",
+    "From the calculator",
+    "From the typewriter"
+   ],
+   "info": "From the typewriter.",
+   "more": "The very first typewriters were still in alphabetical order, but that didn’t last long.",
+   "alt": "An old typewriter"
+  },
+  "de": {
+   "q": "Die QWERTZ-Tastatur ist eine Variante von QWERTY. Woher kommt diese Anordnung?",
+   "opts": [
+    "Vom Telefon",
+    "Vom Taschenrechner",
+    "Von der Schreibmaschine"
+   ],
+   "info": "Von der Schreibmaschine.",
+   "more": "Die allerersten Schreibmaschinen waren noch alphabetisch geordnet, aber das hielt nicht lange.",
+   "alt": "Eine alte Schreibmaschine"
+  },
+  "fr": {
+   "q": "Le clavier AZERTY est un cousin du QWERTY. D’où vient cette disposition ?",
+   "opts": [
+    "Du téléphone",
+    "De la calculatrice",
+    "De la machine à écrire"
+   ],
+   "info": "De la machine à écrire.",
+   "more": "Les toutes premières machines à écrire suivaient encore l’alphabet, mais cela n’a pas duré longtemps.",
+   "alt": "Une vieille machine à écrire"
+  },
+  "es": {
+   "q": "¿De dónde viene la distribución QWERTY de tu teclado?",
+   "opts": [
+    "Del teléfono",
+    "De la calculadora",
+    "De la máquina de escribir"
+   ],
+   "info": "De la máquina de escribir.",
+   "more": "Las primeras máquinas de escribir todavía seguían el orden alfabético, pero eso no duró mucho.",
+   "alt": "Una máquina de escribir antigua"
   }
  },
  {
@@ -602,6 +1806,50 @@
    "by": "",
    "lic": "Public domain",
    "alt": "Een zeepaardje"
+  },
+  "en": {
+   "q": "Who carries the babies in a seahorse family?",
+   "opts": [
+    "The mother",
+    "They take turns",
+    "The father"
+   ],
+   "info": "The father gets pregnant.",
+   "more": "The female lays her eggs in the male’s brood pouch, and he carries them until they are ready to swim.",
+   "alt": "A seahorse"
+  },
+  "de": {
+   "q": "Wer trägt bei Seepferdchen die Babys aus?",
+   "opts": [
+    "Die Mutter",
+    "Sie wechseln sich ab",
+    "Der Vater"
+   ],
+   "info": "Der Vater wird schwanger.",
+   "more": "Das Weibchen legt seine Eier in die Bruttasche des Männchens, und er trägt sie, bis die Kleinen schwimmen können.",
+   "alt": "Ein Seepferdchen"
+  },
+  "fr": {
+   "q": "Qui porte les bébés chez les hippocampes ?",
+   "opts": [
+    "La mère",
+    "Chacun son tour",
+    "Le père"
+   ],
+   "info": "C’est le père qui est enceint.",
+   "more": "La femelle dépose ses œufs dans la poche du mâle, et il les porte jusqu’à ce que les petits soient prêts à nager.",
+   "alt": "Un hippocampe"
+  },
+  "es": {
+   "q": "¿Quién lleva a los bebés en los caballitos de mar?",
+   "opts": [
+    "La madre",
+    "Se turnan",
+    "El padre"
+   ],
+   "info": "El que se queda embarazado es el padre.",
+   "more": "La hembra pone los huevos en la bolsa del macho, y él los lleva hasta que las crías están listas para nadar.",
+   "alt": "Un caballito de mar"
   }
  },
  {
@@ -626,6 +1874,54 @@
    "by": "Didier Descouens",
    "lic": "CC BY-SA 4.0",
    "alt": "Een open dennenappel"
+  },
+  "en": {
+   "q": "What does a pine cone do in damp weather?",
+   "opts": [
+    "It opens up further",
+    "It doesn’t change",
+    "It drops off the branch right away",
+    "It closes its scales"
+   ],
+   "info": "The scales close when it’s damp and open again when it’s dry.",
+   "more": "The scales are hygroscopic: they respond to moisture and so move all by themselves.",
+   "alt": "An open pine cone"
+  },
+  "de": {
+   "q": "Was macht ein Kiefernzapfen bei feuchtem Wetter?",
+   "opts": [
+    "Er öffnet sich weiter",
+    "Er verändert sich nicht",
+    "Er fällt sofort vom Ast",
+    "Er schließt seine Schuppen"
+   ],
+   "info": "Bei Feuchtigkeit schließen sich die Schuppen, bei Trockenheit öffnen sie sich wieder.",
+   "more": "Die Schuppen sind hygroskopisch: Sie reagieren auf Feuchtigkeit und bewegen sich dadurch ganz von selbst.",
+   "alt": "Ein offener Kiefernzapfen"
+  },
+  "fr": {
+   "q": "Que fait une pomme de pin par temps humide ?",
+   "opts": [
+    "Elle s’ouvre davantage",
+    "Elle ne change pas",
+    "Elle tombe aussitôt de la branche",
+    "Elle referme ses écailles"
+   ],
+   "info": "Les écailles se ferment à l’humidité et se rouvrent au sec.",
+   "more": "Les écailles sont hygroscopiques : elles réagissent à l’humidité et bougent donc toutes seules.",
+   "alt": "Une pomme de pin ouverte"
+  },
+  "es": {
+   "q": "¿Qué hace una piña de pino cuando el tiempo está húmedo?",
+   "opts": [
+    "Se abre más",
+    "No cambia",
+    "Se cae enseguida de la rama",
+    "Cierra sus escamas"
+   ],
+   "info": "Con la humedad las escamas se cierran, y en seco vuelven a abrirse.",
+   "more": "Las escamas son higroscópicas: reaccionan a la humedad y por eso se mueven solas.",
+   "alt": "Una piña abierta"
   }
  },
  {
@@ -649,6 +1945,66 @@
    "by": "Максат79",
    "lic": "CC BY-SA 4.0",
    "alt": "Een steenuiltje"
+  },
+  "en": {
+   "q": "Which instrument gave us ‘pulling out all the stops’?",
+   "opts": [
+    "The trombone",
+    "The accordion",
+    "The pipe organ"
+   ],
+   "ok": 2,
+   "info": "The pipe organ.",
+   "more": "Its stops are knobs that let sets of pipes sound. Pull them all out and you get everything the organ has.",
+   "bron": {
+    "naam": "Mental Floss: pull out all the stops",
+    "url": "https://www.mentalfloss.com/language/pull-out-all-the-stops-meaning-origins"
+   }
+  },
+  "de": {
+   "q": "‚Schwein gehabt!‘ Wer bekam früher vermutlich wirklich ein Schwein?",
+   "opts": [
+    "Der Bürgermeister",
+    "Das Geburtstagskind",
+    "Der Letzte beim Schützenfest"
+   ],
+   "ok": 2,
+   "info": "Vermutlich der schlechteste Schütze, als Trostpreis.",
+   "more": "Verloren und trotzdem mit einem Ferkel nach Hause: Das ist unverdientes Glück. Ganz sicher ist diese Erklärung nicht.",
+   "bron": {
+    "naam": "Sonntagsblatt: Glücksbringer",
+    "url": "https://www.sonntagsblatt.de/artikel/familie/warum-gelten-schwein-kleeblatt-und-hufeisen-als-gluecksbringer"
+   }
+  },
+  "fr": {
+   "q": "Remettre « aux calendes grecques », c’est remettre à quand ?",
+   "opts": [
+    "À jamais : les Grecs n’avaient pas de calendes",
+    "À l’été, pour partir en Grèce",
+    "Au premier jour du mois"
+   ],
+   "ok": 0,
+   "info": "À jamais !",
+   "more": "Les calendes étaient le premier jour du mois chez les Romains. Les Grecs n’en avaient pas, alors on peut attendre longtemps.",
+   "bron": {
+    "naam": "La langue française : calendes grecques",
+    "url": "https://www.lalanguefrancaise.com/expressions/renvoyer-aux-calendes-grecques"
+   }
+  },
+  "es": {
+   "q": "«No hay tu tía» significa que algo no tiene remedio. ¿Quién era esa tía?",
+   "opts": [
+    "Una tía muy severa",
+    "Una curandera famosa",
+    "Nadie: era una pomada"
+   ],
+   "ok": 2,
+   "info": "Nadie: era una pomada llamada atutía.",
+   "more": "Si se acababa en la botica, no había remedio. Con el tiempo, «atutía» empezó a sonar como «tu tía».",
+   "bron": {
+    "naam": "Universidad Isabel I: no hay tutía",
+    "url": "https://www.ui1.es/blog-ui1/del-dicho-al-hecho-historico-de-donde-viene-la-expresion-no-hay-tutia"
+   }
   }
  },
  {
@@ -673,6 +2029,54 @@
    "by": "",
    "lic": "Public domain",
    "alt": "Rode bloedcellen onder de microscoop"
+  },
+  "en": {
+   "q": "What is missing from a mature human red blood cell?",
+   "opts": [
+    "Haemoglobin",
+    "Iron",
+    "A cell membrane",
+    "A cell nucleus"
+   ],
+   "info": "A mature red blood cell has no nucleus.",
+   "more": "It loses it while it is being made in your bone marrow.",
+   "alt": "Red blood cells under the microscope"
+  },
+  "de": {
+   "q": "Was fehlt einem ausgereiften roten Blutkörperchen des Menschen?",
+   "opts": [
+    "Hämoglobin",
+    "Eisen",
+    "Eine Zellmembran",
+    "Ein Zellkern"
+   ],
+   "info": "Ein ausgereiftes rotes Blutkörperchen hat keinen Zellkern.",
+   "more": "Den verliert es, während es in deinem Knochenmark entsteht.",
+   "alt": "Rote Blutkörperchen unter dem Mikroskop"
+  },
+  "fr": {
+   "q": "Que manque-t-il à un globule rouge humain arrivé à maturité ?",
+   "opts": [
+    "L’hémoglobine",
+    "Le fer",
+    "Une membrane",
+    "Un noyau"
+   ],
+   "info": "Un globule rouge mature n’a pas de noyau.",
+   "more": "Il le perd pendant sa fabrication dans ta moelle osseuse.",
+   "alt": "Des globules rouges au microscope"
+  },
+  "es": {
+   "q": "¿Qué le falta a un glóbulo rojo humano maduro?",
+   "opts": [
+    "Hemoglobina",
+    "Hierro",
+    "Una membrana celular",
+    "Un núcleo"
+   ],
+   "info": "Un glóbulo rojo maduro no tiene núcleo.",
+   "more": "Lo pierde mientras se forma en la médula ósea.",
+   "alt": "Glóbulos rojos al microscopio"
   }
  },
  {
@@ -697,6 +2101,54 @@
    "by": "Andrew J. Kurbiko",
    "lic": "CC0",
    "alt": "Een QR-code"
+  },
+  "en": {
+   "q": "How can a QR code with a scratch or stain still be read?",
+   "opts": [
+    "The phone looks the code up online",
+    "Every code is secretly printed twice",
+    "It has mathematical spare information built in",
+    "The camera looks through the stain"
+   ],
+   "info": "It holds spare information that is used to work out the missing bits.",
+   "more": "At the strongest level, about 30% can get lost.",
+   "alt": "A QR code"
+  },
+  "de": {
+   "q": "Wie kann ein QR-Code mit Kratzer oder Fleck trotzdem lesbar bleiben?",
+   "opts": [
+    "Das Handy sucht den Code im Internet",
+    "Jeder Code steht unsichtbar doppelt da",
+    "Es sind rechnerische Reserve-Informationen eingebaut",
+    "Die Kamera schaut durch den Fleck hindurch"
+   ],
+   "info": "Er enthält Reserve-Informationen, mit denen fehlende Stücke zurückgerechnet werden.",
+   "more": "Auf der stärksten Stufe dürfen ungefähr 30 % verloren gehen.",
+   "alt": "Ein QR-Code"
+  },
+  "fr": {
+   "q": "Comment un QR code rayé ou taché peut-il rester lisible ?",
+   "opts": [
+    "Le téléphone cherche le code sur internet",
+    "Chaque code est imprimé deux fois en secret",
+    "Il contient des informations de secours calculées",
+    "La caméra voit à travers la tache"
+   ],
+   "info": "Il contient des informations de secours qui permettent de recalculer les morceaux manquants.",
+   "more": "Au niveau le plus fort, environ 30 % peuvent être perdus.",
+   "alt": "Un QR code"
+  },
+  "es": {
+   "q": "¿Cómo puede leerse un código QR con un arañazo o una mancha?",
+   "opts": [
+    "El móvil busca el código en internet",
+    "Cada código está impreso dos veces en secreto",
+    "Lleva dentro información de reserva calculada",
+    "La cámara ve a través de la mancha"
+   ],
+   "info": "Contiene información de reserva con la que se calculan los trozos que faltan.",
+   "more": "En el nivel más fuerte se puede perder alrededor del 30 %.",
+   "alt": "Un código QR"
   }
  },
  {
@@ -720,6 +2172,50 @@
    "by": "Besson / Buffet Crampon",
    "lic": "CC BY-SA 4.0",
    "alt": "Een eufonium"
+  },
+  "en": {
+   "q": "What happens to the tuning when you press several valves at once on a brass instrument (without correction)?",
+   "opts": [
+    "The note becomes too low",
+    "The note becomes too high",
+    "Nothing changes"
+   ],
+   "info": "The note is slightly too high: together, the extra tubing is just too short.",
+   "more": "Many euphoniums and tubas solve this with a compensating system.",
+   "alt": "A euphonium"
+  },
+  "de": {
+   "q": "Was passiert mit der Stimmung, wenn du auf einem Blechblasinstrument mehrere Ventile gleichzeitig drückst (ohne Korrektur)?",
+   "opts": [
+    "Der Ton wird zu tief",
+    "Der Ton wird zu hoch",
+    "Es ändert sich nichts"
+   ],
+   "info": "Der Ton wird etwas zu hoch: Das zusätzliche Rohr ist zusammen knapp zu kurz.",
+   "more": "Viele Euphonien und Tuben lösen das mit einem Kompensationssystem.",
+   "alt": "Ein Euphonium"
+  },
+  "fr": {
+   "q": "Qu’arrive-t-il à la justesse quand on appuie sur plusieurs pistons à la fois sur un cuivre (sans correction) ?",
+   "opts": [
+    "La note devient trop grave",
+    "La note devient trop aiguë",
+    "Rien ne change"
+   ],
+   "info": "La note est un peu trop aiguë : ensemble, les tubes ajoutés sont juste trop courts.",
+   "more": "Beaucoup d’euphoniums et de tubas règlent cela avec un système de compensation.",
+   "alt": "Un euphonium"
+  },
+  "es": {
+   "q": "¿Qué pasa con la afinación si pulsas varios pistones a la vez en un instrumento de metal (sin corrección)?",
+   "opts": [
+    "La nota queda demasiado grave",
+    "La nota queda demasiado aguda",
+    "No cambia nada"
+   ],
+   "info": "La nota queda un poco aguda: el tubo añadido, en conjunto, se queda corto.",
+   "more": "Muchos bombardinos y tubas lo resuelven con un sistema de compensación.",
+   "alt": "Un bombardino"
   }
  },
  {
@@ -743,6 +2239,50 @@
    "by": "Keith Weller/USDA",
    "lic": "Public domain",
    "alt": "Een koe"
+  },
+  "en": {
+   "q": "What helps a cow stay calm when something exciting happens?",
+   "opts": [
+    "A friend nearby",
+    "Running a lap",
+    "Standing alone"
+   ],
+   "info": "Cows have a kind of best friend.",
+   "more": "With their regular buddy around, their heart stays calmer than next to another cow.",
+   "alt": "A cow"
+  },
+  "de": {
+   "q": "Was hilft einer Kuh, in einem aufregenden Moment ruhig zu bleiben?",
+   "opts": [
+    "Eine Freundin in der Nähe",
+    "Eine Runde rennen",
+    "Allein stehen"
+   ],
+   "info": "Kühe haben so etwas wie beste Freundinnen.",
+   "more": "Ist ihre feste Gefährtin dabei, bleibt ihr Herz ruhiger als neben einer anderen Kuh.",
+   "alt": "Eine Kuh"
+  },
+  "fr": {
+   "q": "Qu’est-ce qui aide une vache à rester calme dans un moment stressant ?",
+   "opts": [
+    "Une amie à côté d’elle",
+    "Courir un tour",
+    "Rester toute seule"
+   ],
+   "info": "Les vaches ont des sortes de meilleures amies.",
+   "more": "Avec leur compagne habituelle, leur cœur reste plus calme qu’à côté d’une autre vache.",
+   "alt": "Une vache"
+  },
+  "es": {
+   "q": "¿Qué ayuda a una vaca a mantener la calma en un momento tenso?",
+   "opts": [
+    "Tener una amiga cerca",
+    "Dar una carrera",
+    "Quedarse sola"
+   ],
+   "info": "Las vacas tienen una especie de mejores amigas.",
+   "more": "Con su compañera de siempre al lado, su corazón está más tranquilo que junto a otra vaca.",
+   "alt": "Una vaca"
   }
  },
  {
@@ -760,6 +2300,46 @@
   "bron": {
    "naam": "Wikipedia: Kwel",
    "url": "https://nl.wikipedia.org/wiki/Kwel"
+  },
+  "en": {
+   "q": "The Dutch have their own word for groundwater that bubbles up out of the soil by itself. Which one?",
+   "opts": [
+    "Eb",
+    "Kwel",
+    "Dauw"
+   ],
+   "info": "It’s called kwel.",
+   "more": "The water sinks into the ground somewhere higher up and reappears in lower land, such as a polder. (Eb is low tide, dauw is dew.)"
+  },
+  "de": {
+   "q": "Für Grundwasser, das von selbst aus dem Boden hochsprudelt, haben die Niederländer ein eigenes Wort. Welches?",
+   "opts": [
+    "Eb",
+    "Kwel",
+    "Dauw"
+   ],
+   "info": "Es heißt kwel.",
+   "more": "Das Wasser versickert an einer höheren Stelle und taucht in tieferem Land, etwa in einem Polder, wieder auf. (Eb ist Ebbe, dauw ist Tau.)"
+  },
+  "fr": {
+   "q": "Les Néerlandais ont un mot à eux pour l’eau souterraine qui remonte toute seule à la surface. Lequel ?",
+   "opts": [
+    "Eb",
+    "Kwel",
+    "Dauw"
+   ],
+   "info": "C’est kwel.",
+   "more": "L’eau s’infiltre à un endroit plus haut et réapparaît dans des terres plus basses, comme un polder. (Eb, c’est la marée basse ; dauw, la rosée.)"
+  },
+  "es": {
+   "q": "Los neerlandeses tienen una palabra propia para el agua subterránea que brota sola del suelo. ¿Cuál es?",
+   "opts": [
+    "Eb",
+    "Kwel",
+    "Dauw"
+   ],
+   "info": "Se llama kwel.",
+   "more": "El agua se filtra en un lugar más alto y reaparece en tierras más bajas, como un pólder. (Eb es la marea baja y dauw, el rocío.)"
   }
  },
  {
@@ -783,6 +2363,50 @@
    "by": "Agence Rol",
    "lic": "Public domain",
    "alt": "Borstbeeld van Louis Braille"
+  },
+  "en": {
+   "q": "About how old was Louis Braille when he finished his dotted script?",
+   "opts": [
+    "Still just a teenager",
+    "Around forty",
+    "Already retired"
+   ],
+   "info": "He was only 15.",
+   "more": "He even practised in the holidays, sitting on a hill with a stylus and paper.",
+   "alt": "Bust of Louis Braille"
+  },
+  "de": {
+   "q": "Wie alt war Louis Braille ungefähr, als er seine Punktschrift fertig hatte?",
+   "opts": [
+    "Noch ein Teenager",
+    "Um die vierzig",
+    "Schon in Rente"
+   ],
+   "info": "Er war erst 15.",
+   "more": "Er übte sogar in den Ferien, auf einem Hügel sitzend, mit Stichel und Papier.",
+   "alt": "Büste von Louis Braille"
+  },
+  "fr": {
+   "q": "Quel âge avait à peu près Louis Braille quand il a terminé son écriture en points ?",
+   "opts": [
+    "Encore adolescent",
+    "La quarantaine",
+    "Déjà à la retraite"
+   ],
+   "info": "Il n’avait que 15 ans.",
+   "more": "Il s’exerçait même pendant les vacances, assis sur une colline avec un poinçon et du papier.",
+   "alt": "Buste de Louis Braille"
+  },
+  "es": {
+   "q": "¿Qué edad tenía más o menos Louis Braille cuando terminó su escritura de puntos?",
+   "opts": [
+    "Todavía era un adolescente",
+    "Unos cuarenta años",
+    "Ya estaba jubilado"
+   ],
+   "info": "Solo tenía 15 años.",
+   "more": "Practicaba incluso en vacaciones, sentado en una colina con un punzón y papel.",
+   "alt": "Busto de Louis Braille"
   }
  },
  {
@@ -800,6 +2424,66 @@
   "bron": {
    "naam": "Onze Taal: zo gek als een deur",
    "url": "https://onzetaal.nl/schatkamer/lezen/uitdrukkingen/zo-gek-als-een-deur"
+  },
+  "en": {
+   "q": "Why do we call tiresome paperwork ‘red tape’?",
+   "opts": [
+    "Papers really were tied up with red ribbon",
+    "Mistakes were marked in red",
+    "Offices had red carpets"
+   ],
+   "ok": 0,
+   "info": "Official papers really were tied up with red ribbon.",
+   "more": "To read them, you first had to undo or cut the ribbon.",
+   "bron": {
+    "naam": "Mental Floss: red tape",
+    "url": "https://www.mentalfloss.com/language/why-does-red-tape-mean-lengthy-bureaucratic-processes"
+   }
+  },
+  "de": {
+   "q": "Wer sein Bestes gibt, ‚zieht alle Register‘. Woher kommt das?",
+   "opts": [
+    "Aus dem Büro",
+    "Von der Orgel",
+    "Aus der Schifffahrt"
+   ],
+   "ok": 1,
+   "info": "Von der Orgel.",
+   "more": "Ein Register ist eine Gruppe von Pfeifen, die man mit einem Zug einschaltet. Sind alle gezogen, klingt die Orgel am vollsten.",
+   "bron": {
+    "naam": "Südostschweiz: Alle Register ziehen",
+    "url": "https://www.suedostschweiz.ch/leben-freizeit/mephistos-pudel-zieht-alle-register-954481"
+   }
+  },
+  "fr": {
+   "q": "« Vendre la mèche », c’est révéler un secret. De quelle mèche s’agit-il probablement ?",
+   "opts": [
+    "Une mèche de cheveux",
+    "La mèche d’un explosif",
+    "La mèche d’une bougie parfumée"
+   ],
+   "ok": 1,
+   "info": "Probablement celle d’un explosif.",
+   "more": "Autrefois, on disait « éventer la mèche » : la découvrir avant que tout n’éclate. « Vendre », au sens de trahir, est venu plus tard.",
+   "bron": {
+    "naam": "Expressio : vendre la mèche",
+    "url": "https://www.expressio.fr/expressions/vendre-la-meche"
+   }
+  },
+  "es": {
+   "q": "«Tirar la casa por la ventana»: ¿qué se cuenta que hacía la gente al ganar la lotería?",
+   "opts": [
+    "Pintaba la casa de colores",
+    "Tiraba los muebles viejos por la ventana",
+    "Cantaba desde el balcón"
+   ],
+   "ok": 1,
+   "info": "Tiraba los muebles viejos por la ventana.",
+   "more": "Así, todo el barrio sabía que tocaba estrenar. Es la explicación más contada, aunque no está demostrada.",
+   "bron": {
+    "naam": "Universidad Isabel I: tirar la casa por la ventana",
+    "url": "https://www.ui1.es/blog-ui1/del-dicho-al-hecho-historico-de-donde-viene-la-expresion-tirar-la-casa-por-la-ventana"
+   }
   }
  },
  {
@@ -817,6 +2501,46 @@
   "bron": {
    "naam": "Wikipedia: Ascomyceten",
    "url": "https://nl.wikipedia.org/wiki/Ascomyceten"
+  },
+  "en": {
+   "q": "Many fungi and plants help each other. What does the fungus get from the plant?",
+   "opts": [
+    "Sunlight",
+    "Sugars",
+    "Petals"
+   ],
+   "info": "Sugars: a sweet thank-you.",
+   "more": "In return, the fine fungal threads help the plant get minerals from the soil."
+  },
+  "de": {
+   "q": "Viele Pilze und Pflanzen helfen einander. Was bekommt der Pilz von der Pflanze?",
+   "opts": [
+    "Sonnenlicht",
+    "Zucker",
+    "Blütenblätter"
+   ],
+   "info": "Zucker: ein süßes Dankeschön.",
+   "more": "Dafür helfen die feinen Pilzfäden der Pflanze, Mineralstoffe aus dem Boden zu holen."
+  },
+  "fr": {
+   "q": "Beaucoup de champignons et de plantes s’entraident. Que reçoit le champignon de la plante ?",
+   "opts": [
+    "De la lumière du soleil",
+    "Des sucres",
+    "Des pétales"
+   ],
+   "info": "Des sucres : un doux merci.",
+   "more": "En échange, les fins filaments du champignon aident la plante à puiser des minéraux dans le sol."
+  },
+  "es": {
+   "q": "Muchos hongos y plantas se ayudan entre sí. ¿Qué recibe el hongo de la planta?",
+   "opts": [
+    "Luz del sol",
+    "Azúcares",
+    "Pétalos"
+   ],
+   "info": "Azúcares: un dulce agradecimiento.",
+   "more": "A cambio, los finos hilos del hongo ayudan a la planta a sacar minerales del suelo."
   }
  },
  {
@@ -840,6 +2564,50 @@
    "by": "",
    "lic": "CC BY 1.0",
    "alt": "Flamingo's"
+  },
+  "en": {
+   "q": "Where does a flamingo get its pink colour from?",
+   "opts": [
+    "From the sun",
+    "From its food",
+    "From blushing"
+   ],
+   "info": "From its food.",
+   "more": "The tiny shrimp and algae it sieves from the water contain a pigment. That ends up in its feathers.",
+   "alt": "Flamingos"
+  },
+  "de": {
+   "q": "Woher hat ein Flamingo seine rosa Farbe?",
+   "opts": [
+    "Von der Sonne",
+    "Von seinem Futter",
+    "Vom Rotwerden"
+   ],
+   "info": "Von seinem Futter.",
+   "more": "In den kleinen Krebsen und Algen, die er aus dem Wasser siebt, steckt Farbstoff. Der landet in seinen Federn.",
+   "alt": "Flamingos"
+  },
+  "fr": {
+   "q": "D’où vient la couleur rose du flamant ?",
+   "opts": [
+    "Du soleil",
+    "De sa nourriture",
+    "De sa timidité"
+   ],
+   "info": "De sa nourriture.",
+   "more": "Les petits crustacés et les algues qu’il filtre dans l’eau contiennent un pigment. Celui-ci finit dans ses plumes.",
+   "alt": "Des flamants roses"
+  },
+  "es": {
+   "q": "¿De dónde saca el flamenco su color rosa?",
+   "opts": [
+    "Del sol",
+    "De su comida",
+    "De ponerse colorado"
+   ],
+   "info": "De su comida.",
+   "more": "Los pequeños crustáceos y algas que filtra del agua contienen un pigmento. Ese pigmento acaba en sus plumas.",
+   "alt": "Flamencos"
   }
  },
  {
@@ -857,6 +2625,46 @@
   "bron": {
    "naam": "Wikipedia: Slikken",
    "url": "https://nl.wikipedia.org/wiki/Slikken"
+  },
+  "en": {
+   "q": "Can a bite of food reach your stomach against gravity?",
+   "opts": [
+    "Yes, muscles push it there",
+    "No, it always falls down",
+    "Only if it’s liquid"
+   ],
+   "info": "Yes: your gullet actively moves food to your stomach.",
+   "more": "Muscles squeeze in a wave (peristalsis), and the ring of muscle at the bottom relaxes to let the bite through."
+  },
+  "de": {
+   "q": "Kann ein Bissen auch gegen die Schwerkraft in deinen Magen gelangen?",
+   "opts": [
+    "Ja, Muskeln schieben ihn dorthin",
+    "Nein, er fällt immer nach unten",
+    "Nur wenn er flüssig ist"
+   ],
+   "info": "Ja: Deine Speiseröhre befördert Essen aktiv zum Magen.",
+   "more": "Muskeln ziehen sich wie eine Welle zusammen (Peristaltik), und der Schließmuskel unten entspannt sich, um den Bissen durchzulassen."
+  },
+  "fr": {
+   "q": "Une bouchée peut-elle atteindre ton estomac malgré la gravité ?",
+   "opts": [
+    "Oui, des muscles la poussent",
+    "Non, elle tombe toujours vers le bas",
+    "Seulement si elle est liquide"
+   ],
+   "info": "Oui : ton œsophage transporte activement la nourriture jusqu’à l’estomac.",
+   "more": "Des muscles se contractent en vague (le péristaltisme), et le sphincter du bas se détend pour laisser passer la bouchée."
+  },
+  "es": {
+   "q": "¿Puede un bocado llegar al estómago en contra de la gravedad?",
+   "opts": [
+    "Sí, lo empujan los músculos",
+    "No, siempre cae hacia abajo",
+    "Solo si es líquido"
+   ],
+   "info": "Sí: el esófago lleva la comida activamente hasta el estómago.",
+   "more": "Los músculos se contraen como una ola (peristaltismo), y el esfínter de abajo se relaja para dejar pasar el bocado."
   }
  },
  {
@@ -874,6 +2682,46 @@
   "bron": {
    "naam": "Wikipedia: Multi-touchscherm",
    "url": "https://nl.wikipedia.org/wiki/Multi-touchscherm"
+  },
+  "en": {
+   "q": "Why does a phone screen usually not respond when you touch it with an ordinary glove?",
+   "opts": [
+    "The glove doesn’t conduct and barely disturbs the electric field",
+    "The screen needs body heat",
+    "You don’t press hard enough through the fabric"
+   ],
+   "info": "This kind of capacitive screen responds to things that conduct, not to pressure.",
+   "more": "There is an electric field across the screen. Your finger changes it in one spot, and from that the phone works out where you tap."
+  },
+  "de": {
+   "q": "Warum reagiert ein Handydisplay meistens nicht, wenn du es mit einem normalen Handschuh berührst?",
+   "opts": [
+    "Der Handschuh leitet nicht und stört das elektrische Feld kaum",
+    "Das Display braucht Körperwärme",
+    "Du drückst durch den Stoff nicht fest genug"
+   ],
+   "info": "So ein kapazitives Display reagiert auf leitendes Material, nicht auf Druck.",
+   "more": "Über dem Display liegt ein elektrisches Feld. Dein Finger verändert es an einer Stelle, und daraus berechnet das Handy, wo du tippst."
+  },
+  "fr": {
+   "q": "Pourquoi un écran de téléphone ne réagit-il généralement pas à un gant ordinaire ?",
+   "opts": [
+    "Le gant n’est pas conducteur et perturbe trop peu le champ électrique",
+    "L’écran a besoin de la chaleur du corps",
+    "On n’appuie pas assez fort à travers le tissu"
+   ],
+   "info": "Un tel écran capacitif réagit aux matières conductrices, pas à la pression.",
+   "more": "Un champ électrique couvre l’écran. Ton doigt le modifie à un endroit, et le téléphone en déduit où tu touches."
+  },
+  "es": {
+   "q": "¿Por qué la pantalla del móvil no suele responder si la tocas con un guante normal?",
+   "opts": [
+    "El guante no conduce y apenas altera el campo eléctrico",
+    "La pantalla necesita calor corporal",
+    "No aprietas lo suficiente a través de la tela"
+   ],
+   "info": "Una pantalla capacitiva así responde a materiales conductores, no a la presión.",
+   "more": "Sobre la pantalla hay un campo eléctrico. Tu dedo lo cambia en un punto, y con eso el móvil calcula dónde tocas."
   }
  },
  {
@@ -897,6 +2745,50 @@
    "by": "Thomas Hardy",
    "lic": "Public domain",
    "alt": "Portret van Joseph Haydn"
+  },
+  "en": {
+   "q": "What do the musicians do at the end of Haydn’s ‘Farewell’ Symphony (no. 45)?",
+   "opts": [
+    "They stand up and sing along",
+    "They swap instruments",
+    "They stop one by one and leave"
+   ],
+   "info": "One by one they stop and walk off, until two violins are left.",
+   "more": "The story goes that it was a hint to Prince Esterházy: after a long stay at his summer palace, the musicians wanted to go home. The next day the court left.",
+   "alt": "Portrait of Joseph Haydn"
+  },
+  "de": {
+   "q": "Was machen die Musiker am Ende von Haydns ‚Abschiedssinfonie‘ (Nr. 45)?",
+   "opts": [
+    "Sie stehen auf und singen mit",
+    "Sie tauschen die Instrumente",
+    "Sie hören nacheinander auf und gehen"
+   ],
+   "info": "Einer nach dem anderen hört auf und geht, bis zwei Geigen übrig sind.",
+   "more": "Der Geschichte nach war es ein Wink an Fürst Esterházy: Nach langem Aufenthalt in seinem Sommerschloss wollten die Musiker nach Hause. Am Tag danach reiste der Hof ab.",
+   "alt": "Porträt von Joseph Haydn"
+  },
+  "fr": {
+   "q": "Que font les musiciens à la fin de la symphonie « Les Adieux » de Haydn (n° 45) ?",
+   "opts": [
+    "Ils se lèvent et chantent",
+    "Ils échangent leurs instruments",
+    "Ils s’arrêtent un par un et s’en vont"
+   ],
+   "info": "Un par un, ils s’arrêtent et partent, jusqu’à ce qu’il reste deux violons.",
+   "more": "On raconte que c’était un message au prince Esterházy : après un long séjour dans son palais d’été, les musiciens voulaient rentrer chez eux. Le lendemain, la cour est repartie.",
+   "alt": "Portrait de Joseph Haydn"
+  },
+  "es": {
+   "q": "¿Qué hacen los músicos al final de la sinfonía «Los adioses» de Haydn (n.º 45)?",
+   "opts": [
+    "Se ponen de pie y cantan",
+    "Se cambian los instrumentos",
+    "Van parando uno a uno y se marchan"
+   ],
+   "info": "Uno a uno dejan de tocar y se van, hasta que quedan dos violines.",
+   "more": "Cuentan que era una indirecta al príncipe Esterházy: tras una larga estancia en su palacio de verano, los músicos querían volver a casa. Al día siguiente, la corte se marchó.",
+   "alt": "Retrato de Joseph Haydn"
   }
  },
  {
@@ -915,6 +2807,30 @@
    "by": "Lucas Hirschegger",
    "lic": "CC BY-SA 3.0",
    "alt": "Molens bij Kinderdijk"
+  },
+  "en": {
+   "q": "What percentage of the land in the Netherlands lies below NAP, roughly sea level?",
+   "info": "About 26%.",
+   "more": "Thanks to dykes and pumping stations, people there keep their feet dry anyway.",
+   "alt": "Windmills at Kinderdijk"
+  },
+  "de": {
+   "q": "Wie viel Prozent der Landfläche der Niederlande liegen unter NAP, also ungefähr unter dem Meeresspiegel?",
+   "info": "Ungefähr 26 %.",
+   "more": "Dank Deichen und Pumpwerken bekommt dort trotzdem niemand nasse Füße.",
+   "alt": "Windmühlen bei Kinderdijk"
+  },
+  "fr": {
+   "q": "Quel pourcentage des terres néerlandaises se trouve sous le NAP, c’est-à-dire à peu près sous le niveau de la mer ?",
+   "info": "Environ 26 %.",
+   "more": "Grâce aux digues et aux stations de pompage, on y garde quand même les pieds au sec.",
+   "alt": "Moulins à Kinderdijk"
+  },
+  "es": {
+   "q": "¿Qué porcentaje de la superficie terrestre de los Países Bajos está por debajo del NAP, más o menos el nivel del mar?",
+   "info": "Alrededor del 26 %.",
+   "more": "Gracias a los diques y las estaciones de bombeo, allí la gente sigue con los pies secos.",
+   "alt": "Molinos en Kinderdijk"
   }
  },
  {
@@ -932,6 +2848,66 @@
   "bron": {
    "naam": "Onze Taal: vaste prik",
    "url": "https://onzetaal.nl/schatkamer/lezen/uitdrukkingen/vaste-prik"
+  },
+  "en": {
+   "q": "Where did people most likely first ‘learn the ropes’?",
+   "opts": [
+    "In a circus",
+    "On a sailing ship",
+    "In a bell tower"
+   ],
+   "ok": 1,
+   "info": "Most likely on a sailing ship.",
+   "more": "New sailors had to find out which rope moved which sail. Some people think it came from the theatre, which was full of ropes too.",
+   "bron": {
+    "naam": "Phrase Finder: know the ropes",
+    "url": "https://www.phrases.org.uk/meanings/know-the-ropes.html"
+   }
+  },
+  "de": {
+   "q": "‚Ins Fettnäpfchen treten‘: Wo stand dieses Näpfchen wahrscheinlich?",
+   "opts": [
+    "Auf dem Boden in der Bauernküche",
+    "Auf dem Altar",
+    "Am Futterplatz der Katze"
+   ],
+   "ok": 0,
+   "info": "Wahrscheinlich in der Bauernküche.",
+   "more": "Es fing das Fett auf, das von den aufgehängten Würsten tropfte. Wer hineintrat, machte sich nicht gerade beliebt.",
+   "bron": {
+    "naam": "wissen.de: Fettnäpfchen",
+    "url": "https://www.wissen.de/wortherkunft/Fettnaepfchen"
+   }
+  },
+  "fr": {
+   "q": "« Tirer son épingle du jeu » : de quel jeu parle-t-on peut-être ?",
+   "opts": [
+    "Un jeu de cartes",
+    "Un jeu d’échecs",
+    "Un jeu d’enfants avec de vraies épingles"
+   ],
+   "ok": 2,
+   "info": "Peut-être un vieux jeu de fillettes.",
+   "more": "On plaçait des épingles dans un cercle près d’un mur, et il fallait récupérer la sienne. L’origine reste discutée.",
+   "bron": {
+    "naam": "La culture générale : tirer son épingle du jeu",
+    "url": "https://www.laculturegenerale.com/tirer-son-epingle-du-jeu-definition-origine-signification/"
+   }
+  },
+  "es": {
+   "q": "«¡A buenas horas, mangas verdes!» ¿Quién llevaba, según se cuenta, esas mangas verdes?",
+   "opts": [
+    "Unos guardias que llegaban tarde",
+    "Unos jardineros",
+    "Unos músicos"
+   ],
+   "ok": 0,
+   "info": "Los guardias de la Santa Hermandad.",
+   "more": "Tenían fama de aparecer cuando ya había pasado todo. Hoy se discute si eran de verdad tan lentos.",
+   "bron": {
+    "naam": "Wikipedia (inglés): Santa Hermandad",
+    "url": "https://en.wikipedia.org/wiki/Santa_Hermandad"
+   }
   }
  }
 ]

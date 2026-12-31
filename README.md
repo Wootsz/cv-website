@@ -5,7 +5,7 @@ Elke dag een klein weetje: https://weetjes.wouterbrozius.nl
 | Bestand | Wat het doet |
 |---|---|
 | `index.html` | De app zelf |
-| `weetjes.json` | Alle weetjes, met bron en foto |
+| `weetjes.json` | Alle weetjes, met bron en foto. Nederlands is de basis; `en`, `de`, `fr` en `es` zijn de vertalingen, met de antwoorden in dezelfde volgorde. Bij spreekwoorden heeft elke taal een eigen weetje, met eigen `ok` en `bron` |
 | `sw.js` | Toont de dagelijkse melding |
 | `manifest.json`, `icon-*.png` | Naam en icoon op je beginscherm |
 | `worker.js` | De server op Cloudflare: levert de app en verstuurt de meldingen |
