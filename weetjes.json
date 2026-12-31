@@ -44,13 +44,13 @@
    "alt": "Altes Gemälde von Papst Silvester und Kaiser Konstantin"
   },
   "fr": {
-   "q": "Le 31 décembre, c’est la Saint-Sylvestre, et les Allemands appellent toute la soirée « Silvester ». Qui était-ce ?",
+   "q": "Le 31 décembre, c’est la Saint-Sylvestre, et les Allemands appellent toute la soirée « Silvester ». Qui était-ce ?",
    "opts": [
     "Un fabricant de feux d’artifice",
     "Un pape",
     "Un roi qui aimait la fête"
    ],
-   "info": "Un pape : Sylvestre Ier.",
+   "info": "Un pape : Sylvestre Ier.",
    "more": "Le 31 décembre est le jour de sa fête. Il n’avait rien à voir avec le nouvel an, mais son nom est resté attaché à cette soirée.",
    "alt": "Peinture ancienne du pape Sylvestre et de l’empereur Constantin"
   },
@@ -111,7 +111,7 @@
    "alt": "Ein Seeotter"
   },
   "fr": {
-   "q": "Que font parfois les loutres de mer quand elles dorment en flottant ?",
+   "q": "Que font parfois les loutres de mer quand elles dorment en flottant ?",
    "opts": [
     "Elles se tiennent par la patte",
     "Elles ronflent en chœur",
@@ -178,7 +178,7 @@
    "alt": "Ein Krake"
   },
   "fr": {
-   "q": "Combien de cœurs a une pieuvre ?",
+   "q": "Combien de cœurs a une pieuvre ?",
    "opts": [
     "Un",
     "Trois",
@@ -237,14 +237,14 @@
    "more": "An dieser Stelle verlässt der Sehnerv das Auge, deshalb ist dort kein Platz für lichtempfindliche Zellen."
   },
   "fr": {
-   "q": "Ton œil a un endroit sans cellules sensibles à la lumière. Pourquoi n’y vois-tu généralement pas de trou ?",
+   "q": "Ton œil a un endroit sans cellules sensibles à la lumière. Pourquoi n’y vois-tu généralement pas de trou ?",
    "opts": [
     "Cet endroit est derrière ta paupière",
     "Ta pupille fait passer la lumière autour",
     "Ton cerveau complète le morceau manquant"
    ],
    "info": "Ton cerveau remplit la tache aveugle avec ce qu’il y a autour.",
-   "more": "C’est là que le nerf optique quitte l’œil : il n’y a donc pas de place pour des cellules sensibles à la lumière."
+   "more": "C’est là que le nerf optique quitte l’œil : il n’y a donc pas de place pour des cellules sensibles à la lumière."
   },
   "es": {
    "q": "Tu ojo tiene un punto sin células sensibles a la luz. ¿Por qué normalmente no ves ahí un agujero?",
@@ -294,7 +294,7 @@
    "more": "Die Mikrowelle zieht ständig daran, sodass sich die Moleküle hin und her drehen. Dieses Gewackel ist Wärme."
   },
   "fr": {
-   "q": "Pourquoi un micro-ondes fait-il si bien bouger les molécules d’eau ?",
+   "q": "Pourquoi un micro-ondes fait-il si bien bouger les molécules d’eau ?",
    "opts": [
     "Elles ont un côté positif et un côté négatif",
     "Elles sont magnétiques comme le fer",
@@ -354,15 +354,15 @@
    "more": "Das Rohr ist fast überall gleich weit und am Rohrblatt ‚geschlossen‘. Deshalb überspringt die Klarinette einen Oberton."
   },
   "fr": {
-   "q": "La clarinette n’octavie pas. À quel intervalle passe-t-elle quand on change de registre ?",
+   "q": "La clarinette n’octavie pas. À quel intervalle passe-t-elle quand on change de registre ?",
    "opts": [
     "À la quinte",
     "À la double octave",
     "À la douzième (octave plus quinte)",
     "À la dixième majeure"
    ],
-   "info": "À la douzième : une octave plus une quinte.",
-   "more": "Le tube a presque partout la même largeur et il est « fermé » du côté de l’anche. La clarinette saute donc une harmonique."
+   "info": "À la douzième : une octave plus une quinte.",
+   "more": "Le tube a presque partout la même largeur et il est « fermé » du côté de l’anche. La clarinette saute donc une harmonique."
   },
   "es": {
    "q": "Al pasar al registro agudo, el clarinete no salta una octava. ¿Qué intervalo salta?",
@@ -421,7 +421,7 @@
    "alt": "Ein Eselspinguin"
   },
   "fr": {
-   "q": "Qu’est-ce qu’un manchot papou rapporte pour le nid ?",
+   "q": "Qu’est-ce qu’un manchot papou rapporte pour le nid ?",
    "opts": [
     "Une boule de neige",
     "Un petit caillou",
@@ -496,7 +496,7 @@
    }
   },
   "fr": {
-   "q": "Un passe-temps qu’on adore, c’est un « violon d’Ingres ». Qui était Ingres ?",
+   "q": "Un passe-temps qu’on adore, c’est un « violon d’Ingres ». Qui était Ingres ?",
    "opts": [
     "Un luthier",
     "Un peintre qui adorait le violon",
@@ -571,14 +571,14 @@
    "alt": "Die NAP-Höhenmarke in Amsterdam"
   },
   "fr": {
-   "q": "Les Néerlandais mesurent les altitudes à partir d’un point zéro, le NAP. De quel niveau d’eau vient-il à l’origine ?",
+   "q": "Les Néerlandais mesurent les altitudes à partir d’un point zéro, le NAP. De quel niveau d’eau vient-il à l’origine ?",
    "opts": [
     "De la mer du Nord à Den Helder",
     "De l’IJ, le plan d’eau d’Amsterdam",
     "Du Rhin à Lobith"
    ],
-   "info": "De l’IJ : le bourgmestre Hudde y a fait mesurer le niveau de l’eau pendant un an.",
-   "more": "La marée haute moyenne en été est devenue le « niveau d’Amsterdam ». Bien plus tard, il a servi de référence à tout le pays.",
+   "info": "De l’IJ : le bourgmestre Hudde y a fait mesurer le niveau de l’eau pendant un an.",
+   "more": "La marée haute moyenne en été est devenue le « niveau d’Amsterdam ». Bien plus tard, il a servi de référence à tout le pays.",
    "alt": "Le repère d’altitude NAP à Amsterdam"
   },
   "es": {
@@ -638,7 +638,7 @@
    "alt": "Die erste Briefmarke"
   },
   "fr": {
-   "q": "Qui payait généralement la livraison d’une lettre avant l’invention du timbre ?",
+   "q": "Qui payait généralement la livraison d’une lettre avant l’invention du timbre ?",
    "opts": [
     "Le destinataire",
     "L’expéditeur",
@@ -705,7 +705,7 @@
    "alt": "Ein Regenbogen über einem Wald"
   },
   "fr": {
-   "q": "Quelle forme a un arc-en-ciel quand l’horizon ne gêne pas ?",
+   "q": "Quelle forme a un arc-en-ciel quand l’horizon ne gêne pas ?",
    "opts": [
     "Un demi-cercle",
     "Un ovale",
@@ -772,7 +772,7 @@
    "alt": "Eine Ratte"
   },
   "fr": {
-   "q": "Que se passe-t-il quand on chatouille un rat joyeux ?",
+   "q": "Que se passe-t-il quand on chatouille un rat joyeux ?",
    "opts": [
     "Il s’endort",
     "Il se met à faire sa toilette",
@@ -831,7 +831,7 @@
    "more": "Winzige Muskeln richten jedes Härchen auf. In einem dichten Fell hält das die Wärme fest, aber dafür haben wir zu wenig Haare."
   },
   "fr": {
-   "q": "De quoi la chair de poule est-elle un vestige chez l’humain ?",
+   "q": "De quoi la chair de poule est-elle un vestige chez l’humain ?",
    "opts": [
     "De l’isolation par une fourrure",
     "D’une façon de transpirer",
@@ -896,7 +896,7 @@
    "alt": "Ein Induktionskochfeld"
   },
   "fr": {
-   "q": "Où naît la chaleur sur une plaque à induction ?",
+   "q": "Où naît la chaleur sur une plaque à induction ?",
    "opts": [
     "Dans une résistance rougeoyante sous le verre",
     "Dans la plaque de verre elle-même",
@@ -963,14 +963,14 @@
    "alt": "Zeichnung von Wodan"
   },
   "fr": {
-   "q": "En français, mercredi vient de Mercure. D’où vient le mot anglais « Wednesday » ?",
+   "q": "En français, mercredi vient de Mercure. D’où vient le mot anglais « Wednesday » ?",
    "opts": [
     "Du vent",
     "D’un jour de lessive",
     "Du dieu suprême Woden"
    ],
    "info": "De Woden, ou Odin, un grand dieu des peuples germaniques.",
-   "more": "« Thursday » (jeudi) a aussi son dieu : Thor, le dieu du tonnerre.",
+   "more": "« Thursday » (jeudi) a aussi son dieu : Thor, le dieu du tonnerre.",
    "alt": "Dessin de Woden"
   },
   "es": {
@@ -1030,7 +1030,7 @@
    "alt": "Ein Pauker"
   },
   "fr": {
-   "q": "Quelle vibration de la peau d’une timbale détermine surtout la hauteur que tu entends ?",
+   "q": "Quelle vibration de la peau d’une timbale détermine surtout la hauteur que tu entends ?",
    "opts": [
     "La plus grave, où toute la peau monte et descend ensemble",
     "La première où les deux moitiés bougent en sens opposé",
@@ -1097,7 +1097,7 @@
    "alt": "Weltkarte in Mercator-Projektion"
   },
   "fr": {
-   "q": "Sur la célèbre carte de Mercator, le Groenland paraît presque aussi grand que l’Afrique. Combien de fois tient-il en réalité dans l’Afrique ?",
+   "q": "Sur la célèbre carte de Mercator, le Groenland paraît presque aussi grand que l’Afrique. Combien de fois tient-il en réalité dans l’Afrique ?",
    "opts": [
     "Environ 2 fois",
     "Environ 5 fois",
@@ -1164,14 +1164,14 @@
    "alt": "Ein rotes Eichhörnchen"
   },
   "fr": {
-   "q": "Que deviennent les noisettes qu’un écureuil ne retrouve pas ?",
+   "q": "Que deviennent les noisettes qu’un écureuil ne retrouve pas ?",
    "opts": [
     "De nouveaux arbres peuvent en pousser",
     "Elles se changent en pierre",
     "D’autres écureuils les rapportent"
    ],
    "info": "Un nouvel arbre peut tout simplement en pousser.",
-   "more": "Les écureuils cachent des provisions pour l’hiver. Ce qui reste peut germer : ils plantent des forêts sans le vouloir.",
+   "more": "Les écureuils cachent des provisions pour l’hiver. Ce qui reste peut germer : ils plantent des forêts sans le vouloir.",
    "alt": "Un écureuil roux"
   },
   "es": {
@@ -1234,15 +1234,15 @@
    "alt": "Altes Bild von Guido von Arezzo"
   },
   "fr": {
-   "q": "D’où viennent les noms de notes ut (aujourd’hui do), ré, mi, fa, sol et la ?",
+   "q": "D’où viennent les noms de notes ut (aujourd’hui do), ré, mi, fa, sol et la ?",
    "opts": [
     "Des noms de six moines",
     "De syllabes initiales d’un hymne latin",
     "De nombres grecs",
     "Des cordes du luth"
    ],
-   "info": "D’un hymne latin : Ut queant laxis.",
-   "more": "Il y a longtemps, Guido d’Arezzo s’en servait comme aide-mémoire pour les chanteurs : chaque vers commence une note plus haut.",
+   "info": "D’un hymne latin : Ut queant laxis.",
+   "more": "Il y a longtemps, Guido d’Arezzo s’en servait comme aide-mémoire pour les chanteurs : chaque vers commence une note plus haut.",
    "alt": "Image ancienne de Guido d’Arezzo"
   },
   "es": {
@@ -1306,15 +1306,15 @@
    "alt": "Bienen auf einer Wabe"
   },
   "fr": {
-   "q": "Dans la ruche obscure, une abeille danse tout droit vers le haut du rayon. Qu’est-ce que cela veut dire ?",
+   "q": "Dans la ruche obscure, une abeille danse tout droit vers le haut du rayon. Qu’est-ce que cela veut dire ?",
    "opts": [
     "Vole en direction du soleil",
     "La nourriture est en haut d’un arbre",
     "Un danger vient d’en haut",
     "La ruche est pleine"
    ],
-   "info": "Tout droit vers le haut signifie : en direction du soleil.",
-   "more": "Dans la danse frétillante, l’abeille traduit l’angle par rapport au soleil en un angle par rapport au « haut ». Si elle va exactement vers la gauche, la nourriture est à 90 degrés à gauche du soleil.",
+   "info": "Tout droit vers le haut signifie : en direction du soleil.",
+   "more": "Dans la danse frétillante, l’abeille traduit l’angle par rapport au soleil en un angle par rapport au « haut ». Si elle va exactement vers la gauche, la nourriture est à 90 degrés à gauche du soleil.",
    "alt": "Des abeilles sur un rayon"
   },
   "es": {
@@ -1367,7 +1367,7 @@
    "more": "Eine Aufnahme enthält nur den Schall aus der Luft. Der innere Teil, der deine Stimme für dich voller macht, fehlt."
   },
   "fr": {
-   "q": "Pourquoi ta voix sonne-t-elle autrement sur un enregistrement ?",
+   "q": "Pourquoi ta voix sonne-t-elle autrement sur un enregistrement ?",
    "opts": [
     "Un micro rend toutes les voix plus aiguës",
     "Tes oreilles s’éteignent quand tu parles",
@@ -1440,7 +1440,7 @@
    }
   },
   "fr": {
-   "q": "Que vient faire le canard dans « un froid de canard » ?",
+   "q": "Que vient faire le canard dans « un froid de canard » ?",
    "opts": [
     "Les canards adorent la glace",
     "Les canards ont toujours froid",
@@ -1515,7 +1515,7 @@
    "alt": "Ein Großer Tümmler springt aus dem Wasser"
   },
   "fr": {
-   "q": "Comment un dauphin fait-il savoir qui il est ?",
+   "q": "Comment un dauphin fait-il savoir qui il est ?",
    "opts": [
     "Par un saut",
     "Par un sifflement à lui, une sorte de prénom",
@@ -1574,7 +1574,7 @@
    "more": "Deshalb fühlt er sich an der Rückseite oder an der Seite oft schön warm an."
   },
   "fr": {
-   "q": "Que fait vraiment un frigo pour garder son contenu au froid ?",
+   "q": "Que fait vraiment un frigo pour garder son contenu au froid ?",
    "opts": [
     "Il fabrique du froid et le souffle à l’intérieur",
     "Il déplace la chaleur de l’intérieur vers l’extérieur",
@@ -1631,14 +1631,14 @@
    "more": "Er heißt Tartini-Ton: 660 − 440 = 220 Hz. Klingt er schief, ist das Intervall nicht sauber."
   },
   "fr": {
-   "q": "Deux musiciens tiennent bien juste un la (440 Hz) et le mi au-dessus (660 Hz). Quelle note en plus peut-on entendre ?",
+   "q": "Deux musiciens tiennent bien juste un la (440 Hz) et le mi au-dessus (660 Hz). Quelle note en plus peut-on entendre ?",
    "opts": [
     "Le la plus grave (220 Hz)",
     "Le do dièse entre les deux (550 Hz)",
     "Le la plus aigu (880 Hz)"
    ],
-   "info": "Le la grave : une note fantôme que personne ne joue.",
-   "more": "C’est le son de Tartini : 660 − 440 = 220 Hz. S’il sonne faux, l’intervalle n’est pas juste."
+   "info": "Le la grave : une note fantôme que personne ne joue.",
+   "more": "C’est le son de Tartini : 660 − 440 = 220 Hz. S’il sonne faux, l’intervalle n’est pas juste."
   },
   "es": {
    "q": "Dos músicos mantienen bien afinados un la (440 Hz) y el mi de encima (660 Hz). ¿Qué nota extra puedes oír?",
@@ -1696,7 +1696,7 @@
    "alt": "Ein geschlängelter Fluss"
   },
   "fr": {
-   "q": "Où une rivière sinueuse use-t-elle surtout sa berge ?",
+   "q": "Où une rivière sinueuse use-t-elle surtout sa berge ?",
    "opts": [
     "À l’extérieur du virage",
     "À l’intérieur du virage",
@@ -1763,7 +1763,7 @@
    "alt": "Eine alte Schreibmaschine"
   },
   "fr": {
-   "q": "Le clavier AZERTY est un cousin du QWERTY. D’où vient cette disposition ?",
+   "q": "Le clavier AZERTY est un cousin du QWERTY. D’où vient cette disposition ?",
    "opts": [
     "Du téléphone",
     "De la calculatrice",
@@ -1830,7 +1830,7 @@
    "alt": "Ein Seepferdchen"
   },
   "fr": {
-   "q": "Qui porte les bébés chez les hippocampes ?",
+   "q": "Qui porte les bébés chez les hippocampes ?",
    "opts": [
     "La mère",
     "Chacun son tour",
@@ -1900,7 +1900,7 @@
    "alt": "Ein offener Kiefernzapfen"
   },
   "fr": {
-   "q": "Que fait une pomme de pin par temps humide ?",
+   "q": "Que fait une pomme de pin par temps humide ?",
    "opts": [
     "Elle s’ouvre davantage",
     "Elle ne change pas",
@@ -1908,7 +1908,7 @@
     "Elle referme ses écailles"
    ],
    "info": "Les écailles se ferment à l’humidité et se rouvrent au sec.",
-   "more": "Les écailles sont hygroscopiques : elles réagissent à l’humidité et bougent donc toutes seules.",
+   "more": "Les écailles sont hygroscopiques : elles réagissent à l’humidité et bougent donc toutes seules.",
    "alt": "Une pomme de pin ouverte"
   },
   "es": {
@@ -1977,14 +1977,14 @@
    }
   },
   "fr": {
-   "q": "Remettre « aux calendes grecques », c’est remettre à quand ?",
+   "q": "Remettre « aux calendes grecques », c’est remettre à quand ?",
    "opts": [
-    "À jamais : les Grecs n’avaient pas de calendes",
+    "À jamais : les Grecs n’avaient pas de calendes",
     "À l’été, pour partir en Grèce",
     "Au premier jour du mois"
    ],
    "ok": 0,
-   "info": "À jamais !",
+   "info": "À jamais !",
    "more": "Les calendes étaient le premier jour du mois chez les Romains. Les Grecs n’en avaient pas, alors on peut attendre longtemps.",
    "bron": {
     "naam": "La langue française : calendes grecques",
@@ -2055,7 +2055,7 @@
    "alt": "Rote Blutkörperchen unter dem Mikroskop"
   },
   "fr": {
-   "q": "Que manque-t-il à un globule rouge humain arrivé à maturité ?",
+   "q": "Que manque-t-il à un globule rouge humain arrivé à maturité ?",
    "opts": [
     "L’hémoglobine",
     "Le fer",
@@ -2127,7 +2127,7 @@
    "alt": "Ein QR-Code"
   },
   "fr": {
-   "q": "Comment un QR code rayé ou taché peut-il rester lisible ?",
+   "q": "Comment un QR code rayé ou taché peut-il rester lisible ?",
    "opts": [
     "Le téléphone cherche le code sur internet",
     "Chaque code est imprimé deux fois en secret",
@@ -2135,7 +2135,7 @@
     "La caméra voit à travers la tache"
    ],
    "info": "Il contient des informations de secours qui permettent de recalculer les morceaux manquants.",
-   "more": "Au niveau le plus fort, environ 30 % peuvent être perdus.",
+   "more": "Au niveau le plus fort, environ 30 % peuvent être perdus.",
    "alt": "Un QR code"
   },
   "es": {
@@ -2196,13 +2196,13 @@
    "alt": "Ein Euphonium"
   },
   "fr": {
-   "q": "Qu’arrive-t-il à la justesse quand on appuie sur plusieurs pistons à la fois sur un cuivre (sans correction) ?",
+   "q": "Qu’arrive-t-il à la justesse quand on appuie sur plusieurs pistons à la fois sur un cuivre (sans correction) ?",
    "opts": [
     "La note devient trop grave",
     "La note devient trop aiguë",
     "Rien ne change"
    ],
-   "info": "La note est un peu trop aiguë : ensemble, les tubes ajoutés sont juste trop courts.",
+   "info": "La note est un peu trop aiguë : ensemble, les tubes ajoutés sont juste trop courts.",
    "more": "Beaucoup d’euphoniums et de tubas règlent cela avec un système de compensation.",
    "alt": "Un euphonium"
   },
@@ -2263,7 +2263,7 @@
    "alt": "Eine Kuh"
   },
   "fr": {
-   "q": "Qu’est-ce qui aide une vache à rester calme dans un moment stressant ?",
+   "q": "Qu’est-ce qui aide une vache à rester calme dans un moment stressant ?",
    "opts": [
     "Une amie à côté d’elle",
     "Courir un tour",
@@ -2322,14 +2322,14 @@
    "more": "Das Wasser versickert an einer höheren Stelle und taucht in tieferem Land, etwa in einem Polder, wieder auf. (Eb ist Ebbe, dauw ist Tau.)"
   },
   "fr": {
-   "q": "Les Néerlandais ont un mot à eux pour l’eau souterraine qui remonte toute seule à la surface. Lequel ?",
+   "q": "Les Néerlandais ont un mot à eux pour l’eau souterraine qui remonte toute seule à la surface. Lequel ?",
    "opts": [
     "Eb",
     "Kwel",
     "Dauw"
    ],
    "info": "C’est kwel.",
-   "more": "L’eau s’infiltre à un endroit plus haut et réapparaît dans des terres plus basses, comme un polder. (Eb, c’est la marée basse ; dauw, la rosée.)"
+   "more": "L’eau s’infiltre à un endroit plus haut et réapparaît dans des terres plus basses, comme un polder. (Eb, c’est la marée basse ; dauw, la rosée.)"
   },
   "es": {
    "q": "Los neerlandeses tienen una palabra propia para el agua subterránea que brota sola del suelo. ¿Cuál es?",
@@ -2387,7 +2387,7 @@
    "alt": "Büste von Louis Braille"
   },
   "fr": {
-   "q": "Quel âge avait à peu près Louis Braille quand il a terminé son écriture en points ?",
+   "q": "Quel âge avait à peu près Louis Braille quand il a terminé son écriture en points ?",
    "opts": [
     "Encore adolescent",
     "La quarantaine",
@@ -2456,7 +2456,7 @@
    }
   },
   "fr": {
-   "q": "« Vendre la mèche », c’est révéler un secret. De quelle mèche s’agit-il probablement ?",
+   "q": "« Vendre la mèche », c’est révéler un secret. De quelle mèche s’agit-il probablement ?",
    "opts": [
     "Une mèche de cheveux",
     "La mèche d’un explosif",
@@ -2464,7 +2464,7 @@
    ],
    "ok": 1,
    "info": "Probablement celle d’un explosif.",
-   "more": "Autrefois, on disait « éventer la mèche » : la découvrir avant que tout n’éclate. « Vendre », au sens de trahir, est venu plus tard.",
+   "more": "Autrefois, on disait « éventer la mèche » : la découvrir avant que tout n’éclate. « Vendre », au sens de trahir, est venu plus tard.",
    "bron": {
     "naam": "Expressio : vendre la mèche",
     "url": "https://www.expressio.fr/expressions/vendre-la-meche"
@@ -2523,13 +2523,13 @@
    "more": "Dafür helfen die feinen Pilzfäden der Pflanze, Mineralstoffe aus dem Boden zu holen."
   },
   "fr": {
-   "q": "Beaucoup de champignons et de plantes s’entraident. Que reçoit le champignon de la plante ?",
+   "q": "Beaucoup de champignons et de plantes s’entraident. Que reçoit le champignon de la plante ?",
    "opts": [
     "De la lumière du soleil",
     "Des sucres",
     "Des pétales"
    ],
-   "info": "Des sucres : un doux merci.",
+   "info": "Des sucres : un doux merci.",
    "more": "En échange, les fins filaments du champignon aident la plante à puiser des minéraux dans le sol."
   },
   "es": {
@@ -2588,7 +2588,7 @@
    "alt": "Flamingos"
   },
   "fr": {
-   "q": "D’où vient la couleur rose du flamant ?",
+   "q": "D’où vient la couleur rose du flamant ?",
    "opts": [
     "Du soleil",
     "De sa nourriture",
@@ -2647,13 +2647,13 @@
    "more": "Muskeln ziehen sich wie eine Welle zusammen (Peristaltik), und der Schließmuskel unten entspannt sich, um den Bissen durchzulassen."
   },
   "fr": {
-   "q": "Une bouchée peut-elle atteindre ton estomac malgré la gravité ?",
+   "q": "Une bouchée peut-elle atteindre ton estomac malgré la gravité ?",
    "opts": [
     "Oui, des muscles la poussent",
     "Non, elle tombe toujours vers le bas",
     "Seulement si elle est liquide"
    ],
-   "info": "Oui : ton œsophage transporte activement la nourriture jusqu’à l’estomac.",
+   "info": "Oui : ton œsophage transporte activement la nourriture jusqu’à l’estomac.",
    "more": "Des muscles se contractent en vague (le péristaltisme), et le sphincter du bas se détend pour laisser passer la bouchée."
   },
   "es": {
@@ -2704,7 +2704,7 @@
    "more": "Über dem Display liegt ein elektrisches Feld. Dein Finger verändert es an einer Stelle, und daraus berechnet das Handy, wo du tippst."
   },
   "fr": {
-   "q": "Pourquoi un écran de téléphone ne réagit-il généralement pas à un gant ordinaire ?",
+   "q": "Pourquoi un écran de téléphone ne réagit-il généralement pas à un gant ordinaire ?",
    "opts": [
     "Le gant n’est pas conducteur et perturbe trop peu le champ électrique",
     "L’écran a besoin de la chaleur du corps",
@@ -2769,14 +2769,14 @@
    "alt": "Porträt von Joseph Haydn"
   },
   "fr": {
-   "q": "Que font les musiciens à la fin de la symphonie « Les Adieux » de Haydn (n° 45) ?",
+   "q": "Que font les musiciens à la fin de la symphonie « Les Adieux » de Haydn (n° 45) ?",
    "opts": [
     "Ils se lèvent et chantent",
     "Ils échangent leurs instruments",
     "Ils s’arrêtent un par un et s’en vont"
    ],
    "info": "Un par un, ils s’arrêtent et partent, jusqu’à ce qu’il reste deux violons.",
-   "more": "On raconte que c’était un message au prince Esterházy : après un long séjour dans son palais d’été, les musiciens voulaient rentrer chez eux. Le lendemain, la cour est repartie.",
+   "more": "On raconte que c’était un message au prince Esterházy : après un long séjour dans son palais d’été, les musiciens voulaient rentrer chez eux. Le lendemain, la cour est repartie.",
    "alt": "Portrait de Joseph Haydn"
   },
   "es": {
@@ -2821,8 +2821,8 @@
    "alt": "Windmühlen bei Kinderdijk"
   },
   "fr": {
-   "q": "Quel pourcentage des terres néerlandaises se trouve sous le NAP, c’est-à-dire à peu près sous le niveau de la mer ?",
-   "info": "Environ 26 %.",
+   "q": "Quel pourcentage des terres néerlandaises se trouve sous le NAP, c’est-à-dire à peu près sous le niveau de la mer ?",
+   "info": "Environ 26 %.",
    "more": "Grâce aux digues et aux stations de pompage, on y garde quand même les pieds au sec.",
    "alt": "Moulins à Kinderdijk"
   },
@@ -2880,7 +2880,7 @@
    }
   },
   "fr": {
-   "q": "« Tirer son épingle du jeu » : de quel jeu parle-t-on peut-être ?",
+   "q": "« Tirer son épingle du jeu » : de quel jeu parle-t-on peut-être ?",
    "opts": [
     "Un jeu de cartes",
     "Un jeu d’échecs",
