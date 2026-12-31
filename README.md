@@ -122,7 +122,7 @@ Always use the `www` address: a browser keeps separate offline notes per address
 
 ### Wishlist
 A wish is stored like a note, with `kind` = `wish` and JSON as its text (`public/notes/wish.js` says what is in it), so it syncs and goes to the trash the same way.
-Opening the list makes the Worker visit each shop link at most once per 6 hours (`worker/product.js`). It says it is an automated visit; shops that refuse, like bol and Amazon, show as "couldn't check".
+Opening the list makes the Worker visit each shop link at most once per 6 hours (`worker/product.js`). It says it is an automated visit; shops that refuse the server, like bol and Amazon, are visited by the Android app instead (`Shops.java`), over the phone's own connection. If they refuse that too, they show as "couldn't check".
 Shops have no way for other apps to read or change your wishlist there. Import reads a copied wishlist page; export makes text, a spreadsheet, or a list of links to open.
 After a change in `migrations/`: `npx wrangler d1 migrations apply wouter-notes --remote`, before deploying.
 
@@ -131,5 +131,5 @@ One app: it opens the website full screen (a Trusted Web Activity in Chrome) and
 Needs Android 10 or newer, and Chrome. `npm run android` builds `android/build/notes.apk`; the top of `android/build.mjs` says what it needs.
 Copy the file to your phone and open it to install. For the widget, open the app: **More → Connect widget**.
 If the app shows an address bar, `public/.well-known/assetlinks.json` doesn't match the key the app was signed with.
-The widget has its own key, which can only read titles and first lines. **Disconnect widget** makes the key useless.
+The Android app has its own key, which can only read titles, first lines and refused wishlist links, and store what it found at those links. **Disconnect widget** makes the key useless.
 Keep a copy of `android/signing.p12` (not in git); without it you can't install updates over the old version.

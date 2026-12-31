@@ -51,6 +51,7 @@ public class OpenActivity extends Activity {
         super.onCreate(state);
         // Tapping the icon while the app is already open: show it as it was.
         if (!isTaskRoot() && getIntent().hasCategory(Intent.CATEGORY_LAUNCHER)) {
+            ShopsJob.start(getApplicationContext(), true);
             finish();
             return;
         }
@@ -65,6 +66,7 @@ public class OpenActivity extends Activity {
             return;
         }
         Context app = getApplicationContext();
+        ShopsJob.start(app, true);
         if (connection != null) {
             try {
                 app.unbindService(connection);

@@ -4,6 +4,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import { getPlatformProxy } from 'wrangler';
 import worker from '../worker/index.js';
 import { titleOf, snippetOf, previewOf, tagsOf } from '../public/notes/text.js';
@@ -15,7 +16,7 @@ let proxy, env;
 before(async () => {
   proxy = await getPlatformProxy({ persist: false, envFiles: [] });
   env = { DB: proxy.env.DB, NOTES_DEV_OPEN: 'yes' };
-  const sql = ['0001_notes', '0002_wishlist'].map(f => readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), 'utf8')).join('\n').replace(/--.*$/gm, '');
+  const sql = ['0001_notes', '0002_wishlist', '0003_phone_checks'].map(f => readFileSync(new URL(`../migrations/${f}.sql`, import.meta.url), 'utf8')).join('\n').replace(/--.*$/gm, '');
   for (const statement of sql.split(';')) if (statement.trim()) await env.DB.prepare(statement).run();
 });
 after(() => proxy.dispose());
@@ -160,4 +161,38 @@ test('wishes sync separately from notes', async () => {
   const { key } = await (await send('api/widget-key', { method: 'POST' })).json();
   const { notes } = await (await send('widget', { headers: { Authorization: `Bearer ${key}` } })).json();
   assert.ok(!notes.some(n => n.id === id));
+});
+
+test('the phone visits links that refuse the server, and nothing else', async t => {
+  const url = 'https://www.bol.com/nl/nl/p/metronoom/9300000012345678/', id = randomUUID();
+  let shop = () => new Response('', { status: 403 });
+  t.mock.method(globalThis, 'fetch', async () => shop());
+  const check = async () => (await send('api/link', { method: 'POST', body: JSON.stringify({ url }) })).json();
+  const { key } = await (await send('api/widget-key', { method: 'POST' })).json();
+  const headers = { Authorization: `Bearer ${key}` };
+  const links = async () => (await send('widget?links', { headers })).text();
+  const visit = (link, status, html, h = headers) => send('widget', { method: 'POST', headers: h, body: gzipSync(`${link}\n${status}\ntext/html; charset=utf-8\n${link}\n${html}`) });
+  const page = price => `<meta property="og:title" content="Metronoom"><meta property="product:price:amount" content="${price}">`;
+
+  assert.equal((await check()).status, 'unknown');
+  assert.equal(await links(), '', 'not on the wishlist');
+  const { rev } = await (await put(id, { kind: 'wish', body: JSON.stringify({ name: 'x', links: [{ url }] }) })).json();
+  assert.equal(await links(), url + '\n');
+  assert.equal((await visit(url, 200, page(5), {})).status, 401);
+  assert.equal((await visit('https://a.nl/other', 200, page(5))).status, 409);
+  assert.equal((await send('widget', { method: 'POST', headers, body: 'no gzip' })).status, 400);
+  assert.deepEqual(await (await visit(url, 200, page(19.99))).json(), { status: 'ok' });
+  assert.equal((await check()).price, 19.99);
+  assert.equal(await links(), '', 'not again within 6 hours');
+  assert.equal((await visit(url, 200, page(1))).status, 409);
+
+  // Seven hours later the server is refused again: the phone's answer stays, and it may go again.
+  await env.DB.prepare('UPDATE links SET checked = checked - ?1, refused = refused - ?1, phone = phone - ?1 WHERE url = ?2').bind(7 * 36e5, url).run();
+  assert.equal((await check()).status, 'ok');
+  assert.equal(await links(), url + '\n');
+  assert.deepEqual(await (await visit(url, 404, '')).json(), { status: 'gone' });
+  assert.equal((await check()).status, 'gone');
+  await env.DB.prepare('UPDATE links SET phone = 0 WHERE url = ?').bind(url).run();
+  await put(id, { kind: 'wish', base: rev, body: JSON.stringify({ name: 'x', bought: 5, links: [{ url }] }) });
+  assert.equal(await links(), '', 'bought already');
 });

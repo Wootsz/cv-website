@@ -1,7 +1,7 @@
 // The server side of the notes app at /notes/. All other pages are static
 // files that never reach this code (see run_worker_first in wrangler.jsonc).
 import { isOwner } from './auth.js';
-import { checkLink, fetchPhoto, isPublic } from './product.js';
+import { checkLink, fetchPhoto, isPublic, readVisit } from './product.js';
 import { titleOf, snippetOf } from '../public/notes/text.js';
 
 const TRASH_DAYS = 30;
@@ -84,16 +84,23 @@ async function link(request, env) {
   if (!url) return fail(400, 'Not a web address');
   const known = await env.DB.prepare('SELECT * FROM links WHERE url = ?').bind(url).first();
   const now = Date.now();
-  if (known && now - known.checked < CHECK_AGAIN) return json(known);
+  if (known && now - Math.max(known.checked, known.refused) < CHECK_AGAIN) return json(known);
   const found = await checkLink(url);
-  // Without an answer, what the last visit found is still the best there is.
-  const saved = await env.DB.prepare(`
-    INSERT INTO links (url, checked, status, final, name, price, currency, image) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
-    ON CONFLICT (url) DO UPDATE SET checked = ?2, status = ?3, final = COALESCE(?4, final), name = COALESCE(?5, name),
-      currency = CASE WHEN ?6 IS NULL THEN currency ELSE ?7 END, price = COALESCE(?6, price), image = COALESCE(?8, image)
-    RETURNING *`).bind(url, now, found.status, found.final, found.name, found.price, found.currency, found.image).first();
-  return json(saved);
+  if (found.status !== 'unknown') return json(await saveLink(env, url, found, { refused: 0, phone: known?.phone || 0 }));
+  // Refused here, but what the phone saw recently still counts.
+  if (known && known.status !== 'unknown' && now - known.phone < 3 * DAY) {
+    return json(await env.DB.prepare('UPDATE links SET refused = ? WHERE url = ? RETURNING *').bind(now, url).first());
+  }
+  return json(await saveLink(env, url, found, { refused: now, phone: known?.phone || 0 }));
 }
+
+// Without an answer, the name and price from the last visit are still the best there are.
+const saveLink = (env, url, found, { refused, phone }) => env.DB.prepare(`
+  INSERT INTO links (url, checked, status, final, name, price, currency, image, refused, phone) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+  ON CONFLICT (url) DO UPDATE SET checked = ?2, status = ?3, final = COALESCE(?4, final), name = COALESCE(?5, name),
+    currency = CASE WHEN ?6 IS NULL THEN currency ELSE ?7 END, price = COALESCE(?6, price), image = COALESCE(?8, image),
+    refused = ?9, phone = ?10
+  RETURNING *`).bind(url, Date.now(), found.status, found.final, found.name, found.price, found.currency, found.image, refused, phone).first();
 
 async function photo(request) {
   const url = await urlFrom(request);
@@ -105,8 +112,9 @@ async function photo(request) {
 }
 
 // ---------- Phone widget ----------
-// The widget can't sign in, so it has its own key. It can only read the
-// titles and first lines below. Making a new key disconnects the old one.
+// The widget can't sign in, so it has its own key. With it, the Android app can
+// read the titles and first lines below, and visit wishlist links for shops that
+// refuse the server. Making a new key disconnects the old one.
 async function hash(text) {
   return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))).toHex();
 }
@@ -118,11 +126,36 @@ async function newWidgetKey(env) {
   return json({ key });
 }
 
-async function widget(request, env) {
+async function linksForPhone(env) {
+  const { results } = await env.DB.prepare(`SELECT links.url FROM links WHERE refused > 0 AND phone < ?1 AND EXISTS (
+      SELECT 1 FROM notes, json_each(CASE WHEN json_valid(notes.body) THEN notes.body ELSE '{}' END, '$.links') AS l
+      WHERE kind = 'wish' AND deleted = 0 AND purged = 0 AND json_valid(notes.body)
+        AND NOT COALESCE(json_extract(notes.body, '$.bought'), 0) AND json_extract(l.value, '$.url') = links.url)
+    ORDER BY phone LIMIT 10`).bind(Date.now() - CHECK_AGAIN).all();
+  return results.map(r => r.url);
+}
+
+async function phoneVisit(request, env) {
+  const visit = request.body && await readVisit(request).catch(() => null);
+  if (!visit) return fail(400, 'Bad visit');
+  // Only for links that were asked for, so the key can't be used to store anything else.
+  if (!(await linksForPhone(env)).includes(visit.url)) return fail(409, 'Not asked for');
+  const known = await env.DB.prepare('SELECT * FROM links WHERE url = ?').bind(visit.url).first();
+  const found = await visit.found(), now = Date.now();
+  if (found.status === 'unknown') await env.DB.prepare('UPDATE links SET phone = ? WHERE url = ?').bind(now, visit.url).run();
+  else await saveLink(env, visit.url, found, { refused: known.refused, phone: now });
+  return json({ status: found.status });
+}
+
+async function widget(request, url, env) {
   const key = /^Bearer ([0-9a-f]{64})$/.exec(request.headers.get('Authorization') || '')?.[1];
   // Comparing hashes: response timing reveals nothing useful about the key.
   const found = key && await env.DB.prepare("SELECT 1 FROM meta WHERE key = 'widget' AND value = ?").bind(await hash(key)).first();
   if (!found) return fail(401, 'Not connected');
+  if (request.method === 'POST') return phoneVisit(request, env);
+  if (url.searchParams.has('links')) {
+    return new Response((await linksForPhone(env)).map(l => l + '\n').join(''), { headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' } });
+  }
   const { results } = await env.DB.prepare(`SELECT id, substr(body, 1, 600) AS body, pinned FROM notes
     WHERE deleted = 0 AND purged = 0 AND kind = 'note' ORDER BY pinned DESC, updated DESC LIMIT 20`).all();
   return json({ notes: results.map(n => ({ id: n.id, title: titleOf(n.body), snippet: snippetOf(n.body), pinned: !!n.pinned })) });
@@ -177,7 +210,7 @@ export default {
     const url = new URL(request.url);
     try {
       if (url.pathname.startsWith('/notes/api/')) return await api(request, url, env);
-      if (url.pathname === '/notes/widget' && request.method === 'GET') return await widget(request, env);
+      if (url.pathname === '/notes/widget' && ['GET', 'POST'].includes(request.method)) return await widget(request, url, env);
     } catch (e) {
       console.error(JSON.stringify({ message: 'notes request failed', method: request.method, path: url.pathname, error: String(e) }));
       return fail(500, 'Something went wrong');

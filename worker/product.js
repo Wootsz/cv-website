@@ -120,27 +120,51 @@ export function readProduct(html, address) {
 
 const NOTHING = { final: null, name: null, price: null, currency: null, image: null };
 
+// Many shops send you to the home page when a product no longer exists.
+const isHome = address => /^\/([a-z]{2}(-[a-z]{2})?\/?){0,2}$/i.test(new URL(address).pathname);
+
+/** What an answer from a shop means. `html` is only asked for when it matters. */
+async function judge(url, { status, type, address }, html) {
+  if (status === 404 || status === 410) return { ...NOTHING, status: 'gone' };
+  if (status !== 200) return { ...NOTHING, status: 'unknown' };
+  if (!/html/.test(type)) return { ...NOTHING, status: 'ok' };
+  if (isHome(address) && !isHome(url)) return { ...NOTHING, status: 'gone' };
+  let decoder;
+  try { decoder = new TextDecoder(/charset=["']?([\w-]+)/i.exec(type)?.[1] || 'utf-8'); } catch { decoder = new TextDecoder(); }
+  const { blocked, soldOut, ...found } = readProduct(decoder.decode(await html()), address);
+  if (blocked) return { ...NOTHING, status: 'unknown' };
+  return { ...found, status: soldOut ? 'soldout' : 'ok', final: isShort(url) ? cleanUrl(address) : null };
+}
+
 export async function checkLink(url) {
   try {
     const { res, address } = await visit(url, 'text/html,application/xhtml+xml');
-    if (res.status === 404 || res.status === 410) { await res.body?.cancel(); return { ...NOTHING, status: 'gone' }; }
-    if (res.status !== 200 || !/html/.test(res.headers.get('Content-Type') || '')) {
-      await res.body?.cancel();
-      return { ...NOTHING, status: res.status === 200 ? 'ok' : 'unknown' };
-    }
-    // Many shops send you to the home page when a product no longer exists.
-    const home = path => /^\/([a-z]{2}(-[a-z]{2})?\/?){0,2}$/i.test(path);
-    if (home(new URL(address).pathname) && !home(new URL(url).pathname)) { await res.body?.cancel(); return { ...NOTHING, status: 'gone' }; }
-    const charset = /charset=["']?([\w-]+)/i.exec(res.headers.get('Content-Type'))?.[1];
-    let decoder;
-    try { decoder = new TextDecoder(charset || 'utf-8'); } catch { decoder = new TextDecoder(); }
-    const { blocked, soldOut, ...found } = readProduct(decoder.decode(await read(res, MAX_PAGE)), address);
-    if (blocked) return { ...NOTHING, status: 'unknown' };
-    return { ...found, status: soldOut ? 'soldout' : 'ok', final: isShort(url) ? cleanUrl(address) : null };
+    let used = false;
+    const found = await judge(url, { status: res.status, type: res.headers.get('Content-Type') || '', address }, () => { used = true; return read(res, MAX_PAGE); });
+    if (!used) await res.body?.cancel();
+    return found;
   } catch (e) {
     console.warn(JSON.stringify({ message: 'link check failed', error: String(e) }));
     return { ...NOTHING, status: 'unknown' };
   }
+}
+
+/**
+ * A page the phone fetched: gzip of four lines (the link, the status or 0, the
+ * content type, the address it ended at) and then the page. Null if it's malformed.
+ */
+export async function readVisit(request) {
+  const data = await read(new Response(request.body.pipeThrough(new DecompressionStream('gzip'))), MAX_PAGE + 10_000);
+  const lines = [];
+  let at = 0;
+  while (lines.length < 4) {
+    const end = data.indexOf(10, at);
+    if (end < 0 || end - at > 4000) return null;
+    lines.push(new TextDecoder().decode(data.subarray(at, end)));
+    at = end + 1;
+  }
+  const [url, status, type, address] = lines;
+  return { url, found: () => isPublic(address) ? judge(url, { status: Number(status), type, address }, () => data.subarray(at)) : { ...NOTHING, status: 'unknown' } };
 }
 
 /** A product photo, for the app to shrink and keep. Null if it isn't usable, an error if it might work later. */

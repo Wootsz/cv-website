@@ -4,7 +4,8 @@ import { fold } from './text.js';
 
 // A wish: { name, must, note, photo: 'image:<id>' | null, bought: time | 0,
 //           links: [{ url, price, start, currency }] }
-// price is the last one typed or found, start the first one.
+// price is the last one typed or found, start the first one. auto: the name was
+// made from the address, so the real one may replace it.
 export function readWish(body) {
   let w;
   try { w = JSON.parse(body); } catch { w = null; }
@@ -128,7 +129,7 @@ export function toImport(links) {
     // A product often has several links: photo, title, "add to cart". The title is mostly the longest.
     else if (name.length > old.name.length) old.name = name;
   }
-  return [...byKey.values()].map(l => ({ ...l, name: /\p{L}{2}/u.test(l.name) ? l.name : nameFromUrl(l.url) || shopOf(l.url) }));
+  return [...byKey.values()].map(l => /\p{L}{2}/u.test(l.name) ? l : { ...l, name: nameFromUrl(l.url) || shopOf(l.url), auto: true });
 }
 
 /** For Excel: semicolons, and no text that would run as a formula. */

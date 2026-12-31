@@ -13,7 +13,7 @@ export const words = {
     ok: 'works', soldout: 'sold out', gone: 'gone', unknown: 'couldn’t check', unchecked: 'not checked yet',
     cheaper: x => `${x} cheaper than when added`, dearer: x => `${x} more than when added`,
     must: 'Must-have', got: 'Bought', wishName: 'Name', links: 'Where to buy it', linkField: 'Link', priceField: 'Price', addLink: 'Add another shop', removeLink: 'Remove this link',
-    wishNote: 'Note (size, colour, edition…)', saveWish: 'Save', editWish: 'Edit wish', reading: 'Reading the page…', refused: 'This shop doesn’t let the app read its page. Fill in the name and price yourself.', removePhoto: 'Remove photo', addPhoto: 'Choose photo',
+    wishNote: 'Note (size, colour, edition…)', saveWish: 'Save', editWish: 'Edit wish', reading: 'Reading the page…', refused: 'This shop refuses the website. The Android app on your phone will try to find the price and photo, or fill them in yourself.', removePhoto: 'Remove photo', addPhoto: 'Choose photo',
     needName: 'Give it a name first.', badLink: 'This is not a web address: ', onList: name => `This product is already on your list: “${name}”. Open that one instead?`, looksLike: name => `This looks like “${name}”, which is already on your list. Add it anyway?`,
     wishForever: 'Delete this wish forever? This cannot be undone.',
     import: 'Import', importText: 'Open your wishlist at a webshop, select the whole page, copy it, and paste it here. Links in plain text work too. Paste the same list again later to update its prices.', paste: 'Paste here',
@@ -29,7 +29,7 @@ export const words = {
     ok: 'werkt', soldout: 'uitverkocht', gone: 'bestaat niet meer', unknown: 'kon niet controleren', unchecked: 'nog niet gecontroleerd',
     cheaper: x => `${x} goedkoper dan bij toevoegen`, dearer: x => `${x} duurder dan bij toevoegen`,
     must: 'Must-have', got: 'Gekocht', wishName: 'Naam', links: 'Waar te koop', linkField: 'Link', priceField: 'Prijs', addLink: 'Nog een winkel toevoegen', removeLink: 'Deze link verwijderen',
-    wishNote: 'Notitie (maat, kleur, uitgave…)', saveWish: 'Opslaan', editWish: 'Wens bewerken', reading: 'Pagina lezen…', refused: 'Deze winkel laat de app de pagina niet lezen. Vul zelf de naam en prijs in.', removePhoto: 'Foto verwijderen', addPhoto: 'Foto kiezen',
+    wishNote: 'Notitie (maat, kleur, uitgave…)', saveWish: 'Opslaan', editWish: 'Wens bewerken', reading: 'Pagina lezen…', refused: 'Deze winkel weigert de website. De Android-app op je telefoon probeert de prijs en foto te vinden, of vul ze zelf in.', removePhoto: 'Foto verwijderen', addPhoto: 'Foto kiezen',
     needName: 'Geef eerst een naam op.', badLink: 'Dit is geen webadres: ', onList: name => `Dit product staat al op je lijst: “${name}”. Die openen?`, looksLike: name => `Dit lijkt op “${name}”, dat al op je lijst staat. Toch toevoegen?`,
     wishForever: 'Deze wens definitief verwijderen? Dit kan niet ongedaan worden gemaakt.',
     import: 'Importeren', importText: 'Open je verlanglijst bij een webshop, selecteer de hele pagina, kopieer die en plak hem hier. Links in gewone tekst werken ook. Plak dezelfde lijst later opnieuw om de prijzen bij te werken.', paste: 'Plak hier',
@@ -146,13 +146,18 @@ export function draw() {
 
 // ---------- Checking links ----------
 const HOURS6 = 6 * 60 * 60 * 1000;
-const isFresh = url => checks[url] && Date.now() - checks[url].checked < HOURS6;
+const asked = new Map(); // link → when this page last asked the server
+// A refused link may have been visited by the phone since, so ask the server again
+// after a minute. That doesn't bother the shop: the server knows when it last tried.
+const isFresh = url => checks[url] && (Date.now() - (asked.get(url) || 0) < 50_000
+  || (checks[url].status !== 'unknown' && Date.now() - checks[url].checked < HOURS6));
 const asking = new Map(); // link → running request
 
 function ask(url) {
   if (isFresh(url)) return Promise.resolve(checks[url]);
   if (!asking.has(url)) {
     asking.set(url, store.checkLink(url).then(found => {
+      asked.set(url, Date.now());
       if (found) { checks[url] = found; store.setMeta('checks', checks).catch(console.error); }
       return found;
     }).finally(() => asking.delete(url)));
@@ -169,6 +174,11 @@ async function complete(id, url, found) {
   let changed = false;
   if (link.start == null && found.price != null) {
     Object.assign(link, { price: found.price, start: found.price, currency: found.currency || 'EUR' });
+    changed = true;
+  }
+  if (wish.auto && found.name) {
+    wish.name = found.name;
+    delete wish.auto;
     changed = true;
   }
   const image = found.image || link.image;
@@ -188,12 +198,12 @@ async function makePhoto(blob) {
 }
 
 let checkingAll = false;
-export async function checkAll() {
+export async function checkAll(quiet = false) {
   if (checkingAll || !navigator.onLine || document.body.dataset.tab !== 'wishes') return;
   checkingAll = true;
   const jobs = active().filter(w => !w.wish.bought).flatMap(w => w.wish.links.map(l => ({ id: w.id, link: l })))
-    .filter(({ id, link }) => !isFresh(link.url) || (link.start == null && checks[link.url].price != null) || (wishOf(store.wishes.get(id)).photo === undefined && (checks[link.url].image || link.image)));
-  waiting = jobs.length;
+    .filter(({ id, link }) => !isFresh(link.url) || (link.start == null && checks[link.url].price != null) || (wishOf(store.wishes.get(id)).auto && checks[link.url].name) || (wishOf(store.wishes.get(id)).photo === undefined && (checks[link.url].image || link.image)));
+  waiting = quiet ? 0 : jobs.length;
   draw();
   const work = async () => {
     for (let job; (job = jobs.shift());) {
@@ -201,7 +211,7 @@ export async function checkAll() {
         const found = await ask(job.link.url);
         if (found) await complete(job.id, job.link.url, found);
       } catch (e) { jobs.length = 0; console.warn(e); } // offline or signed out: no use going on
-      waiting = jobs.length;
+      waiting = quiet ? 0 : jobs.length;
       draw();
     }
   };
@@ -245,7 +255,10 @@ async function readPage(row) {
   const found = await ask(url).catch(() => null);
   if (session !== editing || !$('wish-dialog').open) return;
   if (found?.final && input.value === url) input.value = found.final;
-  if (!$('wish-name').value.trim()) $('wish-name').value = found?.name || nameFromUrl(found?.final || url);
+  if (!$('wish-name').value.trim()) {
+    $('wish-name').value = found?.name || nameFromUrl(found?.final || url);
+    if (!found?.name) session.auto = $('wish-name').value;
+  }
   if (!price.value && found?.price != null) price.value = price.dataset.shown = String(found.price.toFixed(2)).replace('.', app.lang() === 'nl' ? ',' : '.');
   if (found?.currency) row.link = { ...row.link, currency: found.currency };
   $('wish-message').textContent = found?.price != null ? '' : t('refused');
@@ -296,7 +309,9 @@ async function saveDialog() {
     const price = priceBox.value === priceBox.dataset.shown && same.url ? same.price ?? null : parsePrice(priceBox.value);
     links.push({ ...same, url, price, start: same.start ?? price, currency: same.currency || 'EUR' });
   }
-  const name = $('wish-name').value.trim() || (links[0] && (nameFromUrl(links[0].url) || shopOf(links[0].url)));
+  const typedName = $('wish-name').value.trim();
+  const name = typedName || (links[0] && (nameFromUrl(links[0].url) || shopOf(links[0].url)));
+  const auto = !typedName || typedName === editing.auto || (wish.auto && typedName === wish.name) || undefined;
   if (!name) { $('wish-message').textContent = t('needName'); $('wish-name').focus(); return; }
   if (isNew) {
     const twin = links.map(l => findLink(l.url, id)).find(Boolean);
@@ -305,7 +320,7 @@ async function saveDialog() {
     if (like && !confirm(t('looksLike')(like.wish.name))) return;
   }
   try {
-    await saveWish(id, body, { ...wish, name: name.slice(0, 200), must: $('wish-must').checked, note: $('wish-note').value.trim(), links });
+    await saveWish(id, body, { ...wish, auto, name: name.slice(0, 200), must: $('wish-must').checked, note: $('wish-note').value.trim(), links });
   } catch (e) { console.error(e); $('wish-message').textContent = t('saveFailed'); return; }
   $('wish-dialog').close();
   if (isNew) tab = 'toGet';
@@ -377,8 +392,8 @@ async function doImport() {
   $('import-add').disabled = true;
   try {
     const chosen = candidates.filter(c => c.box.checked), updates = newPrices();
-    for (const { url, name, price, image } of chosen) {
-      await saveWish(crypto.randomUUID(), '', { name, must: false, note: '', bought: 0, links: [{ url, price, start: price, currency: 'EUR', image }] });
+    for (const { url, name, auto, price, image } of chosen) {
+      await saveWish(crypto.randomUUID(), '', { name, auto, must: false, note: '', bought: 0, links: [{ url, price, start: price, currency: 'EUR', image }] });
     }
     for (const c of updates) {
       const row = store.wishes.get(c.known.id), wish = structuredClone(wishOf(row));

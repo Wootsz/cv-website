@@ -8,7 +8,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
-/** Talks to the notes server. The key can only read titles and first lines. */
+/** Talks to the notes server. The key can read titles and first lines, and pass on shop pages. */
 final class Api {
     static final String NOTES = "https://www.wouterbrozius.nl/notes/";
 

@@ -128,7 +128,7 @@ async function update() {
 }
 addEventListener('pagehide', () => { if (editing) save(); });
 addEventListener('online', () => store.sync());
-setInterval(() => { if (!document.hidden) store.sync(); }, 60000);
+setInterval(() => { if (!document.hidden) { store.sync(); wishlist.checkAll(true); } }, 60000);
 
 // ---------- Opening notes ----------
 async function leave() {

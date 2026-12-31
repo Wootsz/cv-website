@@ -36,6 +36,7 @@ public class NotesWidget extends AppWidgetProvider {
             manager.updateAppWidget(id, views);
         }
         manager.notifyAppWidgetViewDataChanged(ids, R.id.rows);
+        ShopsJob.start(context, false);
     }
 
     @Override
