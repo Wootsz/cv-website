@@ -13,6 +13,22 @@ const lines = body => body.split('\n').filter(l => !/^\s*(```|---+\s*$)/.test(l)
 export const titleOf = body => (lines(body)[0] || '').slice(0, 120);
 export const snippetOf = body => lines(body).slice(1).join(' · ').slice(0, 160);
 
+// The first lines below the title, for the cards in the overview. With
+// `word` (already folded), it starts at the line where that word is.
+export function previewOf(body, word = '') {
+  const shown = [];
+  for (const line of body.split('\n')) {
+    if (/^\s*(```|---+\s*$)/.test(line)) continue;
+    const text = plain(line);
+    if (!text) continue;
+    const task = /^\s*(?:[-*+]|\d+[.)])\s+\[([ xX])\]/.exec(line);
+    shown.push((task ? (task[1] === ' ' ? '☐ ' : '☑ ') : /^\s*[-*+]\s/.test(line) ? '• ' : '') + text);
+  }
+  const rest = shown.slice(1);
+  const from = word ? rest.findIndex(l => fold(l).includes(word)) : 0;
+  return rest.slice(from > 5 ? from : 0).slice(0, 10).join('\n').slice(0, 400);
+}
+
 const withoutCode = body => body.replace(/```[\s\S]*?(```|$)/g, ' ').replace(/`[^`\n]*`/g, ' ');
 
 export const TAG = /(^|[\s(])#(\p{L}[\p{L}\p{N}_-]*)/gu;

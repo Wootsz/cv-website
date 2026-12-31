@@ -1,7 +1,7 @@
 // The notes app: what's on screen. Storage and syncing are in store.js.
 import * as store from './store.js';
 import { render, toggleTask } from './markdown.js';
-import { titleOf, snippetOf, tagsOf, imagesOf, fold } from './text.js';
+import { titleOf, previewOf, tagsOf, imagesOf, fold } from './text.js';
 import { zip } from './zip.js';
 
 const $ = id => document.getElementById(id);
@@ -334,7 +334,7 @@ const facts = new Map(); // id → title, tags etc., worked out once per version
 function about(note) {
   let f = facts.get(note.id);
   if (f?.body !== note.body) {
-    f = { body: note.body, title: titleOf(note.body), snippet: snippetOf(note.body), tags: tagsOf(note.body), folded: fold(note.body) };
+    f = { body: note.body, title: titleOf(note.body), tags: tagsOf(note.body), folded: fold(note.body) };
     facts.set(note.id, f);
   }
   return f;
@@ -368,30 +368,58 @@ function drawList() {
     return button;
   }));
 
-  $('list').replaceChildren(...found.map(n => {
-    const f = about(n), link = document.createElement('a');
-    link.href = '#n/' + n.id;
-    if (n.id === open.id) link.setAttribute('aria-current', 'true');
-    // Tapping the open note again should still show it on a phone.
-    link.onclick = () => { if (location.hash === '#n/' + n.id) route(); };
-    const title = Object.assign(document.createElement('b'), { textContent: (n.pinned ? '📌 ' : '') + (f.title || t('untitled')) });
-    const snippet = Object.assign(document.createElement('span'), { textContent: matchIn(n, words) || f.snippet });
-    const date = Object.assign(document.createElement('small'), { textContent: n.deleted ? daysLeft(n) : when(n.updated) });
-    link.append(title, snippet, date);
-    const li = document.createElement('li');
-    li.append(link);
-    return li;
-  }));
+  // On a phone two columns, filled like Google Keep: each next card goes in the shortest.
+  const columns = Array.from({ length: wide.matches ? 1 : 2 }, () => ({ height: 0, items: [] }));
+  for (const n of found) {
+    const column = columns.reduce((a, b) => b.height < a.height ? b : a);
+    const { item, height } = card(n, words);
+    column.items.push(item);
+    column.height += height;
+  }
+  while ($('list').children.length > columns.length) $('list').lastChild.remove();
+  while ($('list').children.length < columns.length) $('list').append(document.createElement('ul'));
+  columns.forEach((c, i) => {
+    const ul = $('list').children[i];
+    // Untouched cards stay in place, so pictures don't flicker and scrolling isn't disturbed.
+    if (c.items.length !== ul.children.length || c.items.some((item, k) => item !== ul.children[k])) ul.replaceChildren(...c.items);
+  });
+  for (const id of cards.keys()) if (!store.notes.has(id)) cards.delete(id);
   $('empty').hidden = found.length > 0;
   $('empty').textContent = t(all.length ? 'emptySearch' : filter.trash ? 'emptyTrash' : 'emptyNotes');
 }
 
-// When searching, show the line where the first word was found.
-function matchIn(note, words) {
-  if (!words.length) return '';
-  const line = note.body.split('\n').slice(1).find(l => fold(l).includes(words[0]));
-  return line ? snippetOf('-\n' + line) || line.trim().slice(0, 160) : '';
+const cards = new Map(); // id → the card as last drawn, and what it was drawn from
+function card(n, words) {
+  const title = about(n).title || t('untitled');
+  const preview = previewOf(n.body, words[0]), image = imagesOf(n.body)[0];
+  const date = (n.pinned ? '📌 ' : '') + (n.deleted ? daysLeft(n) : when(n.updated));
+  const key = JSON.stringify([title, preview, image, date]);
+  let c = cards.get(n.id);
+  if (c?.key !== key) {
+    const link = document.createElement('a'), item = document.createElement('li');
+    link.href = '#n/' + n.id;
+    link.draggable = false;
+    // Tapping the open note again should still show it on a phone.
+    link.onclick = () => { if (location.hash === '#n/' + n.id) route(); };
+    if (image) {
+      const img = Object.assign(document.createElement('img'), { alt: '', hidden: true });
+      imageUrl(image).then(url => { if (url) { img.src = url; img.hidden = false; } }, () => {});
+      link.append(img);
+    }
+    link.append(Object.assign(document.createElement('b'), { textContent: title }));
+    if (preview) link.append(Object.assign(document.createElement('span'), { textContent: preview }));
+    link.append(Object.assign(document.createElement('small'), { textContent: date }));
+    item.append(link);
+    // A rough height in lines, to balance the columns.
+    const lines = preview ? preview.split('\n').reduce((sum, l) => sum + Math.ceil(l.length / 20), 0) : 0;
+    c = { key, item, link, height: 3 + Math.min(lines, 8) + (image ? 5 : 0) };
+    cards.set(n.id, c);
+  }
+  if (n.id === open.id) c.link.setAttribute('aria-current', 'true');
+  else c.link.removeAttribute('aria-current');
+  return c;
 }
+wide.addEventListener('change', () => { if (member) drawList(); });
 
 function drawNote() {
   const note = current(), deleted = !!note?.deleted;
@@ -404,6 +432,7 @@ function drawNote() {
   $('mode').textContent = t(editing ? 'read' : 'edit');
   $('format').hidden = editor.hidden = $('thumbs').hidden = !editing;
   $('reader').hidden = editing;
+  document.body.dataset.mode = editing ? 'edit' : 'read';
   drawThumbs();
   const wanted = editing ? null : lang() + open.text;
   if (wanted !== null && wanted !== shown) {

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { getPlatformProxy } from 'wrangler';
 import worker from '../worker/index.js';
-import { titleOf, snippetOf, tagsOf } from '../public/notes/text.js';
+import { titleOf, snippetOf, previewOf, tagsOf } from '../public/notes/text.js';
 import { toggleTask } from '../public/notes/markdown.js';
 import { zip } from '../public/notes/zip.js';
 
@@ -130,6 +130,8 @@ test('sign-in: only a valid Access token gets in', async t => {
 test('reading titles and tags from text', () => {
   assert.equal(titleOf('\n## **Idee** voor [site](https://x.nl)\nrest'), 'Idee voor site');
   assert.equal(snippetOf('a\n- [x] b\n```\nc'), 'b · c');
+  assert.equal(previewOf('# T\n\n- [ ] a\n- [x] **b**\n- c\n![](image:x)\nd'), '☐ a\n☑ b\n• c\nd');
+  assert.equal(previewOf('T\n1\n2\n3\n4\n5\n6\nMélk\n8', 'melk'), 'Mélk\n8');
   assert.deepEqual(tagsOf('# Kop\n#Één #b2, `#code` x#y (#c) https://a.nl/#z'), ['één', 'b2', 'c']);
   assert.equal(toggleTask('a\n  - [ ] b [ ]', 1), 'a\n  - [x] b [ ]');
   assert.equal(toggleTask('1. [x] b', 0), '1. [ ] b');
