@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"
+      data-title-en="Percussion setup planner — Wouter Brozius"
+      data-title-nl="Slagwerkopstelling maken — Wouter Brozius"
+      data-desc-en="Plan the percussion setup for a percussion group, brass band, fanfare, wind band or orchestra. Drag, turn, print and share."
+      data-desc-nl="Maak de slagwerkopstelling voor een slagwerkgroep, brassband, fanfare, harmonie of orkest. Sleep, draai, print en deel.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Percussion setup planner — Wouter Brozius</title>
+  <meta name="description" content="Plan the percussion setup for a percussion group, brass band, fanfare, wind band or orchestra. Drag, turn, print and share.">
+  <link rel="canonical" href="https://www.wouterbrozius.nl/setup/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>(function(){var l;try{l=new URLSearchParams(location.search).get('lang');if(l==='en'||l==='nl'){localStorage.setItem('lang',l)}else{l=localStorage.getItem('lang')}}catch(e){}if(l!=='en'&&l!=='nl'){l=(navigator.language||'').toLowerCase().indexOf('nl')===0?'nl':'en'}document.documentElement.setAttribute('data-lang',l)})();</script>
+  <script>(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(!/^(normal|sunny|nature|ocean|dark)$/.test(t)){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'normal'}document.documentElement.setAttribute('data-theme',t)})();</script>
+  <link rel="stylesheet" href="/css/styles.css?v=3">
+  <link rel="stylesheet" href="/css/themes.css?v=2">
+  <link rel="stylesheet" href="/css/toys.css">
+  <link rel="stylesheet" href="/css/planner.css">
+  <script src="/js/site.js?v=2" defer></script>
+  <script src="/js/themes.js?v=2" defer></script>
+  <script src="/js/toys.js" defer></script>
+  <script src="/js/instruments.js" defer></script>
+  <script src="/js/planner.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="nl">Naar inhoud</span></a>
+
+  <header class="site-header">
+    <a class="home" href="/">Wouter Brozius</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/"><span lang="en">Resume</span><span lang="nl">Cv</span></a>
+      <a href="/music/"><span lang="en">Music</span><span lang="nl">Muziek</span></a>
+      <a href="/play/"><span lang="en">Play</span><span lang="nl">Spelen</span></a>
+      <select class="theme-select" aria-label="Theme" autocomplete="off">
+        <option value="normal">Light</option>
+        <option value="sunny">Sunny</option>
+        <option value="nature">Nature</option>
+        <option value="ocean">Ocean</option>
+        <option value="dark">Dark</option>
+      </select>
+      <button class="lang-toggle" type="button"><b>EN</b> · NL</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="hero" style="grid-template-columns:1fr">
+      <div>
+        <h1><span lang="en">Percussion setup</span><span lang="nl">Slagwerkopstelling</span></h1>
+        <p class="role"><span lang="en">For percussion groups, brass bands, fanfares, wind bands and orchestras</span><span lang="nl">Voor slagwerkgroepen, brassbands, fanfares, harmonieën en orkesten</span></p>
+      </div>
+    </div>
+    <noscript><p>This page needs JavaScript. / Deze pagina heeft JavaScript nodig.</p></noscript>
+
+    <div id="planner" class="planner" hidden>
+      <div class="bar files">
+        <select id="setups" data-en="My setups" data-nl="Mijn opstellingen"></select>
+        <input id="name" type="text" maxlength="80" autocomplete="off" data-en="Name of this setup" data-nl="Naam van deze opstelling">
+        <button type="button" id="new"><span lang="en">New…</span><span lang="nl">Nieuw…</span></button>
+        <button type="button" id="copy"><span lang="en">Make a copy</span><span lang="nl">Kopie maken</span></button>
+        <button type="button" id="remove"><span lang="en">Delete</span><span lang="nl">Verwijderen</span></button>
+        <span class="push"></span>
+        <button type="button" id="share"><span lang="en">Copy link</span><span lang="nl">Link kopiëren</span></button>
+        <button type="button" id="image"><span lang="en">Save as image</span><span lang="nl">Opslaan als afbeelding</span></button>
+        <button type="button" id="print"><span lang="en">Print</span><span lang="nl">Printen</span></button>
+      </div>
+
+      <div class="board">
+        <div class="palette">
+          <input id="search" type="search" autocomplete="off" data-en="Search instruments" data-nl="Zoek instrumenten">
+          <div id="kinds"></div>
+        </div>
+
+        <div class="work">
+          <div class="bar tools">
+            <button type="button" id="undo" data-en="Undo" data-nl="Ongedaan maken">↶</button>
+            <button type="button" id="redo" data-en="Redo" data-nl="Opnieuw">↷</button>
+            <button type="button" id="zoomout" data-en="Zoom out" data-nl="Uitzoomen">−</button>
+            <button type="button" id="zoomin" data-en="Zoom in" data-nl="Inzoomen">+</button>
+            <button type="button" id="several" aria-pressed="false"><span lang="en">Select several</span><span lang="nl">Meerdere kiezen</span></button>
+            <span class="push"></span>
+            <label><span lang="en">Width</span><span lang="nl">Breedte</span> <input id="width" type="number" min="2" max="40" step="0.5"> m</label>
+            <label><span lang="en">Depth</span><span lang="nl">Diepte</span> <input id="depth" type="number" min="2" max="40" step="0.5"> m</label>
+            <label><input id="names" type="checkbox"> <span lang="en">Names</span><span lang="nl">Namen</span></label>
+            <label><input id="flip" type="checkbox"> <span lang="en">Seen from the players</span><span lang="nl">Gezien vanaf de spelers</span></label>
+          </div>
+          <div class="bar selection" id="selection"></div>
+          <div class="scroller" id="scroller"><svg id="stage" role="group" data-en="The stage, seen from above" data-nl="Het podium, van boven gezien"></svg></div>
+          <p class="status" id="status" role="status"></p>
+        </div>
+      </div>
+
+      <h2 class="print-title" id="printtitle"></h2>
+      <div class="lists">
+        <section><h2><span lang="en">Who plays what</span><span lang="nl">Wie speelt wat</span></h2><div id="players"></div></section>
+        <section><h2><span lang="en">What you need</span><span lang="nl">Wat je nodig hebt</span></h2><ul id="needed"></ul></section>
+      </div>
+    </div>
+
+    <section class="help">
+      <h2><span lang="en">How it works</span><span lang="nl">Zo werkt het</span></h2>
+      <ul>
+        <li><span lang="en">Drag an instrument onto the stage, or click it to add it. Everything is drawn to scale; sizes are typical, so measure your own if it's tight.</span><span lang="nl">Sleep een instrument naar het podium, of klik erop om het toe te voegen. Alles is op schaal getekend met gangbare maten; meet zelf na als het krap wordt.</span></li>
+        <li><span lang="en">Click an instrument to select it, then drag the round handle to turn it. The small arrow shows where the player stands.</span><span lang="nl">Klik op een instrument om het te selecteren en sleep aan het ronde handvat om het te draaien. Het pijltje laat zien waar de speler staat.</span></li>
+        <li><span lang="en">To move several at once, drag a box around them, hold Shift while clicking, or use “Select several”.</span><span lang="nl">Meer tegelijk verplaatsen? Sleep er een kader omheen, klik met Shift ingedrukt, of gebruik “Meerdere kiezen”.</span></li>
+        <li><span lang="en">Keyboard: arrow keys move, R turns (Shift+R the other way), Ctrl+D duplicates, Delete removes, Ctrl+Z undoes.</span><span lang="nl">Toetsenbord: pijltjes verplaatsen, R draait (Shift+R de andere kant op), Ctrl+D dupliceert, Delete verwijdert, Ctrl+Z maakt ongedaan.</span></li>
+        <li><span lang="en">Your setups are saved in this browser only. “Copy link” puts the whole setup, including names, in the link: anyone who opens it gets their own copy.</span><span lang="nl">Je opstellingen worden alleen in deze browser bewaard. “Link kopiëren” zet de hele opstelling, met namen, in de link: wie die opent krijgt een eigen kopie.</span></li>
+      </ul>
+    </section>
+
+    <dialog id="templates" aria-labelledby="templates-title">
+      <h2 id="templates-title"><span lang="en">Start with</span><span lang="nl">Begin met</span></h2>
+      <div id="templatelist"></div>
+      <form method="dialog"><button><span lang="en">Cancel</span><span lang="nl">Annuleren</span></button></form>
+    </dialog>
+  </main>
+
+  <footer class="site-footer">
+    <span>© <span id="year">2026</span> Wouter Brozius</span>
+    <span><a href="https://www.linkedin.com/in/wouter-brozius/">LinkedIn</a> · <a href="https://www.instagram.com/wouter._muziek">Instagram</a></span>
+  </footer>
+</body>
+</html>

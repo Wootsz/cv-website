@@ -51,6 +51,11 @@ a:hover { text-decoration-thickness: 2px; }
 .skip { position: absolute; left: -999px; top: 0; }
 .skip:focus { left: 1rem; top: 1rem; background: var(--paper); padding: .5rem .75rem; z-index: 10; }
 
+/* Dragging in the margins beside the page must not select its text.
+   The notes app shares this file and has its own rules. */
+html:not(:has(body.notes)) { -webkit-user-select: none; user-select: none; }
+html:not(:has(body.notes)) body > :is(header, main, footer) { -webkit-user-select: text; user-select: text; }
+
 /* ---------- Header ---------- */
 .site-header {
   max-width: var(--measure);

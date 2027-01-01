@@ -9,6 +9,7 @@ public/
   index.html          resume
   music/index.html    music page
   play/index.html     rewriting puzzle
+  setup/index.html    percussion setup planner
   404.html
   css/ js/            styles, language toggle, themes, game
   img/photo.jpg       ← portrait on the resume page (square, at least 272×272)
@@ -30,6 +31,9 @@ Editing tips:
   `npm run pdf` does it by hand. This needs Edge or Chrome. If you deploy on git push, run it before you commit.
 - Themes (light, sunny, nature, ocean, dark): colours are in `public/css/themes.css`, the drawn scenery is in `public/js/themes.js`.
   The choice is stored in the browser; first-time visitors get dark if their system is dark, otherwise light (stored as `normal`).
+- Dragging beside the page: `public/js/toys.js`. In the nature theme that gives you a bow and arrow (mouse or pen, not touch).
+- Percussion setup planner: the instruments, their sizes and the templates are in `public/js/instruments.js`, the rest is in `public/js/planner.js`.
+  Setups are stored in the visitor's browser; a shared link holds the whole setup. Never rename an instrument's id, or old setups lose it.
 - Puzzle levels are at the top of `public/js/game.js`. If you add one, check its `par` (minimum moves).
 
 ## Run it locally

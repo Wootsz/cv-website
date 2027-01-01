@@ -1,0 +1,18 @@
+/* Things that happen when you drag beside the page. Drawn by js/toys.js. */
+.toys { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+.toys svg { position: absolute; left: 0; top: 0; overflow: visible; }
+
+html.toy-ready { cursor: crosshair; }
+html.toy-ready body > :is(header, main, footer) { cursor: auto; }
+html.toy-busy, html.toy-busy body * { cursor: grabbing !important; }
+
+.toys .aim { transition: opacity .35s ease .15s; }
+.toys .aim.gone { opacity: 0; }
+.toys .arrow-toy { transform-origin: 61px 14px; will-change: transform; }
+.toys .arrow-toy.stuck { pointer-events: auto; cursor: grab; touch-action: none; }
+.toys .crack path { stroke-dasharray: 1; animation: crack .22s ease-out backwards; }
+.toys .fading { opacity: 0; transition: opacity .6s ease; }
+@keyframes crack { from { stroke-dashoffset: 1; } }
+
+@media (prefers-reduced-motion: reduce) { .toys .crack path { animation: none; } }
+@media print { .toys { display: none; } }
