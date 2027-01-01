@@ -298,6 +298,7 @@ async function ofFilms(res) {
 }
 /** Fails with the message 'no-key' or 'bad-key' if that's the reason. */
 export const searchFilms = async (query, lang) => (await (await ofFilms(await post('film-search', { query, lang }))).json()).results;
+export const similarFilms = async (type, id, lang) => (await (await ofFilms(await call(`film-like?type=${type}&id=${id}&lang=${lang}`))).json()).results;
 /** Null if TMDB no longer knows it. */
 export async function filmDetails(type, id) {
   const res = await call(`film?type=${type}&id=${id}`);

@@ -1,7 +1,7 @@
 // Tests the Watch tab: episodes, and what the Worker makes of TMDB's answers. No network needed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFilm, withStatus, nextEpisode, isWaiting, airDate, isStale, KEEP, sortFilms, sortOf, lengthOf, matches, ORDERS } from '../public/notes/film.js';
+import { readFilm, withStatus, nextEpisode, isWaiting, airDate, isStale, KEEP, sortFilms, sortOf, lengthOf, matches, ORDERS, newSeason, startSeason, tasteOf, pickOne } from '../public/notes/film.js';
 import worker from '../worker/index.js';
 
 const env = { NOTES_DEV_OPEN: 'yes', TMDB_TOKEN: 'test-token' };
@@ -35,16 +35,18 @@ test('from episode to episode, season to season, to the end', () => {
   assert.deepEqual([3, 4, 5].map(e => isWaiting(on(e), weekly, before)), [false, true, true]);
   assert.deepEqual([3, 4, 5].map(e => isWaiting(on(e), weekly, after)), [false, false, true], 'broadcast since');
   assert.deepEqual([airDate(on(4), weekly), airDate(on(5), weekly)], ['2027-01-14', null]);
+  weekly.trailer = null;
   assert.ok(!isStale(on(4), { ...weekly, at: +before }, +before));
   assert.ok(isStale(on(4), { ...weekly, at: +before }, +after), 'time for the next date');
   assert.equal(withStatus({ ...ended, status: 'watched' }, 'want').watched, 0);
 });
 
 test('details are refreshed in time and kept for less than 6 months', () => {
-  const day = 864e5, now = 1000 * day, info = { at: now - 8 * day, next: null };
+  const day = 864e5, now = 1000 * day, info = { at: now - 8 * day, trailer: null, ended: true };
   assert.ok(isStale({ status: 'want' }, info, now));
   assert.ok(!isStale({ status: 'watched' }, info, now));
   assert.ok(isStale({ status: 'watched' }, { at: now }, now), 'from before this was kept');
+  assert.ok(isStale({ type: 'tv', status: 'watched' }, { ...info, ended: false }, now), 'there may be a new season');
   assert.ok(KEEP < 181 * day);
 });
 
@@ -68,9 +70,9 @@ test('searching sends the key to TMDB only, and leaves people out', async t => {
 test('details: Dutch streaming only, no extras as a season', async t => {
   t.mock.method(globalThis, 'fetch', async url => Response.json(
     /providers/.test(url) ? { results: { US: { flatrate: [{ provider_name: 'Hulu' }] }, NL: { link: 'https://www.themoviedb.org/tv/3/watch?locale=NL', flatrate: [{ provider_name: 'Netflix' }], ads: [{ provider_name: 'Netflix' }], buy: [{ provider_name: 'Shop' }] } } }
-      : { overview: /nl-NL/.test(url) ? '' : 'English', poster_path: '/abcdef.jpg', status: 'Ended', seasons: [{ season_number: 0, episode_count: 4 }, { season_number: 1, episode_count: 8 }] }));
+      : { overview: /nl-NL/.test(url) ? '' : 'English', poster_path: '/abcdef.jpg', status: 'Ended', videos: { results: [{ site: 'YouTube', type: 'Teaser', key: 'someTeaser', official: true }, { site: 'Vimeo', type: 'Trailer', key: '12345678' }, { site: 'YouTube', type: 'Trailer', key: '"><script>' }, { site: 'YouTube', type: 'Trailer', key: 'goodTrailer' }] }, seasons: [{ season_number: 0, episode_count: 4 }, { season_number: 1, episode_count: 8 }] }));
   assert.deepEqual(await (await send('film?type=tv&id=3')).json(), {
-    overview: { en: 'English', nl: '' }, poster: '/abcdef.jpg', minutes: null, seasons: [{ n: 1, count: 8 }], aired: null, next: null, ended: true, genres: [], anime: false, score: null, scores: null,
+    overview: { en: 'English', nl: '' }, poster: '/abcdef.jpg', minutes: null, seasons: [{ n: 1, count: 8, date: null }], aired: null, next: null, ended: true, trailer: 'goodTrailer', genres: [], anime: false, score: null, scores: null,
     stream: ['Netflix'], rent: ['Shop'], link: 'https://www.themoviedb.org/tv/3/watch?locale=NL' });
 });
 
@@ -132,4 +134,42 @@ test('filters', () => {
     assert.equal(matches(w, { ...any, ...change }), yes, JSON.stringify(change));
     if (!change.sort) assert.ok(!matches(plain, { ...any, ...change }));
   }
+});
+
+test('a new season of something you have seen', () => {
+  const now = new Date(2027, 5, 1, 12), film = { type: 'tv', status: 'watched', watched: +new Date(2027, 0, 10) };
+  const seasons = [{ n: 1, count: 8, date: '2026-01-01' }, { n: 2, count: 8, date: '2027-05-20' }];
+  assert.deepEqual(newSeason(film, { seasons }, now), { n: 2, date: '2027-05-20', out: true });
+  assert.equal(newSeason({ ...film, watched: +now }, { seasons }, now), null, 'seen after it came out');
+  assert.equal(newSeason({ ...film, status: 'want' }, { seasons }, now), null);
+  assert.equal(newSeason(film, undefined, now), null);
+  const coming = { seasons: seasons.slice(0, 1), next: { season: 2, episode: 1, date: '2027-06-20' } };
+  assert.deepEqual(newSeason(film, coming, now), { n: 2, date: '2027-06-20', out: false });
+  const f = startSeason(film, 2);
+  assert.deepEqual([f.status, f.season, f.episode, f.watched], ['watching', 2, 1, 0]);
+});
+
+test('a surprise: what suits your ratings has a better chance', () => {
+  const one = (film, more) => ({ film, because: ['x'], against: 0, score: 7, genres: [], ...more });
+  // How often the last of these is picked.
+  const share = (found, taste) => { let n = 0; for (let i = 0; i < 1000; i++) if (pickOne(found, taste, () => (i + .5) / 1000).film === found.at(-1).film) n++; return n / 1000; };
+  assert.equal(pickOne([]), null);
+  assert.equal(share([one('a'), one('b')]), .5);
+  assert.ok(share([one('a'), one('b', { because: ['x', 'y'] })]) > .6);
+  assert.ok(share([one('a'), one('b', { against: 1 })]) < .25, 'goes with something you disliked');
+  const rated = (rating, ...ids) => ({ film: { rating }, info: { genres: ids.map(id => [id]) } });
+  const taste = tasteOf([rated(1, 27), rated(1, 27), rated(5, 35), rated(5, 35), rated(0, 18), { film: { rating: 5 } }]);
+  assert.deepEqual([...taste], [[27, -1], [35, 1]]);
+  assert.ok(share([one('a', { genres: [35] }), one('b', { genres: [27] })], taste) < .15);
+  assert.ok(share([one('a', { genres: [18] }), one('b', { genres: [99] })], taste) === .5, 'no opinion');
+});
+
+test('similar titles: only good ones, as the type that was asked for', async t => {
+  let asked;
+  const good = { genre_ids: [10765, 18], id: 5, title: 'Good', vote_average: 7.5, vote_count: 900, release_date: '2001-01-01' };
+  t.mock.method(globalThis, 'fetch', async url => { asked = new URL(url); return Response.json({ results: [good, { ...good, id: 6, vote_average: 5 }, { ...good, id: 7, vote_count: 3 }, { ...good, id: 8, adult: true }] }); });
+  const { results } = await (await send('film-like?type=movie&id=1&lang=nl')).json();
+  assert.deepEqual(results, [{ type: 'movie', tmdb: 5, title: 'Good', year: 2001, overview: '', poster: null, score: 7.5, genres: [878, 14, 18] }]);
+  assert.deepEqual([asked.pathname, asked.searchParams.get('language')], ['/3/movie/1/recommendations', 'nl-NL']);
+  assert.equal((await send('film-like?type=x&id=1')).status, 400);
 });

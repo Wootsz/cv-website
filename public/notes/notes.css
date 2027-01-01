@@ -259,10 +259,12 @@ body[data-tab="todos"] :is(.list-pane, .note-pane) { display: none !important; }
 .todo input[type="text"]:focus { outline: none; border-color: var(--accent); }
 .todo input.todo-title { font-weight: 600; font-size: 1.1rem; }
 .todo ul { list-style: none; margin: 0; padding: 0; }
-.todo li { display: flex; align-items: flex-start; gap: .5rem; }
-.todo li label { flex: 1; min-width: 0; display: flex; gap: .6rem; align-items: baseline; padding-block: .45rem; cursor: pointer; overflow-wrap: anywhere; }
-.todo li input { width: 1.05rem; height: 1.05rem; flex-shrink: 0; accent-color: var(--accent); translate: 0 .15rem; margin: 0; }
-.todo li.done span { color: var(--muted); text-decoration: line-through; }
+.todo li { display: flex; align-items: flex-start; gap: .2rem; }
+.todo li label { display: flex; align-items: center; justify-content: center; min-width: 2.4rem; min-height: 2.4rem; margin-left: -.5rem; cursor: pointer; }
+.todo li input[type="checkbox"] { width: 1.25rem; height: 1.25rem; }
+.todo li input[type="text"] { flex: 1; min-width: 0; width: auto; border-color: var(--accent); }
+.todo li .todo-text { flex: 1; min-width: 0; text-align: left; font-size: 1rem; color: var(--ink); padding: .45rem 0; overflow-wrap: anywhere; cursor: text; }
+.todo li.done .todo-text { color: var(--muted); text-decoration: line-through; }
 .todo li button { background: none; border: 0; color: var(--muted); font-size: 1.2rem; min-width: 2.4rem; min-height: 2.4rem; cursor: pointer; }
 .todo-foot { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .4rem; }
 .todo-foot button, #todo-undo button { background: var(--accent-soft); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; padding: .4rem .8rem; cursor: pointer; font-family: var(--sans); font-size: .85rem; }
@@ -324,3 +326,17 @@ body[data-tab="todos"] :is(.list-pane, .note-pane) { display: none !important; }
 .notes .film-actions button:not(.button) { flex: 1; width: auto; margin: 0; min-height: 2.5rem; color: var(--ink); background: var(--accent-soft); border: 1px solid var(--rule); }
 #film-plain { border-top: 1px solid var(--rule); padding-top: .6rem; }
 #film-plain-text { display: block; font-size: .88rem; margin-bottom: .4rem; overflow-wrap: anywhere; }
+#todo-trash { font-size: .9rem; padding-top: .5rem; flex-shrink: 0; }
+#todo-trash summary { cursor: pointer; color: var(--muted); padding: .6rem 0; }
+#todo-trash ul { list-style: none; margin: 0; padding: 0; max-height: 35vh; overflow-y: auto; }
+#todo-trash li { display: flex; align-items: center; gap: .6rem; padding-block: .4rem; border-top: 1px solid var(--rule); }
+#todo-trash li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#todo-trash small { display: block; color: var(--muted); font-size: .78rem; }
+#todo-trash button { background: var(--accent-soft); border: 1px solid var(--rule); border-radius: 8px; padding: .4rem .8rem; min-height: 2.5rem; cursor: pointer; }
+
+/* ---------- Surprise me ---------- */
+#film-surprise { border-top: 1px solid var(--rule); padding-top: .7rem; font-size: .9rem; }
+#film-surprise span { display: block; color: var(--muted); margin: .1rem 0 .5rem; }
+#film-search-form + #film-message:empty + #film-results:empty { margin: .2rem 0; }
+.film-links { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+.film-links:empty { display: none; }

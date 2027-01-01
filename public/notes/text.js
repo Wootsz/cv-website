@@ -55,6 +55,17 @@ export function readTodo(body) {
   };
 }
 
+/** Other text for the item that reads `was`, near `line` unless it moved. An item that's gone by now comes back. */
+export function editItem(body, line, was, text) {
+  const lines = body.split('\n'), to = text.replace(/\s+/g, ' ').trim();
+  const reads = l => TASK.exec(l)?.[4] === was;
+  const at = reads(lines[line] ?? '') ? line : lines.findIndex(reads);
+  if (!to || to === was) return body;
+  if (at < 0) return addItem(body, to);
+  lines[at] = lines[at].replace(TASK, (_, start, done, end) => start + done + end + to);
+  return lines.join('\n');
+}
+
 export function addItem(body, text) {
   const lines = body.split('\n');
   let at = lines.findLastIndex(isTask);

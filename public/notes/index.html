@@ -105,6 +105,7 @@
         </div>
         <div id="todo-lists"></div>
         <p id="todo-empty" data-t="noLists" hidden></p>
+        <details id="todo-trash" hidden><summary></summary><ul></ul></details>
         <p id="todo-undo" role="status" hidden></p>
       </section>
 
@@ -209,6 +210,11 @@
       <form id="film-search-form"><input type="search" id="film-query" maxlength="200" autocomplete="off" enterkeyhint="search" data-t-ph="filmQuery" data-t-label="filmQuery"></form>
       <p id="film-message" role="status"></p>
       <ul id="film-results"></ul>
+      <div id="film-surprise">
+        <b data-t="surprise"></b>
+        <span data-t="surpriseText"></span>
+        <div class="film-actions"><button type="button" id="film-surprise-movie" data-t="film"></button><button type="button" id="film-surprise-tv" data-t="series"></button></div>
+      </div>
       <div id="film-plain" hidden>
         <span id="film-plain-text"></span>
         <div class="film-actions"><button type="button" id="film-plain-add" data-t="newFilm"></button><button type="button" id="film-plain-seen" data-t="seenIt"></button></div>

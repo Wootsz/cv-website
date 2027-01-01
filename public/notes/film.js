@@ -52,14 +52,24 @@ export function isWaiting(film, info, now = Date.now()) {
 }
 /** When the next episode is broadcast, if that's known: YYYY-MM-DD. */
 export const airDate = (film, info) => info?.next && info.next.season === film.season && info.next.episode === film.episode ? info.next.date : null;
+/** A season that came out after you'd seen it all: { n, date }, with a later `date` if it's only announced. */
+export function newSeason(film, info, now = Date.now()) {
+  if (film.type !== 'tv' || film.status !== 'watched' || !film.watched) return null;
+  const since = today(film.watched), seasons = info?.seasons || [];
+  const out = seasons.find(s => s.date && s.date > since && s.date <= today(now));
+  if (out) return { n: out.n, date: out.date, out: true };
+  return info?.next?.episode === 1 && info.next.date > today(now) ? { n: info.next.season, date: info.next.date, out: false } : null;
+}
+export const startSeason = (film, n) => ({ ...film, status: 'watching', watched: 0, season: n, episode: 1 });
+
 export const episodesOf = (film, info) => episodesIn(info, film.season);
 
 const DAY = 864e5;
 /** TMDB allows keeping its data for 6 months; this stays safely below that. */
 export const KEEP = 170 * DAY;
-/** Where something streams changes often, but matters less once you've seen it. */
-export const isStale = (film, info, now = Date.now()) => !info || (!info.missing && info.next === undefined)
-  || (!!info.next?.date && info.next.date <= today(now) && today(info.at) < info.next.date) || now - info.at > (film.status === 'watched' ? 60 : 7) * DAY;
+/** Where something streams changes often, but matters less once you've seen it. A series may get a new season. */
+export const isStale = (film, info, now = Date.now()) => !info || (!info.missing && info.trailer === undefined)
+  || (!!info.next?.date && info.next.date <= today(now) && today(info.at) < info.next.date) || now - info.at > (film.status === 'watched' && (film.type !== 'tv' || info.ended) ? 60 : 7) * DAY;
 
 // ---------- Sorting and filtering ----------
 /** movie | tv | anime */
@@ -98,3 +108,29 @@ export const matches = ({ film, info }, { sort, genre, longest }) =>
   (!sort || sortOf(film, info) === sort)
   && (!genre || !!info?.genres?.some(g => g[0] === Number(genre)))
   && (!longest || (!!info?.minutes && info.minutes <= Number(longest)));
+
+// ---------- Surprise me ----------
+/** What you think of each genre, from -2 (bad) to 2, going by your ratings. Careful with few of them. */
+export function tasteOf(list) {
+  const sums = new Map();
+  for (const { film, info } of list) if (film.rating) for (const [id] of info?.genres || []) {
+    const [sum, n] = sums.get(id) || [0, 0];
+    sums.set(id, [sum + film.rating - 3, n + 1]);
+  }
+  return new Map([...sums].map(([id, [sum, n]]) => [id, sum / (n + 2)]));
+}
+
+/**
+ * Picks one of `found`: [{ film, score, genres, because, against }], with how many titles you
+ * liked (`because`) and disliked (`against`) it goes with. A better match has a better
+ * chance, but it stays a surprise.
+ */
+export function pickOne(found, taste = new Map(), random = Math.random) {
+  const weight = f => {
+    const known = f.genres.filter(id => taste.has(id)).map(id => taste.get(id));
+    const fits = known.length ? known.reduce((a, b) => a + b) / known.length : 0;
+    return f.because.length * Math.max(.5, f.score - 5) * 3 ** fits * .25 ** f.against;
+  };
+  let left = random() * found.reduce((sum, f) => sum + weight(f), 0);
+  return found.find(f => (left -= weight(f)) < 0) || found.at(-1) || null;
+}

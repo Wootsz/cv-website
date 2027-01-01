@@ -1,6 +1,6 @@
 // The Watch tab: films and series. They are stored and synced by store.js, like notes.
 import * as store from './store.js';
-import { readFilm, keyOf, withStatus, nextEpisode, isWaiting, airDate, episodesOf, isStale, KEEP, sortOf, lengthOf, sortFilms, matches, ORDERS } from './film.js';
+import { readFilm, keyOf, withStatus, nextEpisode, isWaiting, airDate, episodesOf, isStale, KEEP, sortOf, lengthOf, sortFilms, matches, ORDERS, newSeason, startSeason, tasteOf, pickOne } from './film.js';
 import { fold } from './text.js';
 import { toCsv } from './wish.js';
 
@@ -18,6 +18,9 @@ export const words = {
     filmForever: 'Delete this forever? This cannot be undone.', streamSource: 'Where it streams:', scoreSource: 'Other scores:',
     anime: 'Anime', clearFilter: 'Clear filters', turnOrder: 'Reverse the order', kind: 'Type', genre: 'Genre', longest: 'Length', all: 'All',
     order_recent: 'Latest', order_title: 'Name', order_year: 'Year', order_length: 'Duration', order_mine: 'Your rating', order_rt: 'Rotten Tomatoes', order_imdb: 'IMDb', order_meta: 'Metacritic', order_tmdb: 'TMDB score',
+    seasonOut: n => `Season ${n} is out`, seasonComing: (n, day) => `Season ${n} starts ${day}`, watchSeason: n => `Watch season ${n}`, nNew: n => `${n} new`, trailer: 'Trailer',
+    surprise: 'Surprise me', surpriseText: 'Picks something at random that suits your ratings: like what you gave 4 or 5 stars, unlike what you gave 1 or 2.', because: title => `Because you liked “${title}”`, picking: 'Picking something…',
+    likeFirst: 'First give a few titles of this kind 4 or 5 stars. Titles added without details don’t count.', noSurprise: 'You’ve had everything I could find. Rate some more titles, or try again to start over.',
     noMatch: 'Nothing matches these filters.', perEpisode: n => `${n} min per episode`, inTotal: h => `${h} hours in total`,
   },
   nl: {
@@ -31,6 +34,9 @@ export const words = {
     filmForever: 'Dit definitief verwijderen? Dit kan niet ongedaan worden gemaakt.', streamSource: 'Waar het te zien is:', scoreSource: 'Andere scores:',
     anime: 'Anime', clearFilter: 'Filters wissen', turnOrder: 'Volgorde omdraaien', kind: 'Soort', genre: 'Genre', longest: 'Duur', all: 'Alles',
     order_recent: 'Nieuwste', order_title: 'Naam', order_year: 'Jaar', order_length: 'Duur', order_mine: 'Jouw cijfer', order_rt: 'Rotten Tomatoes', order_imdb: 'IMDb', order_meta: 'Metacritic', order_tmdb: 'TMDB-score',
+    seasonOut: n => `Seizoen ${n} is uit`, seasonComing: (n, day) => `Seizoen ${n} begint ${day}`, watchSeason: n => `Seizoen ${n} kijken`, nNew: n => `${n} nieuw`, trailer: 'Trailer',
+    surprise: 'Verras me', surpriseText: 'Kiest willekeurig iets dat past bij je beoordelingen: zoals wat je 4 of 5 sterren gaf, en niet zoals wat je 1 of 2 gaf.', because: title => `Omdat je “${title}” goed vond`, picking: 'Iets uitzoeken…',
+    likeFirst: 'Geef eerst een paar titels van deze soort 4 of 5 sterren. Titels zonder details tellen niet mee.', noSurprise: 'Je hebt alles gehad wat ik kon vinden. Beoordeel meer titels, of probeer het opnieuw om weer vooraan te beginnen.',
     noMatch: 'Niets past bij deze filters.', perEpisode: n => `${n} min per aflevering`, inTotal: h => `${h} uur in totaal`,
   },
 };
@@ -67,8 +73,11 @@ function starsOf(n) {
 function waitingFor(film, info) {
   const date = airDate(film, info);
   if (!date) return t('upToDate')(film.season, film.episode);
+  return t('airs')(film.season, film.episode, dayOf(date));
+}
+function dayOf(date) {
   const day = new Date(date + 'T12:00');
-  return t('airs')(film.season, film.episode, day.toLocaleDateString(app.lang() === 'nl' ? 'nl-NL' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', ...(day.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) }));
+  return day.toLocaleDateString(app.lang() === 'nl' ? 'nl-NL' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', ...(day.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) });
 }
 const KIND = { movie: 'film', tv: 'series', anime: 'anime' };
 const factsOf = (film, info) => [t(KIND[sortOf(film, info)]), film.year, info?.minutes && t(film.type === 'tv' ? 'perEpisode' : 'minutes')(info.minutes), info?.seasons?.length && t('seasons')(info.seasons.length)].filter(Boolean).join(' · ');
@@ -113,7 +122,8 @@ function poster(path, small) {
 const cards = new Map(); // id → the card as last drawn, and what it was drawn from
 
 function card({ row, id, film, info }) {
-  const key = JSON.stringify([row.body, row.deleted, info, app.lang(), isWaiting(film, info)]), old = cards.get(id);
+  const season = newSeason(film, info);
+  const key = JSON.stringify([row.body, row.deleted, info, app.lang(), isWaiting(film, info), season]), old = cards.get(id);
   if (old?.key === key) return old.item;
   const where = film.status === 'watched' ? '' : whereOf(info), waiting = isWaiting(film, info);
   const busy = film.type === 'tv' && film.status === 'watching';
@@ -125,6 +135,7 @@ function card({ row, id, film, info }) {
       genresOf(info) && el('small', { textContent: genresOf(info) }),
       scoresOf(info) && el('small', { className: 'film-scores', textContent: scoresOf(info) }),
       busy && el('small', { className: 'good', textContent: waiting ? waitingFor(film, info) : t('at')(film.season || 1, film.episode || 1, episodesOf(film, info)) }),
+      season && el('small', { className: 'good', textContent: season.out ? t('seasonOut')(season.n) : t('seasonComing')(season.n, dayOf(season.date)) }),
       where && el('small', { textContent: where }),
       overviewOf(info) && el('small', { className: 'film-overview', textContent: overviewOf(info) }),
       film.note && el('small', { className: 'wish-note', textContent: film.note })));
@@ -143,6 +154,10 @@ function card({ row, id, film, info }) {
       change(id, f => nextEpisode(f, infoOf(f)));
     } }));
   }
+  if (season?.out && !row.deleted) foot.append(el('button', { type: 'button', textContent: '▶ ' + t('watchSeason')(season.n), onclick: () => {
+    tab = 'watching';
+    change(id, f => startSeason(f, season.n));
+  } }));
   const item = el('li', {}, open, foot);
   cards.set(id, { key, item });
   return item;
@@ -156,11 +171,13 @@ export function draw() {
   const found = filtered ? here.filter(w => matches(w, filter)) : here;
   if (tab === 'trash') found.sort((a, b) => b.row.deleted - a.row.deleted);
   else sortFilms(found, order, turned);
+  const isNew = w => !w.row.deleted && !!newSeason(w.film, w.info)?.out, fresh = all.filter(isNew).length;
+  if (tab === 'watched' && order === 'recent') found.sort((a, b) => isNew(b) - isNew(a));
   drawChoices(here, found.length);
   for (const b of document.querySelectorAll('[data-films]')) {
     const name = b.dataset.films, n = all.filter(w => inTab(w, name)).length;
     b.setAttribute('aria-pressed', name === tab);
-    b.textContent = t(name) + (n && name !== 'trash' ? ` ${n}` : '');
+    b.textContent = t(name) + (n && name !== 'trash' ? ` ${n}` : '') + (name === 'watched' && fresh ? ` · ${t('nNew')(fresh)}` : '');
   }
   const items = found.map(card), ul = $('film-list');
   if (items.length !== ul.children.length || items.some((x, i) => x !== ul.children[i])) ul.replaceChildren(...items);
@@ -252,20 +269,24 @@ function openSearch(id = null, query = '') {
   $('film-results').replaceChildren();
   $('film-message').textContent = '';
   $('film-plain').hidden = true;
+  $('film-surprise').hidden = !!query || !!id;
   if (!$('film-search').open) $('film-search').showModal();
   $('film-query').focus();
   if (query) search();
 }
 
+const problemOf = e => ({ 'no-key': 'noKey', 'bad-key': 'badKey' }[e.message] || (navigator.onLine ? 'failed' : 'searchOffline'));
+
 async function search() {
   clearTimeout(searchTimer);
   const mine = ++turn, query = $('film-query').value.trim();
   $('film-plain').hidden = !query || !!detailsFor;
+  $('film-surprise').hidden = !!query || !!detailsFor;
   $('film-plain-text').textContent = t('plainAdd')(query);
   if (query.length < 2) { $('film-results').replaceChildren(); $('film-message').textContent = ''; return; }
   $('film-message').textContent = t('searching');
   let found = [], problem = '';
-  try { found = await store.searchFilms(query, app.lang()); } catch (e) { problem = { 'no-key': 'noKey', 'bad-key': 'badKey' }[e.message] || (navigator.onLine ? 'failed' : 'searchOffline'); }
+  try { found = await store.searchFilms(query, app.lang()); } catch (e) { problem = problemOf(e); }
   if (mine !== turn) return;
   $('film-message').textContent = problem ? t(problem) : found.length ? '' : t('nothingFound');
   marks = [];
@@ -273,6 +294,55 @@ async function search() {
 }
 
 const findRow = film => rows().find(w => !w.row.deleted && keyOf(w.film) === keyOf(film));
+
+// ---------- Surprise me ----------
+const similar = new Map(); // what TMDB recommends with a title, for as long as the app is open
+const offered = new Set(); // already suggested
+
+async function surprise(type) {
+  const mine = ++turn;
+  clearTimeout(searchTimer);
+  const rated = rows().filter(w => !w.row.deleted && w.film.rating && w.film.tmdb);
+  const some = test => rated.filter(w => w.film.type === type && test(w.film.rating)).map(w => [Math.random(), w.film]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const liked = some(r => r >= 4), disliked = some(r => r <= 2).slice(0, 6);
+  $('film-results').replaceChildren();
+  $('film-message').textContent = t(liked.length ? 'picking' : 'likeFirst');
+  if (!liked.length) return;
+  // In the trash counts as known too: that's something you didn't want.
+  const known = new Set(rows().map(w => keyOf(w.film)));
+  const listOf = async f => {
+    const key = app.lang() + keyOf(f);
+    if (!similar.has(key)) similar.set(key, await store.similarFilms(f.type, f.tmdb, app.lang()));
+    return [f.title, similar.get(key)];
+  };
+  let found = [], problem = '';
+  try {
+    const against = new Map();
+    for (const [, list] of await Promise.all(disliked.map(listOf))) for (const film of list) against.set(keyOf(film), (against.get(keyOf(film)) || 0) + 1);
+    while (liked.length && !found.length) {
+      const lists = await Promise.all(liked.splice(0, 4).map(listOf));
+      const byKey = new Map();
+      for (const [title, list] of lists) for (const { score, genres, ...film } of list) {
+        const key = keyOf(film);
+        if (known.has(key) || offered.has(key)) continue;
+        if (!byKey.has(key)) byKey.set(key, { film, score, genres, because: [], against: against.get(key) || 0 });
+        byKey.get(key).because.push(title);
+      }
+      found = [...byKey.values()];
+    }
+  } catch (e) { problem = problemOf(e); }
+  if (mine !== turn) return;
+  const one = pickOne(found, tasteOf(rated));
+  if (!one) {
+    if (!problem) offered.clear();
+    $('film-message').textContent = t(problem || 'noSurprise');
+    return;
+  }
+  offered.add(keyOf(one.film));
+  $('film-message').textContent = t('because')(one.because[0]);
+  marks = [];
+  $('film-results').replaceChildren(result(one.film));
+}
 
 let marks = []; // for every search result: shows whether it's on the list by now
 function result(film) {
@@ -351,7 +421,8 @@ function showDetails(id) {
   $('film-about').textContent = overviewOf(info);
   const where = [info?.stream?.length && t('streams')(info.stream.join(', ')), info?.rent?.length && t('rents')(info.rent.join(', '))].filter(Boolean);
   $('film-where').replaceChildren(...(where.length ? where : [whereOf(info)]).filter(Boolean).map(textContent => el('p', { textContent })),
-    ...(info?.link ? [el('p', {}, el('a', { href: info.link, target: '_blank', rel: 'noopener noreferrer', textContent: t('whereToWatch') }))] : []));
+    el('p', { className: 'film-links' }, ...[info?.trailer && ['https://www.youtube.com/watch?v=' + info.trailer, '▶ ' + t('trailer')], info?.link && [info.link, t('whereToWatch')]].filter(Boolean)
+      .map(([href, textContent]) => el('a', { href, target: '_blank', rel: 'noopener noreferrer', textContent }))));
 }
 
 function edit(id) {
@@ -414,6 +485,8 @@ export async function setup(tools) {
   $('film-turn').onclick = () => { turned = !turned; keepOrder(); };
   $('film-query').oninput = () => { clearTimeout(searchTimer); turn++; searchTimer = setTimeout(search, 400); };
   $('film-search-form').onsubmit = e => { e.preventDefault(); search(); };
+  $('film-surprise-movie').onclick = () => surprise('movie');
+  $('film-surprise-tv').onclick = () => surprise('tv');
   $('film-plain-add').onclick = () => addPlain(false);
   $('film-plain-seen').onclick = () => addPlain(true);
   $('film-close').onclick = () => $('film-search').close();

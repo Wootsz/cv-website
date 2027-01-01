@@ -26,11 +26,20 @@ const placeOf = e => e ? { season: e.season_number, episode: e.episode_number, d
 const yearOf = date => Number(/^\d{4}/.exec(date || '')?.[0]) || null;
 const language = lang => lang === 'nl' ? 'nl-NL' : 'en-US';
 
+const brief = (r, type) => ({
+  type, tmdb: r.id, title: r.title || r.name || '', year: yearOf(r.release_date || r.first_air_date), overview: r.overview || '', poster: r.poster_path || null,
+});
+
 export async function searchFilms(env, query, lang) {
   const found = await ask(env, 'search/multi', { query, language: language(lang), include_adult: 'false' });
-  return (found?.results || []).filter(r => r.media_type === 'movie' || r.media_type === 'tv').map(r => ({
-    type: r.media_type, tmdb: r.id, title: r.title || r.name || '', year: yearOf(r.release_date || r.first_air_date),
-    overview: r.overview || '', poster: r.poster_path || null,
+  return (found?.results || []).filter(r => r.media_type === 'movie' || r.media_type === 'tv').map(r => brief(r, r.media_type));
+}
+
+/** What TMDB recommends to people who like this one; only what enough visitors thought was good. */
+export async function similarFilms(env, type, id, lang) {
+  const found = await ask(env, `${type}/${id}/recommendations`, { language: language(lang) });
+  return (found?.results || []).filter(r => !r.adult && r.vote_count >= 50 && r.vote_average >= 6).map(r => ({
+    ...brief(r, type), score: r.vote_average, genres: (r.genre_ids || []).flatMap(id => SPLIT[id]?.map(g => g[0]) || [id]),
   }));
 }
 
@@ -64,10 +73,17 @@ async function otherScores(env, imdb) {
   }
 }
 
+/** The id of the best trailer on YouTube, or null. */
+function trailerOf(videos) {
+  const good = videos.filter(v => v.site === 'YouTube' && /^[\w-]{6,20}$/.test(v.key) && ['Trailer', 'Teaser'].includes(v.type));
+  const worth = v => (v.type === 'Trailer' ? 2 : 0) + (v.official ? 1 : 0);
+  return good.sort((a, b) => worth(b) - worth(a))[0]?.key || null;
+}
+
 /** Everything shown about one film or series, or null if TMDB no longer has it. */
 export async function filmDetails(env, type, id) {
   const [en, nl, where] = await Promise.all([
-    ask(env, `${type}/${id}`, { language: language('en'), append_to_response: 'external_ids' }),
+    ask(env, `${type}/${id}`, { language: language('en'), append_to_response: 'external_ids,videos', include_video_language: 'en,nl,null' }),
     ask(env, `${type}/${id}`, { language: language('nl') }),
     ask(env, `${type}/${id}/watch/providers`),
   ]);
@@ -85,9 +101,10 @@ export async function filmDetails(env, type, id) {
     score: en.vote_count > 0 ? Math.round(en.vote_average * 10) / 10 : null, // TMDB's visitors, out of 10
     scores,
     // Season 0 holds the extras.
-    seasons: (en.seasons || []).filter(s => s.season_number > 0 && s.episode_count > 0).map(s => ({ n: s.season_number, count: s.episode_count })),
+    seasons: (en.seasons || []).filter(s => s.season_number > 0 && s.episode_count > 0).map(s => ({ n: s.season_number, count: s.episode_count, date: s.air_date || null })),
     aired: placeOf(en.last_episode_to_air), next: placeOf(en.next_episode_to_air),
     ended: ['Ended', 'Canceled'].includes(en.status),
+    trailer: trailerOf(en.videos?.results || []),
     stream: names('flatrate', 'free', 'ads'), rent: names('rent', 'buy'),
     link: /^https:\/\/www\.themoviedb\.org\//.test(here.link) ? here.link : null,
   };

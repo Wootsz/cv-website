@@ -2,7 +2,7 @@
 // files that never reach this code (see run_worker_first in wrangler.jsonc).
 import { isOwner } from './auth.js';
 import { checkLink, fetchPhoto, isPublic, readVisit } from './product.js';
-import { searchFilms, filmDetails, fetchPoster, isPoster, TmdbError } from './tmdb.js';
+import { searchFilms, similarFilms, filmDetails, fetchPoster, isPoster, TmdbError } from './tmdb.js';
 import { titleOf, snippetOf } from '../public/notes/text.js';
 
 const TRASH_DAYS = 30;
@@ -120,9 +120,10 @@ async function films(what, request, url, env) {
       if (typeof query !== 'string' || !query.trim() || query.length > 200) return fail(400, 'Nothing to search for');
       return json({ results: await searchFilms(env, query.trim(), lang) });
     }
-    if (what === 'film') {
+    if (what === 'film' || what === 'film-like') {
       const type = url.searchParams.get('type'), id = url.searchParams.get('id');
       if (!['movie', 'tv'].includes(type) || !/^\d{1,9}$/.test(id)) return fail(400, 'Not a film');
+      if (what === 'film-like') return json({ results: await similarFilms(env, type, id, url.searchParams.get('lang')) });
       const found = await filmDetails(env, type, id);
       return found ? json(found) : fail(404, 'No such film');
     }
@@ -229,7 +230,7 @@ async function api(request, url, env) {
     if (kind === 'changes' && !id && method === 'GET') return changes(url, env);
     if (kind === 'link' && !id && method === 'POST') return link(request, env);
     if (kind === 'photo' && !id && method === 'POST') return photo(request);
-    if ({ 'film-search': 'POST', film: 'GET', poster: 'GET' }[kind] === method && !id) return films(kind, request, url, env);
+    if ({ 'film-search': 'POST', film: 'GET', 'film-like': 'GET', poster: 'GET' }[kind] === method && !id) return films(kind, request, url, env);
     const app = { 'widget-key': 'widget', 'launcher-key': 'launcher' }[kind];
     if (app && !id && method === 'POST') return newKey(app, env);
     if (app && !id && method === 'DELETE') {

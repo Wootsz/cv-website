@@ -774,7 +774,7 @@ $('android-link').onclick = () => tell(t('updateHow'));
 // ---------- Start ----------
 async function begin() {
   await wishlist.setup({ t, lang, say, syncSoon, shrink, imageUrl });
-  todo.setup({ t, syncSoon });
+  todo.setup({ t, daysLeft, syncSoon });
   await films.setup({ t, lang, say, syncSoon });
   await store.start(refresh, async () => {
     if (!member && store.status === 'ok') {

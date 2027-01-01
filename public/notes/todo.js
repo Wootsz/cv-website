@@ -1,16 +1,16 @@
 // The to-do tab. Lists are stored and synced by store.js, like notes.
 import * as store from './store.js';
 import { toggleTask } from './markdown.js';
-import { readTodo, addItem, removeLine, clearDone, renameTodo } from './text.js';
+import { readTodo, addItem, editItem, removeLine, clearDone, renameTodo } from './text.js';
 
 const $ = id => document.getElementById(id);
 
 export const words = {
-  en: { todos: 'To-do', newList: 'New list', noLists: 'No lists yet.', listName: 'Name of the list', addItem: 'Add something', removeItem: 'Remove', clearDone: 'Remove ticked', deleteList: 'Delete list', listDeleted: 'List deleted.', undo: 'Undo' },
-  nl: { todos: 'Taken', newList: 'Nieuwe lijst', noLists: 'Nog geen lijsten.', listName: 'Naam van de lijst', addItem: 'Iets toevoegen', removeItem: 'Weghalen', clearDone: 'Afgevinkte weghalen', deleteList: 'Lijst verwijderen', listDeleted: 'Lijst verwijderd.', undo: 'Ongedaan maken' },
+  en: { todos: 'To-do', newList: 'New list', noLists: 'No lists yet.', listName: 'Name of the list', addItem: 'Add something', removeItem: 'Remove', clearDone: 'Remove ticked', deleteList: 'Delete list', listDeleted: 'List deleted.', undo: 'Undo', editTodo: 'Change', deletedLists: n => `Deleted lists (${n})`, noName: 'No name' },
+  nl: { todos: 'Taken', newList: 'Nieuwe lijst', noLists: 'Nog geen lijsten.', listName: 'Naam van de lijst', addItem: 'Iets toevoegen', removeItem: 'Weghalen', clearDone: 'Afgevinkte weghalen', deleteList: 'Lijst verwijderen', listDeleted: 'Lijst verwijderd.', undo: 'Ongedaan maken', editTodo: 'Wijzigen', deletedLists: n => `Verwijderde lijsten (${n})`, noName: 'Zonder naam' },
 };
 
-let app; // { t, syncSoon } from app.js
+let app; // { t, daysLeft, syncSoon } from app.js
 const cards = new Map(); // id → its elements. They stay, so typing isn't disturbed by a sync.
 let queue = Promise.resolve();
 
@@ -62,6 +62,13 @@ async function removeList(id) {
   $('todo-undo').hidden = false;
 }
 
+let pressed = 0; // timer while a tap or click is going on
+function holdStill() {
+  const release = wait => { clearTimeout(pressed); pressed = setTimeout(() => { pressed = 0; draw(); }, wait); };
+  addEventListener('mousedown', () => release(1000), true); // a phone sends these for a tap, too
+  addEventListener('mouseup', () => { if (pressed) release(50); }, true); // the click comes right after
+}
+
 export function draw() {
   if (document.body.dataset.tab !== 'todos') return;
   const { t } = app;
@@ -78,20 +85,66 @@ export function draw() {
     c.clear.hidden = !items.some(i => i.done);
     c.remove.textContent = t('deleteList');
     const key = JSON.stringify([items, t('removeItem')]);
-    if (c.drawn === key) continue;
+    // Not while an item is being changed, nor halfway through a tap: that would lose the tap.
+    if (c.drawn === key || pressed || c.list.querySelector('input[type="text"]')) continue;
     c.drawn = key;
     c.list.replaceChildren(...items.map(i => {
-      const same = b => b.split('\n')[i.line] === body.split('\n')[i.line]; // not if it moved in the meantime
+      const same = b => readTodo(b).items.some(x => x.line === i.line && x.text === i.text && x.done === i.done); // not if it moved in the meantime
       const box = el('input', { type: 'checkbox', checked: i.done, onchange: () => change(id, b => same(b) ? toggleTask(b, i.line) : b) });
       const gone = el('button', { type: 'button', textContent: '×', title: t('removeItem'), onclick: () => change(id, b => same(b) ? removeLine(b, i.line) : b) });
       gone.setAttribute('aria-label', `${t('removeItem')}: ${i.text}`);
-      return el('li', { className: i.done ? 'done' : '' }, el('label', {}, box, el('span', { textContent: i.text })), gone);
+      box.setAttribute('aria-label', i.text);
+      const text = el('button', { type: 'button', className: 'todo-text', textContent: i.text, title: t('editTodo'), onclick: () => editText(id, i, text) });
+      return el('li', { className: i.done ? 'done' : '' }, el('label', {}, box), text, gone);
     }));
   }
   const items = rows.map(r => cards.get(r.id).item), box = $('todo-lists');
   if (items.length !== box.children.length || items.some((x, i) => x !== box.children[i])) box.replaceChildren(...items);
   for (const id of cards.keys()) if (!store.todos.has(id)) cards.delete(id);
   $('todo-empty').hidden = rows.length > 0;
+  drawTrash();
+}
+
+// Turns an item into a field. Enter or leaving it saves; Escape doesn't.
+function editText(id, item, button) {
+  const field = el('input', { type: 'text', value: item.text, maxLength: 500, autocomplete: 'off', enterKeyHint: 'done' });
+  field.setAttribute('aria-label', app.t('editTodo'));
+  let done = false;
+  const finish = save => {
+    if (done) return;
+    done = true;
+    const was = item.text, text = field.value.replace(/\s+/g, ' ').trim();
+    if (save && text) button.textContent = item.text = text;
+    field.replaceWith(button);
+    cards.get(id).drawn = ''; // something may have come in while typing
+    if (save) change(id, body => editItem(body, item.line, was, text)).then(draw);
+    else draw();
+  };
+  field.onblur = () => finish(true);
+  field.onkeydown = e => {
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); finish(true); }
+    if (e.key === 'Escape') finish(false);
+  };
+  button.replaceWith(field);
+  field.focus();
+}
+
+// Lists deleted in the last 30 days. After that the server removes them for good.
+function drawTrash() {
+  const { t } = app, box = $('todo-trash');
+  const rows = [...store.todos.values()].filter(r => r.deleted && !r.purged).sort((a, b) => b.deleted - a.deleted);
+  box.hidden = !rows.length;
+  if (!rows.length) box.open = false;
+  box.querySelector('summary').textContent = t('deletedLists')(rows.length);
+  box.querySelector('ul').replaceChildren(...rows.map(r => {
+    const { title, items } = readTodo(r.body);
+    return el('li', {}, el('span', {}, title || t('noName'), el('small', { textContent: [items.slice(0, 3).map(i => i.text).join(', '), app.daysLeft(r)].filter(Boolean).join(' · ') })),
+      el('button', { type: 'button', textContent: t('restore'), onclick: async () => {
+        $('todo-undo').hidden = true;
+        await store.setFields(r.id, { deleted: 0 });
+        app.syncSoon();
+      } }));
+  }));
 }
 
 /** Is something being typed here? */
@@ -99,6 +152,7 @@ export const busy = () => document.body.dataset.tab === 'todos' && document.acti
 
 export function setup(from) {
   app = from;
+  holdStill();
   $('new-todo').onclick = async () => {
     const id = crypto.randomUUID();
     await store.saveBody(id, '', app.t('newList'), 'todo');
