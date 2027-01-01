@@ -144,7 +144,7 @@ Searching needs a free TMDB key. Without one, titles can still be added by hand.
 
 Scores from Rotten Tomatoes (critics only), IMDb and Metacritic come from [OMDb](https://www.omdbapi.com/) and need a second free key: request it at omdbapi.com/apikey.aspx and run `npx wrangler secret put OMDB_KEY`. Rotten Tomatoes' audience score has no source that allows automatic use. Anime means: animation with Japanese as its original language.
 
-**Surprise me** (in the Add window) takes titles rated 4 or 5 stars, gets TMDB's recommendations for them, and picks one at random that isn't on the list. Recommendations that also go with titles rated 1 or 2 stars, or are in genres you rate low, have a smaller chance (`pickOne` in `public/notes/film.js`).
+**Surprise me** (next to Add) takes titles rated 4 or 5 stars, gets TMDB's recommendations for them, and picks one at random that isn't on the list. Recommendations that also go with titles rated 1 or 2 stars, or are in genres you rate low, have a smaller chance (`pickOne` in `public/notes/film.js`).
 
 The notice and logo below the list are required by TMDB; the streaming data comes from JustWatch and must be credited as well.
 

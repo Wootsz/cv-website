@@ -145,7 +145,10 @@
             <a class="to-wishes" href="#wishes" data-t="wishes"></a>
             <a class="to-films" href="#films" data-t="films"></a>
           </nav>
-          <button type="button" id="new-film" class="button" data-t="newFilm"></button>
+          <div id="film-buttons">
+            <button type="button" id="film-surprise" class="button" data-t="surprise"></button>
+            <button type="button" id="new-film" class="button" data-t="newFilm"></button>
+          </div>
         </div>
         <div class="wish-bar">
           <button type="button" class="tag" data-films="want"></button>
@@ -210,11 +213,6 @@
       <form id="film-search-form"><input type="search" id="film-query" maxlength="200" autocomplete="off" enterkeyhint="search" data-t-ph="filmQuery" data-t-label="filmQuery"></form>
       <p id="film-message" role="status"></p>
       <ul id="film-results"></ul>
-      <div id="film-surprise">
-        <b data-t="surprise"></b>
-        <span data-t="surpriseText"></span>
-        <div class="film-actions"><button type="button" id="film-surprise-movie" data-t="film"></button><button type="button" id="film-surprise-tv" data-t="series"></button></div>
-      </div>
       <div id="film-plain" hidden>
         <span id="film-plain-text"></span>
         <div class="film-actions"><button type="button" id="film-plain-add" data-t="newFilm"></button><button type="button" id="film-plain-seen" data-t="seenIt"></button></div>
@@ -222,6 +220,22 @@
       <div class="dialog-foot"><button type="button" id="film-close" data-t="close"></button></div>
     </dialog>
 
+    <!-- A title that isn't on the list yet: a surprise, or one from the search. -->
+    <dialog id="film-look" aria-labelledby="look-title">
+      <div id="look-kinds" role="group" data-t-label="surprise">
+        <button type="button" class="tag" data-surprise="movie" data-t="film"></button>
+        <button type="button" class="tag" data-surprise="tv" data-t="series"></button>
+      </div>
+      <p id="look-message" role="status"></p>
+      <div id="look-film">
+        <div id="look-top"><div id="look-poster"></div><div><h2 id="look-title"></h2><p id="look-facts"></p><p id="look-where"></p></div></div>
+        <a id="look-trailer" target="_blank" rel="noopener noreferrer"></a>
+        <p id="look-about"></p>
+        <p id="look-mark" class="good"></p>
+        <div class="film-actions"><button type="button" id="look-add" class="button" data-t="addToList"></button><button type="button" id="look-seen" data-t="alreadySeen"></button></div>
+      </div>
+      <div class="dialog-foot"><button type="button" id="look-next" data-t="another"></button><button type="button" id="look-close" data-t="close"></button></div>
+    </dialog>
     <dialog id="film-dialog" aria-labelledby="film-heading">
       <form id="film-form" novalidate>
         <div id="film-top"><div id="film-poster"></div><div><h2 id="film-heading"></h2><p id="film-facts"></p><div id="film-where"></div></div></div>
