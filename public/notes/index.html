@@ -75,7 +75,7 @@
           <a href="#" id="back" data-t="back"></a>
           <span id="when"></span>
           <button type="button" id="restore" data-t="restore"></button>
-          <button type="button" id="forever" data-t="forever"></button>
+          <button type="button" id="forever" class="danger" data-t="forever"></button>
           <button type="button" id="pin"></button>
           <button type="button" id="remove" data-t="remove"></button>
           <button type="button" id="mode" title="Ctrl+E"></button>
@@ -146,7 +146,7 @@
             <a class="to-films" href="#films" data-t="films"></a>
           </nav>
           <div id="film-buttons">
-            <button type="button" id="film-surprise" class="button" data-t="surprise"></button>
+            <button type="button" id="film-surprise" data-t="surprise"></button>
             <button type="button" id="new-film" class="button" data-t="newFilm"></button>
           </div>
         </div>
@@ -184,7 +184,7 @@
       </section>
     </div>
 
-    <dialog id="wish-dialog" aria-labelledby="wish-title">
+    <dialog id="wish-dialog" data-guard aria-labelledby="wish-title">
       <form id="wish-form" novalidate>
         <h2 id="wish-title"></h2>
         <h3 data-t="links"></h3>
@@ -201,8 +201,8 @@
           <input type="file" id="photo-file" accept="image/*" hidden>
         </div>
         <div class="dialog-foot">
-          <button type="button" id="wish-delete" data-t="remove"></button>
-          <button type="button" id="wish-cancel" data-t="cancel"></button>
+          <button type="button" id="wish-delete" class="danger" data-t="remove"></button>
+          <button type="button" id="wish-cancel" data-cancel></button>
           <button type="submit" class="button" data-t="saveWish"></button>
         </div>
       </form>
@@ -236,9 +236,10 @@
       </div>
       <div class="dialog-foot"><button type="button" id="look-next" data-t="another"></button><button type="button" id="look-close" data-t="close"></button></div>
     </dialog>
-    <dialog id="film-dialog" aria-labelledby="film-heading">
+    <dialog id="film-dialog" data-guard aria-labelledby="film-heading">
       <form id="film-form" novalidate>
         <div id="film-top"><div id="film-poster"></div><div><h2 id="film-heading"></h2><p id="film-facts"></p><div id="film-where"></div></div></div>
+        <fieldset id="film-rating"><legend data-t="rating"></legend></fieldset>
         <p id="film-about"></p>
         <button type="button" id="film-details" data-t="findDetails"></button>
         <label id="film-title-row"><span data-t="filmTitle"></span><input type="text" id="film-title" maxlength="200" autocomplete="off"></label>
@@ -250,24 +251,23 @@
           <label><span data-t="season"></span><input type="number" id="film-season" min="1" max="9999" inputmode="numeric"></label>
           <label><span data-t="episode"></span><input type="number" id="film-episode" min="1" max="9999" inputmode="numeric"></label>
         </div>
-        <fieldset id="film-rating"><legend data-t="rating"></legend></fieldset>
         <label><span data-t="filmNote"></span><textarea id="film-note" rows="2" maxlength="2000"></textarea></label>
         <div class="dialog-foot">
-          <button type="button" id="film-delete" data-t="remove"></button>
-          <button type="button" id="film-cancel" data-t="cancel"></button>
+          <button type="button" id="film-delete" class="danger" data-t="remove"></button>
+          <button type="button" id="film-cancel" data-cancel></button>
           <button type="submit" class="button" data-t="saveWish"></button>
         </div>
       </form>
     </dialog>
 
-    <dialog id="transfer" aria-labelledby="transfer-title">
+    <dialog id="transfer" data-guard aria-labelledby="transfer-title">
       <h2 id="transfer-title" data-t="transfer"></h2>
       <h3 data-t="import"></h3>
       <p data-t="importText"></p>
       <textarea id="import-paste" rows="3" data-t-ph="paste" data-t-label="paste"></textarea>
       <p id="import-found" role="status"></p>
       <ul id="import-list"></ul>
-      <button type="button" class="button" id="import-add" hidden></button>
+      <button type="button" class="button" id="import-add" data-pending hidden></button>
       <h3 data-t="exportWishes"></h3>
       <button type="button" id="share-wishes" data-t="share"></button>
       <button type="button" id="csv-wishes" data-t="csv"></button>
@@ -275,7 +275,7 @@
       <p data-t="toShopText"></p>
       <div id="export-shops"></div>
       <p id="transfer-message" role="status"></p>
-      <form method="dialog"><button data-t="close"></button></form>
+      <form method="dialog" class="dialog-foot"><button data-t="close"></button></form>
     </dialog>
 
     <dialog id="more" aria-labelledby="more-title">
@@ -285,20 +285,20 @@
       <button type="button" class="button" id="export" data-t="exportButton"></button>
       <h3 data-t="widget"></h3>
       <p data-t="widgetText"></p>
-      <p id="widget-result" hidden><a class="button" id="widget-link" data-t="widgetOpen"></a></p>
+      <p id="widget-result" data-pending hidden><a class="button" id="widget-link" data-t="widgetOpen"></a></p>
       <button type="button" class="button" id="widget-connect" data-t="widgetConnect"></button>
       <button type="button" id="widget-remove" data-t="widgetRemove"></button>
       <p id="android-app"><span id="android-version"></span> <a id="android-link" href="/notes/notes.apk" download data-t="androidGet"></a></p>
       <h3 data-t="launcher"></h3>
       <p data-t="launcherText"></p>
-      <p id="launcher-result" hidden><a class="button" id="launcher-link" data-t="widgetOpen"></a></p>
+      <p id="launcher-result" data-pending hidden><a class="button" id="launcher-link" data-t="widgetOpen"></a></p>
       <button type="button" class="button" id="launcher-connect" data-t="launcherConnect"></button>
       <button type="button" id="launcher-remove" data-t="launcherRemove"></button>
       <h3 data-t="signOut"></h3>
       <p data-t="signOutText"></p>
       <button type="button" id="sign-out" data-t="signOutButton"></button>
       <p id="more-message" role="status"></p>
-      <form method="dialog"><button data-t="close"></button></form>
+      <form method="dialog" class="dialog-foot"><button data-t="close"></button></form>
     </dialog>
   </main>
 </body>

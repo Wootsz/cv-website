@@ -39,37 +39,55 @@ html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body.
 .list-pane { border-right: 1px solid var(--rule); }
 .list-pane > * { margin-right: 1rem; }
 
-/* ---------- Plain buttons ---------- */
-.notes .button { border: 0; cursor: pointer; color: var(--paper); font-family: var(--sans); font-size: .88rem; }
-.notes :is(.note-bar, .format, .list-foot, dialog) button:not(.button), #back {
+/* ---------- Buttons, chips and fields: the same everywhere ---------- */
+html body.notes { --h: 2.25rem; --r: 10px; --btn: .9rem; --danger: #b3261e; --fast: 110ms; --mid: 150ms; --ease: cubic-bezier(.2, .8, .3, 1); }
+html:is([data-theme="dark"], [data-theme="ocean"]) body.notes { --danger: #ff9a90; }
+@media (max-width: 49.99rem) { html body.notes { --h: 2.75rem; --btn: 1rem; } }
+
+.notes button:where(:not(.button, .tag, .lang-toggle, .wish-open, .todo li button)), .notes .button, .notes #back {
+  box-sizing: border-box;
+  min-height: var(--h);
+  padding: .3rem .9rem;
   font-family: var(--sans);
-  font-size: .85rem;
-  background: none;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  padding: .3rem .55rem;
-  min-height: 2.1rem;
-  color: var(--muted);
-  cursor: pointer;
+  font-size: var(--btn);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
   text-decoration: none;
-}
-.notes :is(.note-bar, .format, .list-foot, dialog) button:not(.button):hover { color: var(--ink); background: var(--accent-soft); }
-.tag {
-  font-family: var(--sans) !important;
-  font-size: .8rem !important;
-  color: var(--accent) !important;
+  color: var(--ink);
   background: var(--accent-soft);
-  border: 0;
-  border-radius: 999px;
-  padding: .1rem .55rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
   cursor: pointer;
 }
-.tag[aria-pressed="true"] { background: var(--accent); color: var(--paper) !important; }
+.notes .button { color: var(--paper); background: var(--accent); border-color: transparent; }
+.notes a.button { display: inline-flex; align-items: center; justify-content: center; }
+.notes button.danger { color: var(--danger); }
+.notes button:disabled { opacity: .5; cursor: default; }
+.notes .wish-open:disabled { opacity: 1; }
+.notes button:where(:not(.button, .tag, .lang-toggle, .wish-open, .todo li button)):hover:not(:disabled) { border-color: var(--card-edge); }
+
+.notes .tag { font-family: var(--sans); font-size: .88rem; color: var(--accent); background: var(--accent-soft); border: 0; border-radius: 999px; padding: .2rem .8rem; min-height: 2rem; cursor: pointer; }
+.notes .tag[aria-pressed="true"] { background: var(--accent); color: var(--paper); }
+.notes #reader .tag { min-height: 0; padding: .1rem .6rem; }
+
+.notes main select, .notes #search, .notes dialog :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+  box-sizing: border-box;
+  min-height: var(--h);
+  padding: .3rem .6rem;
+  font-family: var(--sans);
+  font-size: .9rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--card-edge);
+  border-radius: var(--r);
+}
+.notes dialog :is(input:not([type="checkbox"], [type="radio"]), textarea, select) { width: 100%; font-size: 1rem; }
 
 /* ---------- List ---------- */
 .list-head { display: flex; flex-wrap: wrap; gap: .4rem .75rem; justify-content: space-between; align-items: center; min-height: 2.2rem; }
 .list-head h1 { font-size: 1.3rem; font-weight: 600; margin: 0; }
-#search { margin-block: .75rem .6rem; padding: .4rem .7rem; font-family: var(--sans); font-size: .9rem; background: transparent; border: 1px solid var(--rule); border-radius: 8px; }
+#search { margin-block: .75rem .6rem; }
 #tags { display: flex; flex-wrap: wrap; gap: .35rem; max-height: 5.2rem; overflow-y: auto; flex-shrink: 0; }
 #tags:not(:empty) { margin-bottom: .6rem; }
 #list { padding: 3px; overflow-y: auto; flex: 1; min-height: 0; display: flex; gap: .6rem; align-items: flex-start; }
@@ -87,15 +105,15 @@ html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body.
 #list small { display: block; font-family: var(--sans); font-size: .72rem; color: var(--muted); margin-top: .4rem; }
 #empty { color: var(--muted); font-style: italic; flex: 1; margin-top: 0; }
 #list:not(:has(li)) { flex: 0; padding: 0; }
-.list-foot { display: flex; justify-content: space-between; padding-top: .5rem; }
-.notes .list-foot .danger:not(.button) { background: var(--accent); color: var(--paper); }
-.notes .list-foot button:disabled { opacity: .5; }
+.list-foot button { white-space: nowrap; }
+.list-foot { display: flex; justify-content: space-between; gap: .6rem; padding-top: .5rem; }
 
 /* ---------- Note ---------- */
-.note-bar { display: flex; align-items: center; gap: .25rem; min-height: 2.2rem; }
+.note-bar { display: flex; align-items: center; gap: .5rem; min-height: 2.2rem; }
 #when { font-family: var(--sans); font-size: .8rem; color: var(--muted); margin-right: auto; }
-#back { display: none; }
-.format { display: flex; gap: .15rem; border-bottom: 1px solid var(--rule); padding-bottom: .3rem; }
+.notes #back { display: none; }
+.notes .note-bar #mode { background: var(--accent); color: var(--paper); border-color: transparent; }
+.format { display: flex; gap: .4rem; border-bottom: 1px solid var(--rule); padding-bottom: .3rem; }
 .format button { min-width: 2.2rem; }
 #editor { flex: 1; min-height: 0; resize: none; border: 0; outline: 0; background: none; padding: 1rem .25rem; line-height: 1.6; }
 #editor::placeholder { color: var(--muted); opacity: .8; }
@@ -137,7 +155,8 @@ body:is([data-tab="wishes"], [data-tab="films"]) :is(.list-pane, .note-pane) { d
 .wish-pane, .film-pane, #wish-dialog, #transfer, #film-search, #film-look, #film-dialog { -webkit-user-select: none; user-select: none; }
 .notes dialog textarea { -webkit-user-select: text; user-select: text; }
 .wish-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-block: .75rem .6rem; }
-.wish-bar select { margin-left: auto; font: inherit; font-family: var(--sans); font-size: .85rem; color: var(--ink); background: var(--paper); border: 1px solid var(--card-edge); border-radius: 8px; padding: .3rem .5rem; }
+.wish-bar select { margin-left: auto; }
+.wish-bar select.off { visibility: hidden; }
 #wish-list, #film-list { list-style: none; margin: 0; padding: 3px 3px .5rem; flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: .6rem; align-content: start; }
 #wish-list:empty, #film-list:empty { flex: 0; padding: 0; }
 #wish-empty, #film-empty { flex: 1; color: var(--muted); font-style: italic; margin-top: 0; }
@@ -151,27 +170,27 @@ body:is([data-tab="wishes"], [data-tab="films"]) :is(.list-pane, .note-pane) { d
 :is(.wish-pane, .film-pane, #film-results) small { font-family: var(--sans); font-size: .78rem; color: var(--muted); }
 :is(.wish-pane, .film-pane, #film-results) small:is(.good, .must) { color: var(--accent); font-weight: 600; }
 .wish-shops { display: flex; flex-wrap: wrap; gap: .4rem; }
-.shop { display: grid; font-family: var(--sans); font-size: .88rem; color: var(--ink); background: var(--paper); border: 1px solid var(--card-edge); border-radius: 10px; padding: .3rem .7rem; text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
+.shop { display: grid; font-family: var(--sans); font-size: .88rem; color: var(--ink); background: var(--paper); border: 1px solid var(--card-edge); border-radius: var(--r); padding: .3rem .7rem; text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
 .shop:hover { border-color: var(--ink); }
 .shop.gone > span { text-decoration: line-through; }
 .wish-pane .shop:is(.gone, .soldout) small { color: var(--accent); font-weight: 600; }
-.wish-foot { display: flex; gap: .5rem; margin-top: auto; font-family: var(--sans); font-size: .9rem; }
+.wish-foot { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; font-family: var(--sans); font-size: .9rem; }
 .wish-foot label { display: flex; align-items: center; gap: .5rem; cursor: pointer; padding-block: .2rem; }
-.wish-foot button { background: var(--accent-soft); border: 1px solid var(--rule); border-radius: 8px; padding: .4rem .8rem; cursor: pointer; font-family: var(--sans); }
 .notes input[type="checkbox"] { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); margin: 0; flex-shrink: 0; }
 .wish-pane .list-foot { align-items: center; gap: .8rem; }
 #wish-total { font-family: var(--sans); font-size: .85rem; color: var(--muted); }
 
-.notes dialog :is(input:not([type="checkbox"], [type="radio"]), textarea, select) { box-sizing: border-box; width: 100%; font-size: 1rem; background: transparent; border: 1px solid var(--card-edge); border-radius: 8px; padding: .55rem .7rem; }
 :is(#wish-form, #film-form) label { display: block; margin-top: .8rem; font-family: var(--sans); font-size: .88rem; }
 #wish-form label.check { display: flex; align-items: center; gap: .6rem; font-size: 1rem; }
+.notes .link-row button { padding-inline: 0; min-width: 2.75rem; }
 .link-row { display: grid; grid-template-columns: 1fr 6rem auto; gap: .4rem; margin-bottom: .4rem; }
 #wish-message, #film-message, #transfer-message, #import-found { color: var(--accent); font-family: var(--sans); font-size: .9rem !important; margin-block: .4rem !important; }
 #wish-message:empty, #film-message:empty { display: none; }
 .photo-row { display: flex; align-items: center; gap: .5rem; margin-top: .8rem; }
 #wish-photo { width: 4.5rem; height: 4.5rem; object-fit: contain; background: #fff; border-radius: 8px; }
-.dialog-foot { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.2rem; }
-#wish-delete, #film-delete { margin-right: auto; }
+/* Stays in view while the rest scrolls. */
+.dialog-foot { display: flex; gap: .5rem; margin: .6rem 0 -1.25rem; padding: .7rem 0 1.1rem; position: sticky; bottom: -1.25rem; background: var(--paper); z-index: 1; }
+.notes .dialog-foot > * { flex: 1 1 0; padding-inline: .5rem; white-space: nowrap; }
 #import-list { list-style: none; padding: 0; margin: 0 0 .6rem; max-height: 40vh; overflow-y: auto; }
 #import-list label { display: flex; gap: .7rem; align-items: center; padding: .4rem 0; }
 #import-list small { display: block; font-family: var(--sans); color: var(--muted); }
@@ -183,9 +202,8 @@ body:is([data-tab="wishes"], [data-tab="films"]) :is(.list-pane, .note-pane) { d
 #more, #wish-dialog, #transfer, #film-search, #film-look, #film-dialog { box-sizing: border-box; width: min(32rem, calc(100vw - 1rem)); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; max-width: 32rem; padding: 1.25rem 1.5rem; }
 dialog::backdrop { background: rgb(0 0 0 / .4); }
 dialog h2 { margin: 0; font-size: 1.35rem; font-weight: 600; }
-dialog h3 { font-family: var(--sans); font-size: .95rem; margin: 1.3rem 0 .2rem; }
+dialog h3 { font-family: var(--sans); font-size: 1rem; margin: 1.3rem 0 .2rem; }
 dialog p { margin: 0 0 .6rem; font-size: .95rem; }
-dialog form[method] { text-align: right; }
 #more-message { margin-top: 1rem !important; min-height: 1.5em; color: var(--accent); }
 
 @media (max-width: 49.99rem) {
@@ -201,48 +219,30 @@ dialog form[method] { text-align: right; }
   #status { margin-right: auto; }
   .notes main { padding: 0 1rem .6rem; }
 
-  /* Buttons for thumbs. */
-  .notes :is(.note-bar, .format, .list-foot, dialog) button:not(.button), .notes dialog .button, .notes #back, .notes .list-head .button {
-    min-height: 3rem;
-    padding: .5rem 1rem;
-    font-size: 1rem;
-    font-weight: 600;
-    border-radius: 12px;
-  }
-  .notes :is(.note-bar, .format, .list-foot, dialog) button:not(.button), .notes #back {
-    color: var(--ink);
-    background: var(--accent-soft);
-    border: 1px solid var(--rule);
-  }
   .notes :is(button, .button, #back):active { filter: brightness(.9); }
-  .notes .tag { font-size: .95rem !important; padding: .4rem .9rem; }
-  .notes #reader .tag { padding: .1rem .6rem; }
+  .notes .tag { font-size: .95rem; min-height: 2.5rem; }
+  .notes :is(.theme-select, .lang-toggle) { min-height: 2.25rem; }
   #tags { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  #search { font-size: 1rem; min-height: 3rem; border-radius: 12px; }
-  .list-foot { gap: .6rem; padding-top: .6rem; }
+  .notes #search { font-size: 1rem; }
+  .list-foot { padding-top: .6rem; }
   .list-foot button { flex: 1 1 auto; }
   .notes .list-foot button:not(.button) { padding-inline: .5rem; }
-  .notes .list-foot .danger:not(.button) { background: var(--accent); color: var(--paper); }
 
   /* First row: back, date, edit/done. Second row: formatting, or what else you can do with the note. */
-  .note-bar { flex-wrap: wrap; gap: .5rem; }
-  .note-bar #back { display: inline-flex; align-items: center; }
-  .notes .note-bar #mode { order: 1; background: var(--accent); color: var(--paper); border-color: transparent; }
+  .note-bar { flex-wrap: wrap; }
+  .notes #back { display: inline-flex; align-items: center; }
+  .notes .note-bar #mode { order: 1; }
   .note-bar :is(#pin, #remove, #restore, #forever) { order: 2; flex: 1 1 40%; }
   body[data-mode="edit"] .note-bar :is(#pin, #remove) { display: none; }
-  .format { gap: .4rem; padding-block: .5rem; }
+  .format { padding-block: .5rem; }
   .format button { flex: 1 1 auto; padding-inline: .4rem !important; }
-  dialog :is(button, .button) { width: 100%; margin-top: .4rem; text-align: center; }
-  .notes .link-row button, .photo-row button, .dialog-foot :is(button, .button) { margin-top: 0; }
-  .notes dialog .link-row button { width: 3rem; padding: 0; }
+  .notes dialog > :is(button, .button), .notes dialog form > button, .notes dialog p > .button { width: 100%; margin-top: .4rem; }
+  .photo-row button { flex: 1; }
   .link-row { grid-template-columns: 1fr 5.5rem 3rem; }
-  .notes .dialog-foot button { padding-inline: .5rem !important; }
   .tabs a { font-size: 1.1rem; }
-  .wish-bar select { min-height: 2.4rem; }
   .shop { padding: .5rem .8rem; }
-  .wish-foot button { min-height: 2.8rem; }
   .wish-pane .list-foot button { flex: 0 1 auto; }
-  .wish-foot label { min-height: 2.4rem; }
+  .wish-foot label { min-height: var(--h); }
   html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body.notes { --gap-top: .5rem; --gap-bottom: 1.5rem; }
 }
 
@@ -255,19 +255,18 @@ body[data-tab="todos"] :is(.list-pane, .note-pane) { display: none !important; }
 #todo-empty { flex: 1; color: var(--muted); font-style: italic; margin-top: 0; }
 #todo-undo { font-family: var(--sans); font-size: .9rem; }
 .todo { background: var(--card); border: 1px solid var(--card-edge); border-radius: 12px; padding: .7rem .8rem !important; min-width: 0; }
-.todo input[type="text"] { box-sizing: border-box; width: 100%; font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 1px solid transparent; padding: .4rem 0; min-height: 2.4rem; }
+.todo input[type="text"] { box-sizing: border-box; width: 100%; font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 1px solid transparent; padding: .4rem 0; min-height: 2.75rem; }
 .todo input[type="text"]:focus { outline: none; border-color: var(--accent); }
 .todo input.todo-title { font-weight: 600; font-size: 1.1rem; }
 .todo ul { list-style: none; margin: 0; padding: 0; }
 .todo li { display: flex; align-items: flex-start; gap: .2rem; }
-.todo li label { display: flex; align-items: center; justify-content: center; min-width: 2.4rem; min-height: 2.4rem; margin-left: -.5rem; cursor: pointer; }
+.todo li label { display: flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; margin-left: -.75rem; cursor: pointer; }
 .todo li input[type="checkbox"] { width: 1.25rem; height: 1.25rem; }
 .todo li input[type="text"] { flex: 1; min-width: 0; width: auto; border-color: var(--accent); }
-.todo li .todo-text { flex: 1; min-width: 0; text-align: left; font-size: 1rem; color: var(--ink); padding: .45rem 0; overflow-wrap: anywhere; cursor: text; }
+.notes .todo li .todo-text { flex: 1; min-width: 0; text-align: left; font-size: 1rem; color: var(--ink); padding: .6rem 0; line-height: 1.5; background: none; border: 0; overflow-wrap: anywhere; cursor: text; }
 .todo li.done .todo-text { color: var(--muted); text-decoration: line-through; }
-.todo li button { background: none; border: 0; color: var(--muted); font-size: 1.2rem; min-width: 2.4rem; min-height: 2.4rem; cursor: pointer; }
+.todo li button { background: none; border: 0; color: var(--muted); font-size: 1.2rem; min-width: 2.75rem; min-height: 2.75rem; margin-right: -.6rem; cursor: pointer; }
 .todo-foot { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .4rem; }
-.todo-foot button, #todo-undo button { background: var(--accent-soft); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; padding: .4rem .8rem; cursor: pointer; font-family: var(--sans); font-size: .85rem; }
 
 /* ---------- Films and series ---------- */
 .poster { flex-shrink: 0; width: 5rem; aspect-ratio: 2 / 3; background: var(--accent-soft); border-radius: 8px; overflow: hidden; }
@@ -276,8 +275,6 @@ body[data-tab="todos"] :is(.list-pane, .note-pane) { display: none !important; }
 .film-stars { display: flex; gap: .1rem; padding-block: .15rem; }
 .film-stars svg { width: 1.6rem; height: 1.6rem; fill: none; stroke: var(--muted); stroke-width: 1.3; stroke-linejoin: round; opacity: .55; }
 .film-stars svg.on { fill: #f7b21b; stroke: #b87400; opacity: 1; }
-.film-pane .wish-foot { flex-wrap: wrap; }
-.film-pane .wish-foot select { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--card-edge); border-radius: 8px; padding: .4rem .5rem; min-height: 2.4rem; }
 #film-credits { font-family: var(--sans); font-size: .72rem; line-height: 1.35; color: var(--muted); margin: .5rem 0 0; }
 #film-credits a { color: inherit; }
 #film-search-form { margin-top: .8rem; }
@@ -292,22 +289,21 @@ body[data-tab="todos"] :is(.list-pane, .note-pane) { display: none !important; }
 #film-about { margin-top: .8rem; }
 #film-about:empty { display: none; }
 #film-place { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
-#film-dialog select { color: var(--ink); background: var(--paper); font-family: inherit; }
 #film-rating { border: 0; padding: 0; margin: .8rem 0 0; font-family: var(--sans); font-size: .88rem; position: relative; }
 #film-form #film-rating label { display: inline-block; margin: 0; padding: 0 .35rem 0 0; font-size: 2rem; line-height: 1.3; color: var(--rule); cursor: pointer; }
 #film-form #film-rating label.on { color: #f7b21b; -webkit-text-stroke: 1px #b87400; }
 #film-rating label:focus-within { outline: 2px solid var(--accent); border-radius: 6px; }
 @media (max-width: 49.99rem) {
   /* With four tabs the button gets a row of its own; then use all of it. */
-  .notes .list-head .button { flex-grow: 1; text-align: center; }
+  .list-head button { flex-grow: 1; }
   .film-pane .wish-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
-  .film-pane .wish-bar .tag { flex-shrink: 0; padding-inline: .75rem; }
+  .film-pane .wish-bar .tag { flex-shrink: 0; }
 }
 #film-credits img { height: .75rem; width: auto; vertical-align: -.1em; margin-right: .2rem; }
 #film-facts { white-space: pre-line; }
 .film-pane small.film-scores { color: var(--ink); }
 #film-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: .6rem; flex-shrink: 0; position: relative; }
-#film-tools :is(button, select) { font: inherit; font-size: .88rem; color: var(--ink); background: var(--paper); border: 1px solid var(--card-edge); border-radius: 8px; padding: .3rem .7rem; min-height: 2.5rem; min-width: 0; cursor: pointer; }
+#film-tools :is(button, select) { min-width: 0; }
 #film-filters { flex: 1 0 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr); gap: .4rem; }
 #film-tools #film-filters select { width: 100%; padding-inline: .5rem .2rem; text-overflow: ellipsis; }
 #film-tools #film-filters select.on { background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
@@ -323,7 +319,7 @@ body[data-tab="todos"] :is(.list-pane, .note-pane) { display: none !important; }
 #film-results .wish-open { padding-bottom: .3rem; }
 .film-actions { display: flex; gap: .5rem; }
 #film-results .film-actions { padding: 0 .8rem 0 3.8rem; }
-.notes .film-actions button:not(.button) { flex: 1; width: auto; margin: 0; min-height: 2.5rem; color: var(--ink); background: var(--accent-soft); border: 1px solid var(--rule); }
+.notes .film-actions button { flex: 1 1 0; padding-inline: .5rem; white-space: nowrap; }
 #film-plain { border-top: 1px solid var(--rule); padding-top: .6rem; }
 #film-plain-text { display: block; font-size: .88rem; margin-bottom: .4rem; overflow-wrap: anywhere; }
 #todo-trash { font-size: .9rem; padding-top: .5rem; flex-shrink: 0; }
@@ -332,19 +328,16 @@ body[data-tab="todos"] :is(.list-pane, .note-pane) { display: none !important; }
 #todo-trash li { display: flex; align-items: center; gap: .6rem; padding-block: .4rem; border-top: 1px solid var(--rule); }
 #todo-trash li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 #todo-trash small { display: block; color: var(--muted); font-size: .78rem; }
-#todo-trash button { background: var(--accent-soft); border: 1px solid var(--rule); border-radius: 8px; padding: .4rem .8rem; min-height: 2.5rem; cursor: pointer; }
 
 /* ---------- Surprise me ---------- */
 #film-buttons { display: flex; gap: .5rem; }
-.notes #film-surprise { color: var(--ink); background: var(--accent-soft); border: 1px solid var(--card-edge); }
-/* Always the same size, so the buttons stay put from one suggestion to the next. */
-#film-look[open] { display: flex; flex-direction: column; height: min(40rem, calc(100dvh - 2rem)); }
-#look-film:not([hidden]) { flex: 1 0 auto; display: flex; flex-direction: column; height: 0; min-height: 24rem; }
-#film-look .dialog-foot { margin-top: auto; padding-top: .8rem; }
-#film-look .dialog-foot button, #look-film .film-actions button { flex: 1 1 0; width: auto; margin: 0; white-space: nowrap; padding-inline: .5rem; min-height: 2.75rem; border-radius: 8px; font-size: 1rem; }
-#film-look .dialog-foot button { color: var(--ink); background: var(--accent-soft); border: 1px solid var(--rule); }
-#film-look #look-kinds .tag { flex: 1; width: auto; margin: 0; min-height: 2.5rem; border-radius: 8px; color: var(--accent); background: var(--accent-soft); }
-#film-look #look-kinds .tag[aria-pressed="true"] { background: var(--accent); }
+/* Always the same size, so the buttons stay put from one suggestion to the next. Not on
+   [open] only: then it would change shape while it fades out. */
+#film-look { flex-direction: column; height: min(40rem, calc(100dvh - 2rem)); }
+#film-look[open] { display: flex; }
+#look-film { flex: 1 0 auto; display: flex; flex-direction: column; height: 0; min-height: 24rem; }
+#film-look .dialog-foot { margin-top: auto; }
+#look-kinds .tag { flex: 1; }
 #look-kinds { display: flex; gap: .5rem; margin-bottom: .6rem; }
 #look-message { color: var(--accent); font-size: .9rem; margin: 0 0 .7rem; }
 #look-message:empty { display: none; }
@@ -354,11 +347,36 @@ body[data-tab="todos"] :is(.list-pane, .note-pane) { display: none !important; }
 #look-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
 #look-title { font-size: 1.15rem; line-height: 1.25; overflow-wrap: anywhere; }
 #look-facts, #look-where { color: var(--muted); font-size: .85rem; white-space: pre-line; margin: .3rem 0 0; }
-#look-trailer { display: block; text-align: center; margin-top: .8rem; padding: .6rem; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); text-decoration: none; }
+#look-trailer { display: block; text-align: center; margin-top: .8rem; padding: .6rem; font-weight: 600; border: 1px solid var(--accent); border-radius: var(--r); color: var(--accent); text-decoration: none; }
 #look-about { margin: .8rem 0 .4rem; flex: 1 1 0; min-height: 3rem; overflow-y: auto; }
 #look-mark { min-height: 1.4rem; margin: 0 0 .3rem; font-size: .9rem; }
-#film-look button:disabled { opacity: .5; cursor: default; }
 @media (max-width: 49.99rem) { #film-buttons { flex: 1 1 100%; } }
 #film-search-form + #film-message:empty + #film-results:empty { margin: .2rem 0; }
-.film-links { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+.film-links { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.film-links a { padding-block: .5rem; }
 .film-links:empty { display: none; }
+
+/* ---------- Small movements ----------
+   Never on cards or rows here: those are put back in the page with every change or sync,
+   and would move each time. ui.js moves the one that was just added or ticked. */
+@media (prefers-reduced-motion: no-preference) {
+  .notes dialog, .notes dialog::backdrop {
+    opacity: 0;
+    transition: opacity 150ms ease-out, transform 150ms ease-out, display 150ms allow-discrete, overlay 150ms allow-discrete;
+  }
+  .notes dialog { transform: translateY(.5rem) scale(.985); }
+  .notes dialog[open] { opacity: 1; transform: none; }
+  .notes dialog[open]::backdrop { opacity: 1; }
+  @starting-style {
+    .notes dialog[open] { opacity: 0; transform: translateY(.5rem) scale(.985); }
+    .notes dialog[open]::backdrop { opacity: 0; }
+  }
+  .notes dialog:not([open]), .notes dialog:not([open])::backdrop { pointer-events: none; }
+
+  .notes :is(button, .button, #back, .shop) { transition: transform var(--fast) var(--ease); }
+  .notes :is(button:not(.wish-open, .todo-text), .button, #back, .shop):not(:disabled):active { transform: scale(.97); }
+
+  /* When a tab is shown. */
+  #list, #todo-lists, #wish-list, #film-list { animation: fade-in var(--fast) ease-out; }
+}
+@keyframes fade-in { from { opacity: .3; } }

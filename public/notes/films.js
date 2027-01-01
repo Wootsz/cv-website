@@ -3,6 +3,7 @@ import * as store from './store.js';
 import { readFilm, keyOf, withStatus, nextEpisode, isWaiting, airDate, episodesOf, isStale, KEEP, sortOf, lengthOf, sortFilms, matches, ORDERS, newSeason, startSeason, tasteOf, pickOne } from './film.js';
 import { fold } from './text.js';
 import { toCsv } from './wish.js';
+import { openDialog, pop, arrive } from './ui.js';
 
 const $ = id => document.getElementById(id);
 
@@ -98,7 +99,8 @@ function change(id, how) {
     const after = JSON.stringify(how(readFilm(before)));
     if (after !== before) await store.saveBody(id, before, after, 'film');
     app.syncSoon();
-  }).catch(e => { console.error(e); app.say(t('saveFailed')); });
+    return true;
+  }).catch(e => { console.error(e); app.say(t('saveFailed')); return false; });
   return queue;
 }
 
@@ -142,7 +144,7 @@ function card({ row, id, film, info }) {
   const foot = el('div', { className: 'wish-foot' });
   if (row.deleted) {
     foot.append(el('button', { type: 'button', textContent: t('restore'), onclick: () => store.setFields(id, { deleted: 0 }).then(app.syncSoon) }),
-      el('button', { type: 'button', textContent: t('forever'), onclick: () => { if (confirm(t('filmForever'))) store.purge(id).then(app.syncSoon); } }));
+      el('button', { type: 'button', className: 'danger', textContent: t('forever'), onclick: () => { if (confirm(t('filmForever'))) store.purge(id).then(app.syncSoon); } }));
   } else {
     const status = el('select', {}, ...['want', 'watching', 'watched'].map(s => el('option', { value: s, textContent: t(s) })));
     status.value = film.status;
@@ -269,7 +271,7 @@ function openSearch(id = null, query = '') {
   $('film-results').replaceChildren();
   $('film-message').textContent = '';
   $('film-plain').hidden = true;
-  if (!$('film-search').open) $('film-search').showModal();
+  openDialog($('film-search'));
   $('film-query').focus();
   if (query) search();
 }
@@ -309,7 +311,7 @@ async function surprise(type = kind) {
   };
   for (const b of document.querySelectorAll('[data-surprise]')) b.setAttribute('aria-pressed', b.dataset.surprise === type);
   $('look-kinds').hidden = $('look-next').hidden = false;
-  if (!$('film-look').open) { $('look-film').hidden = true; $('film-look').showModal(); }
+  if (!$('film-look').open) { $('look-film').hidden = true; openDialog($('film-look')); }
   const rated = rows().filter(w => !w.row.deleted && w.film.rating && w.film.tmdb);
   const some = test => rated.filter(w => w.film.type === type && test(w.film.rating)).map(w => [Math.random(), w.film]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   const liked = some(r => r >= 4), disliked = some(r => r <= 2).slice(0, 6);
@@ -351,6 +353,7 @@ async function surprise(type = kind) {
   if (mine !== lookTurn) return;
   say(t('because')(one.because[0]), one.film);
   showLook(one.film, info);
+  pop($('look-film'), { opacity: 0 });
 }
 
 // ---------- A title that isn't on the list yet ----------
@@ -372,7 +375,7 @@ async function look(film) {
   $('look-message').textContent = '';
   $('look-film').hidden = false;
   showLook(film, looked.get(keyOf(film)));
-  $('film-look').showModal();
+  openDialog($('film-look'));
   const info = await lookUp(film);
   if (mine === lookTurn) showLook(film, info);
 }
@@ -454,6 +457,7 @@ async function addFilm(film, status = 'want') {
   tab = status;
   app.syncSoon();
   draw();
+  arrive(cards.get(id)?.item);
   return id;
 }
 
@@ -462,13 +466,14 @@ async function addSeen(film, known) {
   if (known) await change(known.id, f => withStatus(f, 'watched'));
   const id = known ? known.id : await addFilm(film, 'watched');
   if (id) edit(id);
+  return id;
 }
 
 async function addPlain(seen) {
   const title = $('film-query').value.trim().slice(0, 200);
   if (!title) return;
   const twin = rows().find(w => !w.row.deleted && fold(w.film.title) === fold(title));
-  if (seen) await addSeen({ title }, twin);
+  if (seen) { if (!await addSeen({ title }, twin)) return; }
   else if (twin) edit(twin.id);
   else if (!await addFilm({ title })) return;
   $('film-search').close();
@@ -509,7 +514,8 @@ function edit(id) {
   $('film-episode').value = film.episode || '';
   for (const r of $('film-rating').querySelectorAll('input')) r.checked = Number(r.value) === film.rating;
   showParts();
-  if (!$('film-dialog').open) $('film-dialog').showModal();
+  filled = fieldsNow();
+  openDialog($('film-dialog'));
 }
 function showParts() {
   $('film-place').hidden = $('film-type').value !== 'tv';
@@ -517,16 +523,28 @@ function showParts() {
   for (const label of $('film-rating').querySelectorAll('label')) label.classList.toggle('on', Number(label.firstChild.value) <= rating);
 }
 
-async function saveDialog() {
-  const id = editing, number = box => Math.min(9999, Math.max(0, Math.round(Number($(box).value)) || 0));
-  const status = $('film-status').value, fields = {
+let filled = {}; // the fields as they were when it opened
+function fieldsNow() {
+  const number = box => Math.min(9999, Math.max(0, Math.round(Number($(box).value)) || 0));
+  return {
+    status: $('film-status').value,
     type: $('film-type').value, title: $('film-title').value.trim().slice(0, 200), note: $('film-note').value.trim(),
     rating: Number($('film-rating').querySelector(':checked')?.value) || 0, season: number('film-season'), episode: number('film-episode'),
   };
-  if (fields.season && !fields.episode) fields.episode = 1;
-  if (fields.episode && !fields.season) fields.season = 1;
-  $('film-dialog').close();
-  await change(id, f => withStatus({ ...f, ...fields, title: fields.title || f.title }, status));
+}
+
+/** False if it couldn't be saved; the dialog stays open then. */
+async function saveDialog() {
+  // Only what was changed here: the rest may have been changed on another device in the meantime.
+  const { status, ...fields } = Object.fromEntries(Object.entries(fieldsNow()).filter(([name, value]) => value !== filled[name]));
+  const saved = await change(editing, f => {
+    const next = { ...f, ...fields, title: fields.title || f.title };
+    if (next.season && !next.episode) next.episode = 1;
+    if (next.episode && !next.season) next.season = 1;
+    return withStatus(next, status || next.status);
+  });
+  if (saved) $('film-dialog').close();
+  return saved;
 }
 
 // ---------- Export ----------
@@ -543,9 +561,9 @@ export function show() {
 export async function setup(tools) {
   app = tools;
   t = tools.t;
-  for (const b of document.querySelectorAll('[data-films]')) b.onclick = () => { tab = b.dataset.films; draw(); $('film-list').scrollTop = 0; };
+  for (const b of document.querySelectorAll('[data-films]')) b.onclick = () => { tab = b.dataset.films; redraw(); };
   $('new-film').onclick = () => openSearch();
-  const redraw = () => { draw(); $('film-list').scrollTop = 0; };
+  const redraw = () => { draw(); $('film-list').scrollTop = 0; pop($('film-list'), { opacity: .3 }, 110); };
   for (const name of Object.keys(ANY)) $('film-by-' + name).onchange = e => { filter[name] = e.target.value; redraw(); };
   $('film-clear').onclick = () => { filter = { ...ANY }; redraw(); $('film-by-sort').focus(); }; // the button itself disappears
   const keepOrder = () => { localStorage.setItem('film-order', order); localStorage.setItem('film-turned', turned ? 'yes' : ''); redraw(); };
@@ -564,7 +582,7 @@ export async function setup(tools) {
   $('film-plain-seen').onclick = () => addPlain(true);
   $('film-close').onclick = () => $('film-search').close();
   $('film-search').onclose = () => { clearTimeout(searchTimer); turn++; };
-  $('film-details').onclick = () => { const id = editing, title = $('film-title').value.trim(); $('film-dialog').close(); openSearch(id, title); };
+  $('film-details').onclick = async () => { const id = editing, title = $('film-title').value.trim(); if (await saveDialog()) openSearch(id, title); };
   $('film-rating').append(...[1, 2, 3, 4, 5].map(n => {
     const star = el('input', { type: 'radio', name: 'rating', value: n, className: 'unseen' });
     star.setAttribute('aria-label', n);
@@ -573,7 +591,7 @@ export async function setup(tools) {
     const label = el('label', {}, star, '★');
     label.onpointerdown = () => { was = star.checked; };
     star.onclick = () => { if (was) star.checked = false; was = false; showParts(); };
-    star.onchange = showParts;
+    star.onchange = () => { showParts(); pop(label, { transform: 'scale(.75)' }); };
     return label;
   }));
   $('film-type').onchange = showParts;

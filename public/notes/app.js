@@ -6,6 +6,7 @@ import { zip } from './zip.js';
 import * as wishlist from './wishlist.js';
 import * as todo from './todo.js';
 import * as films from './films.js';
+import { openDialog, setupDialogs } from './ui.js';
 
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
@@ -16,7 +17,7 @@ const WORDS = {
     back: '← Notes', restore: 'Restore', forever: 'Delete forever', remove: 'Delete', pin: 'Pin', unpin: 'Unpin', edit: 'Edit', read: 'Done',
     heading: 'Heading', bold: 'Bold', bullets: 'List', task: 'Checkbox', image: 'Image', close: 'Close',
     placeholder: 'Start typing. The first line is the title.\n\n#tags, **bold** and - [ ] checkboxes work.',
-    untitled: 'Untitled', emptyNotes: 'No notes yet.', emptySearch: 'No notes match.', emptyTrash: 'The trash is empty.',
+    discard: 'Discard your changes?', untitled: 'Untitled', emptyNotes: 'No notes yet.', emptySearch: 'No notes match.', emptyTrash: 'The trash is empty.',
     daysLeft: n => n === 1 ? 'Deleted for good in 1 day' : `Deleted for good in ${n} days`,
     export: 'Export', exportText: 'All notes as Markdown files, with their images, in one zip file.', exportButton: 'Download notes',
     exportMissing: n => `Exported, but ${n} image(s) could not be loaded. Try again when you are online.`, exportDone: 'Exported.',
@@ -40,7 +41,7 @@ const WORDS = {
     back: '← Notities', restore: 'Terugzetten', forever: 'Definitief verwijderen', remove: 'Verwijderen', pin: 'Vastzetten', unpin: 'Losmaken', edit: 'Bewerken', read: 'Klaar',
     heading: 'Kop', bold: 'Vet', bullets: 'Lijst', task: 'Aankruisvakje', image: 'Afbeelding', close: 'Sluiten',
     placeholder: 'Begin met typen. De eerste regel is de titel.\n\n#tags, **vet** en - [ ] aankruisvakjes werken.',
-    untitled: 'Naamloos', emptyNotes: 'Nog geen notities.', emptySearch: 'Geen notities gevonden.', emptyTrash: 'De prullenbak is leeg.',
+    discard: 'Je wijzigingen weggooien?', untitled: 'Naamloos', emptyNotes: 'Nog geen notities.', emptySearch: 'Geen notities gevonden.', emptyTrash: 'De prullenbak is leeg.',
     daysLeft: n => n === 1 ? 'Over 1 dag definitief weg' : `Over ${n} dagen definitief weg`,
     export: 'Exporteren', exportText: 'Alle notities als Markdown-bestanden, met hun afbeeldingen, in één zipbestand.', exportButton: 'Notities downloaden',
     exportMissing: n => `Geëxporteerd, maar ${n} afbeelding(en) konden niet worden geladen. Probeer het opnieuw als je online bent.`, exportDone: 'Geëxporteerd.',
@@ -121,7 +122,7 @@ document.addEventListener('visibilitychange', () => {
 let version;
 async function update() {
   try {
-    const files = ['', 'app.js', 'store.js', 'markdown.js', 'text.js', 'zip.js', 'wishlist.js', 'wish.js', 'todo.js', 'films.js', 'film.js', 'notes.css'];
+    const files = ['', 'app.js', 'store.js', 'markdown.js', 'text.js', 'zip.js', 'wishlist.js', 'wish.js', 'todo.js', 'films.js', 'film.js', 'ui.js', 'notes.css'];
     const found = (await Promise.all(files.map(async f => {
       const res = await fetch('/notes/' + f, { method: 'HEAD', cache: 'no-store' });
       if (!res.ok || !res.headers.get('etag')) throw new Error('no version');
@@ -155,6 +156,12 @@ async function route() {
   const turn = ++routing;
   await leave();
   if (turn !== routing) return;
+  // Couldn't be stored: don't replace the only copy without asking.
+  if (saveFailed && editing && editor.value !== open.text && !confirm(`${t('saveFailed')} ${t('discard')}`)) {
+    history.replaceState(null, '', open.isNew ? '#new' : '#n/' + open.id);
+    return;
+  }
+  saveFailed = false;
   const id = /^#n\/([0-9a-f-]{36})$/.exec(location.hash)?.[1];
   const note = id && store.notes.get(id);
   // The phone widget can link to a note that hasn't reached this device yet.
@@ -329,7 +336,14 @@ async function addImages(files) {
   for (const file of files) {
     try {
       const id = await store.addImage(await shrink(file));
-      if (note !== open || !editing) return;
+      if (note.id !== open.id || !editing) { // that note was closed while the image was being prepared
+        await queue;
+        const row = store.notes.get(note.id);
+        if (!row || row.deleted || row.purged) return;
+        await store.saveBody(row.id, row.body, `${row.body}${row.body.endsWith('\n') ? '' : '\n'}![](image:${id})\n`);
+        syncSoon();
+        continue;
+      }
       const before = editor.value.slice(0, editor.selectionStart);
       insert(`${before && !before.endsWith('\n') ? '\n' : ''}![](image:${id})\n`);
     } catch (e) {
@@ -678,7 +692,7 @@ $('trash-view').onclick = () => {
 };
 
 // ---------- More: export, widget, sign out ----------
-$('open-more').onclick = () => { $('more-message').textContent = ''; $('widget-result').hidden = $('launcher-result').hidden = true; $('more').showModal(); };
+$('open-more').onclick = () => { $('more-message').textContent = ''; $('widget-result').hidden = $('launcher-result').hidden = true; openDialog($('more')); };
 const tell = text => { $('more-message').textContent = text; };
 
 $('export').onclick = async () => {
@@ -774,7 +788,8 @@ $('android-link').onclick = () => tell(t('updateHow'));
 // ---------- Start ----------
 async function begin() {
   await wishlist.setup({ t, lang, say, syncSoon, shrink, imageUrl });
-  todo.setup({ t, daysLeft, syncSoon });
+  setupDialogs(t);
+todo.setup({ t, say, daysLeft, syncSoon });
   await films.setup({ t, lang, say, syncSoon });
   await store.start(refresh, async () => {
     if (!member && store.status === 'ok') {

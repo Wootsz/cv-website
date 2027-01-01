@@ -1,5 +1,6 @@
 // The to-do tab. Lists are stored and synced by store.js, like notes.
 import * as store from './store.js';
+import { pop, arrive } from './ui.js';
 import { toggleTask } from './markdown.js';
 import { readTodo, addItem, editItem, removeLine, clearDone, renameTodo } from './text.js';
 
@@ -10,7 +11,7 @@ export const words = {
   nl: { todos: 'Taken', newList: 'Nieuwe lijst', noLists: 'Nog geen lijsten.', listName: 'Naam van de lijst', addItem: 'Iets toevoegen', removeItem: 'Weghalen', clearDone: 'Afgevinkte weghalen', deleteList: 'Lijst verwijderen', listDeleted: 'Lijst verwijderd.', undo: 'Ongedaan maken', editTodo: 'Wijzigen', deletedLists: n => `Verwijderde lijsten (${n})`, noName: 'Zonder naam' },
 };
 
-let app; // { t, daysLeft, syncSoon } from app.js
+let app; // { t, say, daysLeft, syncSoon } from app.js
 const cards = new Map(); // id → its elements. They stay, so typing isn't disturbed by a sync.
 let queue = Promise.resolve();
 
@@ -28,25 +29,30 @@ function change(id, how) {
     const after = how(before);
     if (after !== before) await store.saveBody(id, before, after, 'todo');
     app.syncSoon();
-  }).catch(console.error);
+    return true;
+  }).catch(e => { console.error(e); app.say(app.t('saveFailed')); return false; });
   return queue;
 }
 
 function makeCard(id) {
   const title = el('input', { type: 'text', className: 'todo-title', maxLength: 200, autocomplete: 'off' });
   title.onchange = () => change(id, body => renameTodo(body, title.value));
-  title.onkeydown = e => { if (e.key === 'Enter') title.blur(); };
+  title.onkeydown = e => { if (e.key === 'Enter') field.focus(); };
   const list = el('ul'), field = el('input', { type: 'text', maxLength: 500, autocomplete: 'off', enterKeyHint: 'enter' });
   const form = el('form', {}, field);
   form.onsubmit = e => {
     e.preventDefault();
     const text = field.value.trim();
     field.value = '';
-    if (text) change(id, body => addItem(body, text));
+    if (text) change(id, body => addItem(body, text)).then(saved => {
+      if (!saved) { field.value ||= text; return; }
+      draw();
+      arrive(list.lastElementChild);
+    });
   };
   const clear = el('button', { type: 'button', onclick: () => change(id, clearDone) });
-  const remove = el('button', { type: 'button', onclick: () => removeList(id) });
-  const item = el('section', { className: 'todo' }, title, list, form, el('div', { className: 'todo-foot' }, clear, remove));
+  const remove = el('button', { type: 'button', className: 'danger', onclick: () => removeList(id) });
+  const item = el('section', { className: 'todo' }, title, list, form, el('div', { className: 'todo-foot' }, remove, clear));
   return { item, title, list, field, clear, remove, drawn: '' };
 }
 
@@ -62,6 +68,7 @@ async function removeList(id) {
   $('todo-undo').hidden = false;
 }
 
+let ticked = ''; // the item that was just ticked
 let pressed = 0; // timer while a tap or click is going on
 function holdStill() {
   const release = wait => { clearTimeout(pressed); pressed = setTimeout(() => { pressed = 0; draw(); }, wait); };
@@ -90,11 +97,15 @@ export function draw() {
     c.drawn = key;
     c.list.replaceChildren(...items.map(i => {
       const same = b => readTodo(b).items.some(x => x.line === i.line && x.text === i.text && x.done === i.done); // not if it moved in the meantime
-      const box = el('input', { type: 'checkbox', checked: i.done, onchange: () => change(id, b => same(b) ? toggleTask(b, i.line) : b) });
+      const box = el('input', { type: 'checkbox', checked: i.done, onchange: () => { ticked = id + i.line; change(id, b => same(b) ? toggleTask(b, i.line) : b); } });
       const gone = el('button', { type: 'button', textContent: '×', title: t('removeItem'), onclick: () => change(id, b => same(b) ? removeLine(b, i.line) : b) });
       gone.setAttribute('aria-label', `${t('removeItem')}: ${i.text}`);
       box.setAttribute('aria-label', i.text);
       const text = el('button', { type: 'button', className: 'todo-text', textContent: i.text, title: t('editTodo'), onclick: () => editText(id, i, text) });
+      if (ticked === id + i.line) {
+        ticked = '';
+        queueMicrotask(() => { pop(box, { transform: 'scale(.7)' }); pop(text, { opacity: .4 }); box.focus({ preventScroll: true }); }); // this box replaces the one that was tapped
+      }
       return el('li', { className: i.done ? 'done' : '' }, el('label', {}, box), text, gone);
     }));
   }
@@ -158,6 +169,7 @@ export function setup(from) {
     await store.saveBody(id, '', app.t('newList'), 'todo');
     app.syncSoon();
     draw();
+    arrive(cards.get(id)?.item);
     cards.get(id)?.title.select();
   };
 }

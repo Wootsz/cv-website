@@ -1,9 +1,9 @@
 // Lets the app open without a connection. Online, it always uses the latest
 // files; the copies kept here are for when the network fails or is very slow.
-const CACHE = 'notes-3';
+const CACHE = 'notes-4';
 const FILES = [
   '/notes/', '/notes/boot.js', '/notes/app.js', '/notes/store.js', '/notes/markdown.js', '/notes/text.js', '/notes/zip.js',
-  '/notes/wishlist.js', '/notes/wish.js', '/notes/todo.js', '/notes/films.js', '/notes/film.js', '/notes/tmdb.svg',
+  '/notes/wishlist.js', '/notes/wish.js', '/notes/todo.js', '/notes/films.js', '/notes/film.js', '/notes/ui.js', '/notes/tmdb.svg',
   '/notes/notes.css', '/notes/icon.svg', '/notes/manifest.webmanifest',
   '/css/styles.css?v=2', '/css/themes.css?v=2', '/js/site.js?v=2', '/js/themes.js?v=2',
 ];

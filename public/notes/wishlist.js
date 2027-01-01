@@ -1,4 +1,5 @@
 // The wishlist tab. Wishes are stored and synced by store.js, like notes.
+import { openDialog, setUnsaved, pop, arrive } from './ui.js';
 import * as store from './store.js';
 import { readWish, cleanUrl, linkKey, shopOf, nameFromUrl, parsePrice, similar, linksInText, toImport, toCsv, isProduct, isShort, webUrl } from './wish.js';
 
@@ -107,7 +108,7 @@ function card({ row, id, wish }) {
   const foot = el('div', { className: 'wish-foot' });
   if (row.deleted) {
     foot.append(el('button', { type: 'button', textContent: t('restore'), onclick: () => store.setFields(id, { deleted: 0 }).then(app.syncSoon) }),
-      el('button', { type: 'button', textContent: t('forever'), onclick: () => { if (confirm(t('wishForever'))) store.purge(id).then(app.syncSoon); } }));
+      el('button', { type: 'button', className: 'danger', textContent: t('forever'), onclick: () => { if (confirm(t('wishForever'))) store.purge(id).then(app.syncSoon); } }));
     open.disabled = true;
   } else {
     const box = el('input', { type: 'checkbox', checked: !!wish.bought });
@@ -130,7 +131,7 @@ export function draw() {
 
   for (const b of document.querySelectorAll('[data-wishes]')) b.setAttribute('aria-pressed', b.dataset.wishes === tab);
   $('wish-sort').value = sort;
-  $('wish-sort').hidden = tab !== 'toGet';
+  $('wish-sort').classList.toggle('off', tab !== 'toGet'); // keeps its place
   const items = found.map(card), ul = $('wish-list');
   if (items.length !== ul.children.length || items.some((x, i) => x !== ul.children[i])) ul.replaceChildren(...items);
   for (const id of cards.keys()) if (!store.wishes.has(id)) cards.delete(id);
@@ -168,7 +169,7 @@ function ask(url) {
 // The first price and the photo are part of the wish itself, so they are kept.
 async function complete(id, url, found) {
   const row = store.wishes.get(id);
-  if (!row || row.deleted || row.purged) return;
+  if (!row || row.deleted || row.purged || editing?.id === id) return; // while it's being changed: next time
   const wish = structuredClone(wishOf(row)), link = wish.links.find(l => l.url === url);
   if (!link) return;
   let changed = false;
@@ -187,7 +188,7 @@ async function complete(id, url, found) {
     if (photo !== undefined) { wish.photo = photo; changed = true; }
   }
   const now = store.wishes.get(id);
-  if (changed && now?.body === row.body) { await saveWish(id, row.body, wish); app.syncSoon(); }
+  if (changed && now?.body === row.body && !now.deleted && !now.purged && editing?.id !== id) { await saveWish(id, row.body, wish); app.syncSoon(); }
 }
 
 // undefined: no answer, try again another time. null: this product has no usable photo.
@@ -281,7 +282,8 @@ function edit(id, start = {}) {
   $('wish-delete').hidden = !row;
   $('wish-message').textContent = '';
   drawPhoto();
-  if (!$('wish-dialog').open) $('wish-dialog').showModal();
+  openDialog($('wish-dialog'));
+  if (start.url || start.name) setUnsaved($('wish-dialog')); // shared from elsewhere
   if (!row) {
     $('wish-links').querySelector('.link-url').focus();
     if (start.url) readPage($('wish-links').firstChild);
@@ -326,6 +328,7 @@ async function saveDialog() {
   if (isNew) tab = 'toGet';
   app.syncSoon();
   draw();
+  if (isNew) arrive(cards.get(id)?.item);
   checkAll();
 }
 
@@ -466,29 +469,30 @@ export async function setup(tools) {
   app = tools;
   t = tools.t;
   $('new-wish').onclick = () => edit(null);
-  for (const b of document.querySelectorAll('[data-wishes]')) b.onclick = () => { tab = b.dataset.wishes; draw(); $('wish-list').scrollTop = 0; };
+  for (const b of document.querySelectorAll('[data-wishes]')) b.onclick = () => { tab = b.dataset.wishes; draw(); $('wish-list').scrollTop = 0; pop($('wish-list'), { opacity: .3 }, 110); };
   $('wish-sort').onchange = e => { sort = e.target.value; localStorage.setItem('wish-sort', sort); draw(); };
   $('add-link').onclick = () => { const row = linkRow(); $('wish-links').append(row); row.querySelector('input').focus(); };
   $('wish-form').onsubmit = e => { e.preventDefault(); saveDialog(); };
   $('wish-cancel').onclick = () => $('wish-dialog').close();
-  $('wish-dialog').onclose = () => { editing = null; };
+  $('wish-dialog').onclose = () => { if (!$('wish-dialog').open) editing = null; }; // this comes a moment later; it may be open again
   $('wish-delete').onclick = async () => {
     await store.setFields(editing.id, { deleted: Date.now() });
     $('wish-dialog').close();
     app.syncSoon();
     app.say(t('trashed'));
   };
-  $('photo-remove').onclick = () => { editing.wish.photo = null; drawPhoto(); };
+  $('photo-remove').onclick = () => { editing.wish.photo = null; drawPhoto(); setUnsaved($('wish-dialog')); };
   $('photo-add').onclick = () => $('photo-file').click();
   $('photo-file').onchange = async e => {
     const [file] = e.target.files, session = editing;
     e.target.value = '';
+    if (file) setUnsaved($('wish-dialog'));
     const photo = file && await makePhoto(file);
     if (session !== editing) return;
-    if (photo) { editing.wish.photo = photo; drawPhoto(); } else if (file) $('wish-message').textContent = t('imageFailed');
+    if (photo) { editing.wish.photo = photo; drawPhoto(); setUnsaved($('wish-dialog')); } else if (file) $('wish-message').textContent = t('imageFailed');
   };
 
-  $('open-transfer').onclick = () => { resetImport(); $('transfer-message').textContent = ''; drawExport(); $('transfer').showModal(); };
+  $('open-transfer').onclick = () => { resetImport(); $('transfer-message').textContent = ''; drawExport(); openDialog($('transfer')); };
   $('import-paste').addEventListener('paste', e => {
     const html = e.clipboardData.getData('text/html'), text = e.clipboardData.getData('text/plain');
     if (!html) return; // the input event below handles plain text
