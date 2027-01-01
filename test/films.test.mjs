@@ -1,7 +1,7 @@
 // Tests the Watch tab: episodes, and what the Worker makes of TMDB's answers. No network needed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFilm, withStatus, nextEpisode, isWaiting, isStale, KEEP, sortFilms, sortOf, lengthOf, matches, ORDERS } from '../public/notes/film.js';
+import { readFilm, withStatus, nextEpisode, isWaiting, airDate, isStale, KEEP, sortFilms, sortOf, lengthOf, matches, ORDERS } from '../public/notes/film.js';
 import worker from '../worker/index.js';
 
 const env = { NOTES_DEV_OPEN: 'yes', TMDB_TOKEN: 'test-token' };
@@ -28,14 +28,23 @@ test('from episode to episode, season to season, to the end', () => {
   assert.ok(isWaiting(f, info));
   assert.ok(!isWaiting(f, { seasons: [...info.seasons, { n: 3, count: 8 }] }), 'the new season is there');
   assert.equal(nextEpisode(f).episode, 2, 'without details it just counts');
+
+  // A running season: TMDB lists episodes that haven't been broadcast.
+  const weekly = { seasons: [{ n: 1, count: 8 }], aired: { season: 1, episode: 3, date: '2027-01-07' }, next: { season: 1, episode: 4, date: '2027-01-14' } };
+  const on = episode => ({ type: 'tv', status: 'watching', season: 1, episode }), before = new Date(2027, 0, 13, 20), after = new Date(2027, 0, 14, 9);
+  assert.deepEqual([3, 4, 5].map(e => isWaiting(on(e), weekly, before)), [false, true, true]);
+  assert.deepEqual([3, 4, 5].map(e => isWaiting(on(e), weekly, after)), [false, false, true], 'broadcast since');
+  assert.deepEqual([airDate(on(4), weekly), airDate(on(5), weekly)], ['2027-01-14', null]);
+  assert.ok(!isStale(on(4), { ...weekly, at: +before }, +before));
+  assert.ok(isStale(on(4), { ...weekly, at: +before }, +after), 'time for the next date');
   assert.equal(withStatus({ ...ended, status: 'watched' }, 'want').watched, 0);
 });
 
 test('details are refreshed in time and kept for less than 6 months', () => {
-  const day = 864e5, now = 1000 * day, info = { at: now - 8 * day, genres: [] };
+  const day = 864e5, now = 1000 * day, info = { at: now - 8 * day, next: null };
   assert.ok(isStale({ status: 'want' }, info, now));
   assert.ok(!isStale({ status: 'watched' }, info, now));
-  assert.ok(isStale({ status: 'watched' }, { at: now }, now), 'from before there were genres');
+  assert.ok(isStale({ status: 'watched' }, { at: now }, now), 'from before this was kept');
   assert.ok(KEEP < 181 * day);
 });
 
@@ -61,7 +70,7 @@ test('details: Dutch streaming only, no extras as a season', async t => {
     /providers/.test(url) ? { results: { US: { flatrate: [{ provider_name: 'Hulu' }] }, NL: { link: 'https://www.themoviedb.org/tv/3/watch?locale=NL', flatrate: [{ provider_name: 'Netflix' }], ads: [{ provider_name: 'Netflix' }], buy: [{ provider_name: 'Shop' }] } } }
       : { overview: /nl-NL/.test(url) ? '' : 'English', poster_path: '/abcdef.jpg', status: 'Ended', seasons: [{ season_number: 0, episode_count: 4 }, { season_number: 1, episode_count: 8 }] }));
   assert.deepEqual(await (await send('film?type=tv&id=3')).json(), {
-    overview: { en: 'English', nl: '' }, poster: '/abcdef.jpg', minutes: null, seasons: [{ n: 1, count: 8 }], ended: true, genres: [], anime: false, score: null, scores: null,
+    overview: { en: 'English', nl: '' }, poster: '/abcdef.jpg', minutes: null, seasons: [{ n: 1, count: 8 }], aired: null, next: null, ended: true, genres: [], anime: false, score: null, scores: null,
     stream: ['Netflix'], rent: ['Shop'], link: 'https://www.themoviedb.org/tv/3/watch?locale=NL' });
 });
 
@@ -116,10 +125,10 @@ test('sorting: unknown comes last either way', () => {
 });
 
 test('filters', () => {
-  const any = { sort: '', genre: '', service: '', longest: '' };
-  const w = { film: readFilm('{"title":"x"}'), info: { genres: [[28, 'Action', 'Actie']], stream: ['Netflix'], minutes: 90 } }, plain = { film: w.film };
+  const any = { sort: '', genre: '', longest: '' };
+  const w = { film: readFilm('{"title":"x"}'), info: { genres: [[28, 'Action', 'Actie']], minutes: 90 } }, plain = { film: w.film };
   assert.ok(matches(plain, any));
-  for (const [change, yes] of [[{ sort: 'movie' }, true], [{ sort: 'anime' }, false], [{ genre: '28' }, true], [{ genre: '12' }, false], [{ service: '*' }, true], [{ service: 'NPO' }, false], [{ longest: '90' }, true], [{ longest: '60' }, false]]) {
+  for (const [change, yes] of [[{ sort: 'movie' }, true], [{ sort: 'anime' }, false], [{ genre: '28' }, true], [{ genre: '12' }, false], [{ longest: '90' }, true], [{ longest: '60' }, false]]) {
     assert.equal(matches(w, { ...any, ...change }), yes, JSON.stringify(change));
     if (!change.sort) assert.ok(!matches(plain, { ...any, ...change }));
   }

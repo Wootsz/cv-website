@@ -1,6 +1,6 @@
 // The Watch tab: films and series. They are stored and synced by store.js, like notes.
 import * as store from './store.js';
-import { readFilm, keyOf, withStatus, nextEpisode, isWaiting, episodesOf, isStale, KEEP, sortOf, lengthOf, sortFilms, matches, ORDERS } from './film.js';
+import { readFilm, keyOf, withStatus, nextEpisode, isWaiting, airDate, episodesOf, isStale, KEEP, sortOf, lengthOf, sortFilms, matches, ORDERS } from './film.js';
 import { fold } from './text.js';
 import { toCsv } from './wish.js';
 
@@ -13,10 +13,10 @@ export const words = {
     findFilm: 'Add a film or series', filmQuery: 'Title', searching: 'Searching…', nothingFound: 'Nothing found.', plainAdd: title => `“${title}” without details:`, seenIt: 'Seen', choose: 'Choose',
     noKey: 'Searching isn’t set up yet: the TMDB key is missing. You can already add a title yourself.', badKey: 'TMDB doesn’t accept the key. Enter it again on the server.', searchOffline: 'Searching needs a connection. You can still add a title yourself.',
     filmStatus: 'Status', rating: 'Your rating', stars: n => `${n} star${n === 1 ? '' : 's'}`, season: 'Season', episode: 'Next episode', filmNote: 'Note', filmTitle: 'Title', findDetails: 'Find poster and details',
-    at: (s, e, n) => `Season ${s}, episode ${e}${n ? ` of ${n}` : ''}`, seen: e => `Episode ${e} watched`, upToDate: n => `Up to date. Waiting for season ${n}`,
+    at: (s, e, n) => `Season ${s}, episode ${e}${n ? ` of ${n}` : ''}`, seen: e => `Episode ${e} watched`, upToDate: (s, e) => `Up to date. Waiting for season ${s}${e > 1 ? `, episode ${e}` : ''}`, airs: (s, e, day) => `Season ${s}, episode ${e} airs ${day}`,
     minutes: n => `${n} min`, seasons: n => `${n} season${n === 1 ? '' : 's'}`, streams: x => `Streams on ${x}`, rents: x => `Rent or buy: ${x}`, nowhere: 'Not streaming in the Netherlands', whereToWatch: 'Where to watch',
     filmForever: 'Delete this forever? This cannot be undone.', streamSource: 'Where it streams:', scoreSource: 'Other scores:',
-    anime: 'Anime', filter: 'Filter', clearFilter: 'Clear filters', turnOrder: 'Reverse the order', kind: 'Type', genre: 'Genre', service: 'Streams on', longest: 'Length', all: 'All', anyService: 'Any service', upTo: n => `Up to ${n} min`,
+    anime: 'Anime', clearFilter: 'Clear filters', turnOrder: 'Reverse the order', kind: 'Type', genre: 'Genre', longest: 'Length', all: 'All',
     order_recent: 'Latest', order_title: 'Name', order_year: 'Year', order_length: 'Duration', order_mine: 'Your rating', order_rt: 'Rotten Tomatoes', order_imdb: 'IMDb', order_meta: 'Metacritic', order_tmdb: 'TMDB score',
     noMatch: 'Nothing matches these filters.', perEpisode: n => `${n} min per episode`, inTotal: h => `${h} hours in total`,
   },
@@ -26,10 +26,10 @@ export const words = {
     findFilm: 'Film of serie toevoegen', filmQuery: 'Titel', searching: 'Zoeken…', nothingFound: 'Niets gevonden.', plainAdd: title => `“${title}” zonder details:`, seenIt: 'Gezien', choose: 'Kiezen',
     noKey: 'Zoeken is nog niet ingesteld: de TMDB-sleutel ontbreekt. Je kunt al wel zelf een titel toevoegen.', badKey: 'TMDB accepteert de sleutel niet. Voer hem opnieuw in op de server.', searchOffline: 'Voor zoeken is verbinding nodig. Zelf een titel toevoegen kan wel.',
     filmStatus: 'Status', rating: 'Jouw cijfer', stars: n => `${n} ster${n === 1 ? '' : 'ren'}`, season: 'Seizoen', episode: 'Volgende aflevering', filmNote: 'Notitie', filmTitle: 'Titel', findDetails: 'Poster en details zoeken',
-    at: (s, e, n) => `Seizoen ${s}, aflevering ${e}${n ? ` van ${n}` : ''}`, seen: e => `Aflevering ${e} gezien`, upToDate: n => `Helemaal bij. Wachten op seizoen ${n}`,
+    at: (s, e, n) => `Seizoen ${s}, aflevering ${e}${n ? ` van ${n}` : ''}`, seen: e => `Aflevering ${e} gezien`, upToDate: (s, e) => `Helemaal bij. Wachten op seizoen ${s}${e > 1 ? `, aflevering ${e}` : ''}`, airs: (s, e, day) => `Seizoen ${s}, aflevering ${e} komt ${day}`,
     minutes: n => `${n} min`, seasons: n => `${n} seizoen${n === 1 ? '' : 'en'}`, streams: x => `Te zien op ${x}`, rents: x => `Huren of kopen: ${x}`, nowhere: 'In Nederland niet te streamen', whereToWatch: 'Waar te zien',
     filmForever: 'Dit definitief verwijderen? Dit kan niet ongedaan worden gemaakt.', streamSource: 'Waar het te zien is:', scoreSource: 'Andere scores:',
-    anime: 'Anime', filter: 'Filter', clearFilter: 'Filters wissen', turnOrder: 'Volgorde omdraaien', kind: 'Soort', genre: 'Genre', service: 'Te zien op', longest: 'Duur', all: 'Alles', anyService: 'Elke dienst', upTo: n => `Tot ${n} min`,
+    anime: 'Anime', clearFilter: 'Filters wissen', turnOrder: 'Volgorde omdraaien', kind: 'Soort', genre: 'Genre', longest: 'Duur', all: 'Alles',
     order_recent: 'Nieuwste', order_title: 'Naam', order_year: 'Jaar', order_length: 'Duur', order_mine: 'Jouw cijfer', order_rt: 'Rotten Tomatoes', order_imdb: 'IMDb', order_meta: 'Metacritic', order_tmdb: 'TMDB-score',
     noMatch: 'Niets past bij deze filters.', perEpisode: n => `${n} min per aflevering`, inTotal: h => `${h} uur in totaal`,
   },
@@ -38,7 +38,7 @@ export const words = {
 let app, t; // { t, lang, say, syncSoon } from app.js
 let tab = 'want';
 let order = localStorage.getItem('film-order') || 'recent', turned = localStorage.getItem('film-turned') === 'yes';
-const ANY = { sort: '', genre: '', service: '', longest: '' };
+const ANY = { sort: '', genre: '', longest: '' };
 let filter = { ...ANY };
 let infos = {}; // `movie/11` → details from TMDB and when they were fetched (`at`)
 let queue = Promise.resolve();
@@ -63,6 +63,12 @@ function starsOf(n) {
     box.append(svg);
   }
   return box;
+}
+function waitingFor(film, info) {
+  const date = airDate(film, info);
+  if (!date) return t('upToDate')(film.season, film.episode);
+  const day = new Date(date + 'T12:00');
+  return t('airs')(film.season, film.episode, day.toLocaleDateString(app.lang() === 'nl' ? 'nl-NL' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', ...(day.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) }));
 }
 const KIND = { movie: 'film', tv: 'series', anime: 'anime' };
 const factsOf = (film, info) => [t(KIND[sortOf(film, info)]), film.year, info?.minutes && t(film.type === 'tv' ? 'perEpisode' : 'minutes')(info.minutes), info?.seasons?.length && t('seasons')(info.seasons.length)].filter(Boolean).join(' · ');
@@ -107,7 +113,7 @@ function poster(path, small) {
 const cards = new Map(); // id → the card as last drawn, and what it was drawn from
 
 function card({ row, id, film, info }) {
-  const key = JSON.stringify([row.body, row.deleted, info, app.lang()]), old = cards.get(id);
+  const key = JSON.stringify([row.body, row.deleted, info, app.lang(), isWaiting(film, info)]), old = cards.get(id);
   if (old?.key === key) return old.item;
   const where = film.status === 'watched' ? '' : whereOf(info), waiting = isWaiting(film, info);
   const busy = film.type === 'tv' && film.status === 'watching';
@@ -118,7 +124,7 @@ function card({ row, id, film, info }) {
       el('small', { textContent: factsOf(film, info) }),
       genresOf(info) && el('small', { textContent: genresOf(info) }),
       scoresOf(info) && el('small', { className: 'film-scores', textContent: scoresOf(info) }),
-      busy && el('small', { className: 'good', textContent: waiting ? t('upToDate')(film.season) : t('at')(film.season || 1, film.episode || 1, episodesOf(film, info)) }),
+      busy && el('small', { className: 'good', textContent: waiting ? waitingFor(film, info) : t('at')(film.season || 1, film.episode || 1, episodesOf(film, info)) }),
       where && el('small', { textContent: where }),
       overviewOf(info) && el('small', { className: 'film-overview', textContent: overviewOf(info) }),
       film.note && el('small', { className: 'wish-note', textContent: film.note })));
@@ -163,41 +169,40 @@ export function draw() {
   $('film-empty').textContent = here.length ? t('noMatch') : t({ want: 'emptyWant', watching: 'emptyWatching', watched: 'emptyWatched', trash: 'emptyTrash' }[tab]);
 }
 
-// The choices are what's in this list, with how many there are of each.
+// The choices are what's in this list, with how many there are of each. Nothing here may
+// change size when a filter is set or cleared, so the button to clear them keeps its place.
 function drawChoices(here, left) {
   $('film-tools').hidden = tab === 'trash';
   const chosen = Object.values(filter).filter(Boolean).length;
-  $('film-filter').textContent = t('filter') + (chosen ? ` (${chosen})` : '');
-  $('film-filter').setAttribute('aria-expanded', !$('film-filters').hidden);
   $('film-order').value = order;
   $('film-turn').textContent = ORDERS[order].down !== turned ? '↓' : '↑';
   $('film-count').textContent = chosen ? `${left} / ${here.length}` : '';
-  $('film-clear').hidden = !chosen;
-  if (tab === 'trash') $('film-filters').hidden = true;
-  if ($('film-filters').hidden) return;
+  $('film-clear').classList.toggle('off', !chosen);
   const count = pairs => { // [value, label] of every film → options, most common first
     const found = new Map();
     for (const [value, label] of pairs) found.set(String(value), [label, (found.get(String(value))?.[1] || 0) + 1]);
-    return [...found].sort((a, b) => b[1][1] - a[1][1] || a[1][0].localeCompare(b[1][0])).map(([value, [label, n]]) => [value, `${label} (${n})`]);
+    return [...found].sort((a, b) => b[1][1] - a[1][1] || a[1][0].localeCompare(b[1][0])).map(([value, [label, n]]) => [value, label, n]);
   };
-  const fill = (name, options) => {
+  const fill = (name, title, options) => {
+    const mine = filter[name], lang = app.lang();
+    for (const [value, label] of options) labels.set(lang + name + value, label);
     // A choice that isn't in this list stays visible, or it's unclear why the list is empty.
-    if (filter[name] && !options.some(([value]) => value === filter[name])) options.push([filter[name], labels.get(name + filter[name]) || filter[name]]);
-    for (const [value, label] of options) labels.set(name + value, label.replace(/ \(\d+\)$/, '') + ' (0)');
-    const box = $('film-by-' + name), key = JSON.stringify([options, app.lang()]);
+    if (mine && !options.some(([value]) => value === mine)) options.push([mine, labels.get(lang + name + mine) || mine]);
+    const box = $('film-by-' + name), key = JSON.stringify([options, mine, lang]);
     if (box.dataset.key !== key) {
       box.dataset.key = key;
-      box.replaceChildren(el('option', { value: '', textContent: t('all') }), ...options.map(([value, textContent]) => el('option', { value, textContent })));
+      // Closed, it reads "Genre" or "Drama"; the counts are for choosing.
+      box.replaceChildren(el('option', { value: '', textContent: t(mine ? 'all' : title) }),
+        ...options.map(([value, label, n]) => el('option', { value, textContent: value === mine ? label.replace(' min', '′') : label + (n ? ` (${n})` : '') })));
     }
-    box.value = filter[name];
+    box.value = mine;
+    box.classList.toggle('on', !!mine);
   };
-  fill('sort', count(here.map(w => [sortOf(w.film, w.info), t(KIND[sortOf(w.film, w.info)])])));
-  fill('genre', count(here.flatMap(w => (w.info?.genres || []).map(g => [g[0], nameOf(g)]))));
-  const services = count(here.flatMap(w => (w.info?.stream || []).map(s => [s, s])));
-  fill('service', services.length ? [['*', t('anyService')], ...services] : []);
-  fill('longest', [30, 60, 90, 120, 150].map(n => [String(n), t('upTo')(n)]));
+  fill('sort', 'kind', count(here.map(w => [sortOf(w.film, w.info), t(KIND[sortOf(w.film, w.info)])])));
+  fill('genre', 'genre', count(here.flatMap(w => (w.info?.genres || []).map(g => [g[0], nameOf(g)]))));
+  fill('longest', 'longest', [30, 60, 90, 120, 150].map(n => [String(n), `≤ ${n} min`]));
 }
-const labels = new Map(); // what was last shown for a choice
+const labels = new Map(); // names of choices seen before
 
 // ---------- Details from TMDB ----------
 let refreshing = false, refreshAgain = false, askedScores = 0;
@@ -401,9 +406,8 @@ export async function setup(tools) {
   for (const b of document.querySelectorAll('[data-films]')) b.onclick = () => { tab = b.dataset.films; draw(); $('film-list').scrollTop = 0; };
   $('new-film').onclick = () => openSearch();
   const redraw = () => { draw(); $('film-list').scrollTop = 0; };
-  $('film-filter').onclick = () => { $('film-filters').hidden = !$('film-filters').hidden; draw(); };
   for (const name of Object.keys(ANY)) $('film-by-' + name).onchange = e => { filter[name] = e.target.value; redraw(); };
-  $('film-clear').onclick = () => { filter = { ...ANY }; redraw(); };
+  $('film-clear').onclick = () => { filter = { ...ANY }; redraw(); $('film-by-sort').focus(); }; // the button itself disappears
   const keepOrder = () => { localStorage.setItem('film-order', order); localStorage.setItem('film-turned', turned ? 'yes' : ''); redraw(); };
   if (!ORDERS[order]) order = 'recent';
   $('film-order').onchange = e => { order = e.target.value; turned = false; keepOrder(); };

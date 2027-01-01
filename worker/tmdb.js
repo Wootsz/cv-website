@@ -22,6 +22,7 @@ async function ask(env, path, params = {}) {
   throw new TmdbError(res.status === 401 ? 'bad-key' : 'failed', res.status);
 }
 
+const placeOf = e => e ? { season: e.season_number, episode: e.episode_number, date: e.air_date || null } : null;
 const yearOf = date => Number(/^\d{4}/.exec(date || '')?.[0]) || null;
 const language = lang => lang === 'nl' ? 'nl-NL' : 'en-US';
 
@@ -85,6 +86,7 @@ export async function filmDetails(env, type, id) {
     scores,
     // Season 0 holds the extras.
     seasons: (en.seasons || []).filter(s => s.season_number > 0 && s.episode_count > 0).map(s => ({ n: s.season_number, count: s.episode_count })),
+    aired: placeOf(en.last_episode_to_air), next: placeOf(en.next_episode_to_air),
     ended: ['Ended', 'Canceled'].includes(en.status),
     stream: names('flatrate', 'free', 'ads'), rent: names('rent', 'buy'),
     link: /^https:\/\/www\.themoviedb\.org\//.test(here.link) ? here.link : null,

@@ -153,7 +153,12 @@
           <button type="button" class="tag" data-films="trash"></button>
         </div>
         <div id="film-tools">
-          <button type="button" id="film-filter" aria-controls="film-filters"></button>
+          <div id="film-filters">
+            <select id="film-by-sort" data-t-label="kind"></select>
+            <select id="film-by-genre" data-t-label="genre"></select>
+            <select id="film-by-longest" data-t-label="longest"></select>
+          </div>
+          <button type="button" id="film-clear" class="off" data-t="clearFilter"></button>
           <span id="film-count" role="status"></span>
           <select id="film-order" data-t-label="sortBy">
               <option value="recent" data-t="order_recent"></option>
@@ -167,13 +172,6 @@
               <option value="tmdb" data-t="order_tmdb"></option>
           </select>
           <button type="button" id="film-turn" data-t-label="turnOrder"></button>
-        </div>
-        <div id="film-filters" hidden>
-          <label><span data-t="kind"></span><select id="film-by-sort"></select></label>
-          <label><span data-t="genre"></span><select id="film-by-genre"></select></label>
-          <label><span data-t="service"></span><select id="film-by-service"></select></label>
-          <label><span data-t="longest"></span><select id="film-by-longest"></select></label>
-          <button type="button" id="film-clear" data-t="clearFilter"></button>
         </div>
         <ul id="film-list"></ul>
         <p id="film-empty" hidden></p>

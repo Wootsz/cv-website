@@ -39,16 +39,27 @@ export function nextEpisode(film, info, now = Date.now()) {
   return { ...film, season: later || season + 1, episode: 1 };
 }
 
-/** Is the next episode of a season that isn't there yet? */
-export const isWaiting = (film, info) => film.type === 'tv' && film.status === 'watching' && !!info?.seasons?.length
-  && film.season > Math.max(...info.seasons.map(s => s.n));
+const isLater = (a, b) => a.season > b.season || (a.season === b.season && a.episode > b.episode);
+const today = now => new Date(now).toLocaleDateString('sv'); // YYYY-MM-DD
+
+/** Hasn't the next episode been broadcast yet? */
+export function isWaiting(film, info, now = Date.now()) {
+  if (film.type !== 'tv' || film.status !== 'watching' || !info?.seasons?.length) return false;
+  if (film.season > Math.max(...info.seasons.map(s => s.n))) return true;
+  if (!info.aired || !isLater(film, info.aired)) return false;
+  // Broadcast since these details were fetched?
+  return !(info.next?.date && info.next.date <= today(now) && !isLater(film, info.next));
+}
+/** When the next episode is broadcast, if that's known: YYYY-MM-DD. */
+export const airDate = (film, info) => info?.next && info.next.season === film.season && info.next.episode === film.episode ? info.next.date : null;
 export const episodesOf = (film, info) => episodesIn(info, film.season);
 
 const DAY = 864e5;
 /** TMDB allows keeping its data for 6 months; this stays safely below that. */
 export const KEEP = 170 * DAY;
 /** Where something streams changes often, but matters less once you've seen it. */
-export const isStale = (film, info, now = Date.now()) => !info || (!info.missing && !info.genres) || now - info.at > (film.status === 'watched' ? 60 : 7) * DAY;
+export const isStale = (film, info, now = Date.now()) => !info || (!info.missing && info.next === undefined)
+  || (!!info.next?.date && info.next.date <= today(now) && today(info.at) < info.next.date) || now - info.at > (film.status === 'watched' ? 60 : 7) * DAY;
 
 // ---------- Sorting and filtering ----------
 /** movie | tv | anime */
@@ -82,9 +93,8 @@ export function sortFilms(list, order, turned = false) {
   });
 }
 
-/** filter: { sort, genre, service, longest }, each '' for anything. `longest` is for films, or one episode. */
-export const matches = ({ film, info }, { sort, genre, service, longest }) =>
+/** filter: { sort, genre, longest }, each '' for anything. `longest` is for films, or one episode. */
+export const matches = ({ film, info }, { sort, genre, longest }) =>
   (!sort || sortOf(film, info) === sort)
   && (!genre || !!info?.genres?.some(g => g[0] === Number(genre)))
-  && (!service || (service === '*' ? !!info?.stream?.length : !!info?.stream?.includes(service)))
   && (!longest || (!!info?.minutes && info.minutes <= Number(longest)));
