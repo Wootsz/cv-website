@@ -63,10 +63,19 @@ html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body 
   min-height: 100vh;
   padding: var(--gap-top) 0 var(--gap-bottom);
 }
+/* When a phone's address bar slides in, the visible height shrinks. Take the same
+   amount off the space below the page, or its end could suddenly scroll further. */
+@supports (height: 100dvh) {
+  html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body {
+    --gap-bottom: max(1.5rem, 9rem - (100lvh - 100dvh));
+  }
+}
 html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh; /* not the visible height: that changes when a phone's address bar slides in, and the scenery would jump */
   z-index: -3;
   background: var(--backdrop);
 }
@@ -86,7 +95,9 @@ html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body:
 
 .scene {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
   z-index: -2;
   overflow: hidden;
   pointer-events: none;
