@@ -1,8 +1,8 @@
 // Percussion setup planner (/setup/). A setup is
-//   { id, name, w, h, flip, names, v: 2, players: {1: 'name'}, items: [{ id, k, x, y, r, l, p, w, h, in }] }
+//   { id, name, w, h, flip, names, v: 2, players: {1: 'name'}, items: [{ id, k, x, y, r, l, p, w, h, in, z }] }
 // in centimetres, with 0,0 at the back left of the stage and the audience at
 // the bottom. `in` is the id of the section ('block') an item belongs to: it
-// moves and turns along with that section. Setups live in localStorage; a shared link holds one after #s=.
+// moves and turns along with that section. `z` is its layer, 0 if absent. Setups live in localStorage; a shared link holds one after #s=.
 (function () {
   const { KINDS, CATEGORIES, SETS, TEMPLATES } = window.PERC;
   const $ = id => document.getElementById(id);
@@ -18,7 +18,7 @@
       copied: 'Link copied. Anyone who opens it gets their own copy.', copyThis: 'Copy this link:', opened: 'The shared setup was added to your setups.', badLink: "This link doesn't contain a setup that can be read.",
       sure: n => 'Delete “' + n + '”? This can\'t be undone.', full: 'The stage is full: ' + MAX + ' is the maximum.', nosave: "Your browser doesn't allow saving, so changes are lost when you leave. Use “Copy link” to keep them.",
       noimage: "The image couldn't be made. Try printing instead.", nothing: 'No instrument found.', copyOf: n => n + ' (copy)',
-      section: 'Put in a section', delAll: 'Remove with contents', resize: 'Drag to change the size of the stage'
+      section: 'Put in a section', delAll: 'Remove with contents', front: 'Bring to front', back: 'Send to back', resize: 'Drag to change the size of the stage'
     },
     nl: {
       hint: 'Klik op een instrument om het te selecteren, of sleep er een naar het podium.', label: 'Naam', player: 'Speler', none: 'Geen', angle: 'Hoek', w: 'Breedte', h: 'Diepte',
@@ -27,7 +27,7 @@
       copied: 'Link gekopieerd. Wie hem opent krijgt een eigen kopie.', copyThis: 'Kopieer deze link:', opened: 'De gedeelde opstelling is toegevoegd aan je opstellingen.', badLink: 'In deze link staat geen leesbare opstelling.',
       sure: n => '“' + n + '” verwijderen? Dit kan niet ongedaan worden gemaakt.', full: 'Het podium is vol: ' + MAX + ' is het maximum.', nosave: 'Je browser staat opslaan niet toe, dus wijzigingen zijn weg als je de pagina verlaat. Gebruik “Link kopiëren” om ze te bewaren.',
       noimage: 'De afbeelding kon niet worden gemaakt. Probeer te printen.', nothing: 'Geen instrument gevonden.', copyOf: n => n + ' (kopie)',
-      section: 'In een sectie zetten', delAll: 'Weghalen met inhoud', resize: 'Sleep om het podium groter of kleiner te maken'
+      section: 'In een sectie zetten', delAll: 'Weghalen met inhoud', front: 'Naar voorgrond', back: 'Naar achtergrond', resize: 'Sleep om het podium groter of kleiner te maken'
     }
   };
   const lang = () => document.documentElement.getAttribute('data-lang') === 'nl' ? 1 : 0;
@@ -53,6 +53,7 @@
       const k = KINDS[i.k], it = { id: uid(), k: i.k, x: num(i.x, s.w / 2, 0, s.w), y: num(i.y, s.h / 2, 0, s.h), r: norm(num(i.r, 0, -3600, 3600)) };
       if (str(i.l, 60)) it.l = str(i.l, 60);
       if (Number.isInteger(i.p) && i.p >= 1 && i.p <= COLOURS.length) it.p = i.p;
+      if (Number.isInteger(i.z) && i.z) it.z = clamp(i.z, -9999, 9999);
       if (k.size) { it.w = num(i.w, k.w, 20, 2000); it.h = num(i.h, k.h, 20, 2000); }
       s.items.push(it);
       if (i.id !== undefined) ids.set(i.id, it);
@@ -172,9 +173,9 @@
   }
   function drawItems() {
     const seen = new Set();
-    // Risers and sections first, then big to small, so that small things always lie on top and can be grabbed.
+    // By layer. Within a layer: risers and sections first, then big to small, so that small things always lie on top and can be grabbed.
     const flat = i => +(i.k === 'riser' || isSection(i));
-    const sorted = [...cur.items].sort((a, b) => { const [w, h] = size(a), [v, g] = size(b); return flat(b) - flat(a) || v * g - w * h; });
+    const sorted = [...cur.items].sort((a, b) => { const [w, h] = size(a), [v, g] = size(b); return (a.z || 0) - (b.z || 0) || flat(b) - flat(a) || v * g - w * h; });
     sorted.forEach((i, n) => {
       seen.add(i.id);
       let g = nodes.get(i.id);
@@ -294,6 +295,7 @@
     return (its.some(i => !i.in) && !ids.size ? `<button type="button" ${role} data-do="section">${T().section}</button>` : '') +
       (cur.items.some(i => ids.has(i.in)) ? `<button type="button" ${role} data-do="delAll">${T().delAll}</button>` : '');
   }
+  const layerButtons = (role = '') => ['front', 'back'].map(a => `<button type="button" ${role} data-do="${a}">${T()[a]}</button>`).join('');
   let barKey = '';
   function drawBar() {
     const its = chosen(), t = T(), el = $('selection'), one = its.length === 1 ? its[0] : null;
@@ -307,7 +309,7 @@
         `<button type="button" data-do="left" aria-label="${t.left}" title="${t.left}">⟲</button><button type="button" data-do="right" aria-label="${t.right}" title="${t.right}">⟳</button>` +
         (one ? `<label>${t.angle} <input id="angle" type="number" step="5"> °</label>` : '') +
         (one && KINDS[one.k].size ? `<label>${t.w} <input id="itemw" type="number" min="20" max="2000" step="10"> cm</label><label>${t.h} <input id="itemh" type="number" min="20" max="2000" step="10"> cm</label>` : '') +
-        `<button type="button" data-do="dup">${t.dup}</button>${extra}<button type="button" data-do="del">${t.del}</button>`;
+        `<button type="button" data-do="dup">${t.dup}</button>${layerButtons()}${extra}<button type="button" data-do="del">${t.del}</button>`;
     }
     if (!its.length) return;
     if (one) {
@@ -441,11 +443,21 @@
     sel = new Set([s.id]);
     commit();
   }
+  // Puts the chosen things (a section with its contents) above or below all others, keeping their own order.
+  function toLayer(front) {
+    const its = family(chosen()), rest = cur.items.filter(i => !its.includes(i));
+    if (!its.length || !rest.length) return;
+    const z = i => i.z || 0, low = Math.min(...its.map(z)), high = Math.max(...its.map(z));
+    const by = front ? Math.max(...rest.map(z)) + 1 - low : Math.min(...rest.map(z)) - 1 - high;
+    its.forEach(i => { i.z = clamp(z(i) + by, -9999, 9999); });
+    commit();
+  }
   function act(what) {
     if (what === 'dup') duplicate();
     else if (what === 'del') remove(chosen());
     else if (what === 'delAll') remove(family(chosen()));
     else if (what === 'section') makeSection();
+    else if (what === 'front' || what === 'back') toLayer(what === 'front');
     else if (sel.size) { const its = family(chosen()); turn(begin(its), what === 'left' ? -15 : 15, pivot(chosen())); settle(its); commit(); }
   }
 
@@ -557,7 +569,7 @@
     menu.innerHTML = `<div role="group" aria-label="${t.player}"><span>${t.player}</span><div class="numbers">` +
       COLOURS.map((c, n) => `<button type="button" role="menuitemradio" aria-checked="${p === n + 1}" data-p="${n + 1}" style="--c:${c}" aria-label="${esc(playerName(n + 1))}" title="${esc(playerName(n + 1))}">${n + 1}</button>`).join('') +
       `<button type="button" role="menuitemradio" aria-checked="${p === 0}" data-p="0" class="none">${t.none}</button></div></div>` +
-      b('dup', t.dup) + sectionButtons(its, 'role="menuitem"') + b('del', t.del);
+      b('dup', t.dup) + layerButtons('role="menuitem"') + sectionButtons(its, 'role="menuitem"') + b('del', t.del);
     menu.hidden = false;
     menu.style.left = clamp(x, 6, Math.max(6, innerWidth - menu.offsetWidth - 6)) + 'px';
     menu.style.top = clamp(y, 6, Math.max(6, innerHeight - menu.offsetHeight - 6)) + 'px';
@@ -660,6 +672,7 @@
     else if (!onStage || !sel.size) return;
     else if (key === 'escape') { sel.clear(); render(); }
     else if (key === 'delete' || key === 'backspace') act('del');
+    else if (key === ']' || key === '[') act(key === ']' ? 'front' : 'back');
     else if (key === 'r') act(e.shiftKey ? 'left' : 'right');
     else if (key.startsWith('arrow')) {
       const n = (e.shiftKey ? 50 : 5) * (cur.flip ? -1 : 1), its = family(chosen());
@@ -750,7 +763,7 @@
     const place = new Map(s.items.map((i, n) => [i.id, n + 1]));
     return JSON.stringify({
       v: 2, n: s.name, w: s.w, h: s.h, f: +s.flip, s: +s.names, p: s.players,
-      i: s.items.map(i => { const a = [i.k, i.x, i.y, i.r, i.l || 0, i.p || 0], b = place.get(i.in); return b ? [...a, i.w || 0, i.h || 0, b] : i.w ? [...a, i.w, i.h] : a; })
+      i: s.items.map(i => { const a = [i.k, i.x, i.y, i.r, i.l || 0, i.p || 0], b = place.get(i.in) || 0; return b || i.z ? [...a, i.w || 0, i.h || 0, b, i.z || 0] : i.w ? [...a, i.w, i.h] : a; })
     });
   };
   function link() {
@@ -764,7 +777,7 @@
     try {
       const bin = atob(location.hash.slice(3).replace(/-/g, '+').replace(/_/g, '/'));
       const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
-      s = clean({ v: o.v, name: o.n, w: o.w, h: o.h, flip: o.f, names: !!o.s, players: o.p, items: o.i.map((a, n) => ({ id: n + 1, in: a[8], k: a[0], x: a[1], y: a[2], r: a[3], l: a[4], p: a[5], w: a[6], h: a[7] })) });
+      s = clean({ v: o.v, name: o.n, w: o.w, h: o.h, flip: o.f, names: !!o.s, players: o.p, items: o.i.map((a, n) => ({ id: n + 1, in: a[8], z: a[9], k: a[0], x: a[1], y: a[2], r: a[3], l: a[4], p: a[5], w: a[6], h: a[7] })) });
     } catch (e) {}
     history.replaceState(null, '', location.pathname + location.search);
     if (!s) return say(T().badLink);
