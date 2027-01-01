@@ -4,9 +4,13 @@
    the page. A height of 100dvh isn't enough on phones, where the address bar moves. */
 html:has(> body.notes) { overflow: hidden; overscroll-behavior: none; }
 html body.notes {
+  /* The device's own font, also where the rest of the site has a serif. */
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: var(--sans);
+  font-family: var(--sans);
   --card: color-mix(in srgb, var(--ink) 6%, var(--paper));
   --card-edge: color-mix(in srgb, var(--ink) 50%, var(--paper));
-  position: fixed; inset: 0; overflow: hidden; --measure: 76rem; display: flex; flex-direction: column; font-size: 1.0625rem; }
+  position: fixed; inset: 0; overflow: hidden; --measure: 76rem; display: flex; flex-direction: column; font-size: 1rem; }
 .notes [hidden] { display: none !important; }
 .notes .site-header { width: 100%; padding-block: .9rem .7rem; flex-wrap: nowrap; }
 .notes .site-nav { flex-wrap: nowrap; justify-content: flex-end; min-width: 0; }
@@ -28,7 +32,7 @@ html body.notes {
 html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body.notes { --gap-top: 1.5rem; --gap-bottom: 4rem; min-height: 0; }
 
 #gate { max-width: 30rem; margin: 15vh auto 0; text-align: center; }
-#gate h1 { font-weight: 400; }
+#gate h1 { font-weight: 600; }
 
 #app { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: 19rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 1.75rem; border-top: 1px solid var(--rule); }
 .list-pane, .note-pane { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding-top: 1rem !important; }
@@ -64,7 +68,7 @@ html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body.
 
 /* ---------- List ---------- */
 .list-head { display: flex; flex-wrap: wrap; gap: .4rem .75rem; justify-content: space-between; align-items: center; min-height: 2.2rem; }
-.list-head h1 { font-size: 1.4rem; font-weight: 400; margin: 0; }
+.list-head h1 { font-size: 1.3rem; font-weight: 600; margin: 0; }
 #search { margin-block: .75rem .6rem; padding: .4rem .7rem; font-family: var(--sans); font-size: .9rem; background: transparent; border: 1px solid var(--rule); border-radius: 8px; }
 #tags { display: flex; flex-wrap: wrap; gap: .35rem; max-height: 5.2rem; overflow-y: auto; flex-shrink: 0; }
 #tags:not(:empty) { margin-bottom: .6rem; }
@@ -102,7 +106,7 @@ html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body.
 #reader { flex: 1; min-height: 0; overflow-y: auto; padding: .5rem .25rem 2rem; overflow-wrap: anywhere; }
 #reader > * { max-width: 44rem; margin: 0 0 .8rem; }
 #reader :is(h2, h3, h4, h5, h6) { line-height: 1.25; margin-top: 1.3rem; font-weight: 600; }
-#reader .h1 { font-size: 1.6rem; font-weight: 400; }
+#reader .h1 { font-size: 1.5rem; }
 #reader .h2 { font-size: 1.3rem; }
 #reader :is(.h3, .h4, .h5, .h6) { font-size: 1.1rem; }
 #reader > :first-child { margin-top: 0; }
@@ -125,7 +129,7 @@ html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body.
 .tabs { display: flex; gap: .9rem; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .list-head .button { white-space: nowrap; }
 .tabs a { white-space: nowrap; font-size: 1.15rem; color: var(--muted); text-decoration: none; padding-block: .25rem; border-bottom: 2px solid transparent; }
-.tabs a[aria-current] { color: var(--ink); border-color: var(--accent); }
+.tabs a[aria-current] { color: var(--ink); font-weight: 600; border-color: var(--accent); }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .wish-pane, .film-pane { display: none; flex-direction: column; min-height: 0; min-width: 0; padding-top: 1rem !important; grid-column: 1 / -1; }
 body[data-tab="wishes"] .wish-pane, body[data-tab="films"] .film-pane { display: flex; }
@@ -178,7 +182,7 @@ body:is([data-tab="wishes"], [data-tab="films"]) :is(.list-pane, .note-pane) { d
 /* ---------- More ---------- */
 #more, #wish-dialog, #transfer, #film-search, #film-dialog { box-sizing: border-box; width: min(32rem, calc(100vw - 1rem)); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; max-width: 32rem; padding: 1.25rem 1.5rem; }
 dialog::backdrop { background: rgb(0 0 0 / .4); }
-dialog h2 { margin: 0; font-weight: 400; }
+dialog h2 { margin: 0; font-size: 1.35rem; font-weight: 600; }
 dialog h3 { font-family: var(--sans); font-size: .95rem; margin: 1.3rem 0 .2rem; }
 dialog p { margin: 0 0 .6rem; font-size: .95rem; }
 dialog form[method] { text-align: right; }
