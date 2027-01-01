@@ -7,6 +7,31 @@ export function pop(node, from, duration = 140) {
 }
 export const arrive = node => pop(node, { opacity: 0, transform: 'translateY(6px)' }, 170);
 
+// ---------- Undo ----------
+let undoTimer;
+export function hideUndo() {
+  clearTimeout(undoTimer);
+  const bar = document.getElementById('undo');
+  bar.classList.remove('on');
+  bar.inert = true;
+}
+/** Says what happened, with a button to take it back. Only the last one: a new one replaces it. */
+export function offerUndo(text, undo) {
+  const bar = document.getElementById('undo'), button = document.createElement('button');
+  const wait = () => { clearTimeout(undoTimer); undoTimer = setTimeout(hideUndo, 7000); };
+  button.type = 'button';
+  button.textContent = words('undo');
+  button.onclick = () => { hideUndo(); undo(); };
+  const said = document.createElement('span');
+  said.textContent = text;
+  bar.replaceChildren(said, button);
+  bar.onpointerenter = bar.onfocusin = () => clearTimeout(undoTimer);
+  bar.onpointerleave = bar.onfocusout = wait;
+  bar.inert = false;
+  bar.classList.add('on');
+  wait();
+}
+
 // ---------- Dialogs ----------
 const before = new WeakMap(); // dialog → what was filled in when it opened
 

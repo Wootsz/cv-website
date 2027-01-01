@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { getPlatformProxy } from 'wrangler';
 import worker from '../worker/index.js';
-import { titleOf, snippetOf, previewOf, tagsOf, readTodo, addItem, editItem, removeLine, clearDone, renameTodo } from '../public/notes/text.js';
+import { titleOf, snippetOf, previewOf, tagsOf, readTodo, addItem, editItem, removeLine, clearDone, doneLines, putBack, renameTodo } from '../public/notes/text.js';
 import { toggleTask } from '../public/notes/markdown.js';
 import { zip } from '../public/notes/zip.js';
 
@@ -141,6 +141,9 @@ test('reading and changing the text of a to-do list', () => {
   assert.equal(editItem(body, 1, 'gone', 'eggs'), addItem(body, 'eggs'), 'typing is never lost');
   assert.equal(editItem(body, 1, 'milk', '  '), body);
   assert.equal(removeLine(body, 1), '# Shop\n- [x] bread\n\nrest');
+  assert.equal(putBack(clearDone(body), doneLines(body)), body);
+  assert.equal(putBack('a\nd', [[1, 'b'], [2, 'c']]), 'a\nb\nc\nd');
+  assert.equal(putBack('a', [[5, 'z']]), 'a\nz', 'the list got shorter');
   assert.equal(clearDone(body), '# Shop\n- [ ] milk\n\nrest');
   assert.equal(renameTodo(body, 'Food'), 'Food\n- [ ] milk\n- [x] bread\n\nrest');
   assert.equal(renameTodo('- [ ] a', 'Food'), 'Food\n- [ ] a');

@@ -1,14 +1,14 @@
 // The to-do tab. Lists are stored and synced by store.js, like notes.
 import * as store from './store.js';
-import { pop, arrive } from './ui.js';
+import { pop, arrive, offerUndo, hideUndo } from './ui.js';
 import { toggleTask } from './markdown.js';
-import { readTodo, addItem, editItem, removeLine, clearDone, renameTodo } from './text.js';
+import { readTodo, addItem, editItem, removeLine, doneLines, putBack, renameTodo } from './text.js';
 
 const $ = id => document.getElementById(id);
 
 export const words = {
-  en: { todos: 'To-do', newList: 'New list', noLists: 'No lists yet.', listName: 'Name of the list', addItem: 'Add something', removeItem: 'Remove', clearDone: 'Remove ticked', deleteList: 'Delete list', listDeleted: 'List deleted.', undo: 'Undo', editTodo: 'Change', deletedLists: n => `Deleted lists (${n})`, noName: 'No name' },
-  nl: { todos: 'Taken', newList: 'Nieuwe lijst', noLists: 'Nog geen lijsten.', listName: 'Naam van de lijst', addItem: 'Iets toevoegen', removeItem: 'Weghalen', clearDone: 'Afgevinkte weghalen', deleteList: 'Lijst verwijderen', listDeleted: 'Lijst verwijderd.', undo: 'Ongedaan maken', editTodo: 'Wijzigen', deletedLists: n => `Verwijderde lijsten (${n})`, noName: 'Zonder naam' },
+  en: { todos: 'To-do', newList: 'New list', noLists: 'No lists yet.', listName: 'Name of the list', addItem: 'Add something', removeItem: 'Remove', clearDone: 'Remove ticked', deleteList: 'Delete list', listDeleted: 'List deleted.', itemsRemoved: (name, n) => name ? `“${name}” removed` : n === 1 ? '1 item removed' : `${n} items removed`, editTodo: 'Change', deletedLists: n => `Deleted lists (${n})`, noName: 'No name' },
+  nl: { todos: 'Taken', newList: 'Nieuwe lijst', noLists: 'Nog geen lijsten.', listName: 'Naam van de lijst', addItem: 'Iets toevoegen', removeItem: 'Verwijderen', clearDone: 'Afgevinkte verwijderen', deleteList: 'Lijst verwijderen', listDeleted: 'Lijst verwijderd.', itemsRemoved: (name, n) => name ? `“${name}” verwijderd` : n === 1 ? '1 item verwijderd' : `${n} items verwijderd`, editTodo: 'Wijzigen', deletedLists: n => `Verwijderde lijsten (${n})`, noName: 'Zonder naam' },
 };
 
 let app; // { t, say, daysLeft, syncSoon } from app.js
@@ -50,22 +50,27 @@ function makeCard(id) {
       arrive(list.lastElementChild);
     });
   };
-  const clear = el('button', { type: 'button', onclick: () => change(id, clearDone) });
+  const clear = el('button', { type: 'button', onclick: () => removeItems(id, doneLines) });
   const remove = el('button', { type: 'button', className: 'danger', onclick: () => removeList(id) });
   const item = el('section', { className: 'todo' }, title, list, form, el('div', { className: 'todo-foot' }, remove, clear));
   return { item, title, list, field, clear, remove, drawn: '' };
+}
+
+/** Removes the lines that `which` finds, and offers to put them back. */
+async function removeItems(id, which, name) {
+  let removed = [];
+  const saved = await change(id, body => {
+    removed = which(body);
+    return removed.reduceRight((b, [line]) => removeLine(b, line), body);
+  });
+  if (saved && removed.length) offerUndo(app.t('itemsRemoved')(name, removed.length), () => change(id, body => putBack(body, removed)));
 }
 
 async function removeList(id) {
   await queue;
   await store.setFields(id, { deleted: Date.now() });
   app.syncSoon();
-  $('todo-undo').replaceChildren(app.t('listDeleted') + ' ', el('button', { type: 'button', textContent: app.t('undo'), onclick: async () => {
-    $('todo-undo').hidden = true;
-    await store.setFields(id, { deleted: 0 });
-    app.syncSoon();
-  } }));
-  $('todo-undo').hidden = false;
+  offerUndo(app.t('listDeleted'), async () => { await store.setFields(id, { deleted: 0 }); app.syncSoon(); });
 }
 
 let ticked = ''; // the item that was just ticked
@@ -98,7 +103,7 @@ export function draw() {
     c.list.replaceChildren(...items.map(i => {
       const same = b => readTodo(b).items.some(x => x.line === i.line && x.text === i.text && x.done === i.done); // not if it moved in the meantime
       const box = el('input', { type: 'checkbox', checked: i.done, onchange: () => { ticked = id + i.line; change(id, b => same(b) ? toggleTask(b, i.line) : b); } });
-      const gone = el('button', { type: 'button', textContent: '×', title: t('removeItem'), onclick: () => change(id, b => same(b) ? removeLine(b, i.line) : b) });
+      const gone = el('button', { type: 'button', textContent: '×', title: t('removeItem'), onclick: () => removeItems(id, b => same(b) ? [[i.line, b.split('\n')[i.line]]] : [], i.text) });
       gone.setAttribute('aria-label', `${t('removeItem')}: ${i.text}`);
       box.setAttribute('aria-label', i.text);
       const text = el('button', { type: 'button', className: 'todo-text', textContent: i.text, title: t('editTodo'), onclick: () => editText(id, i, text) });
@@ -151,7 +156,7 @@ function drawTrash() {
     const { title, items } = readTodo(r.body);
     return el('li', {}, el('span', {}, title || t('noName'), el('small', { textContent: [items.slice(0, 3).map(i => i.text).join(', '), app.daysLeft(r)].filter(Boolean).join(' · ') })),
       el('button', { type: 'button', textContent: t('restore'), onclick: async () => {
-        $('todo-undo').hidden = true;
+        hideUndo();
         await store.setFields(r.id, { deleted: 0 });
         app.syncSoon();
       } }));

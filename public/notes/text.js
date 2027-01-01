@@ -75,7 +75,16 @@ export function addItem(body, text) {
 }
 
 export const removeLine = (body, line) => body.split('\n').filter((_, i) => i !== line).join('\n');
-export const clearDone = body => body.split('\n').filter(l => !(isTask(l) && TASK.exec(l)[2] !== ' ')).join('\n');
+const isDone = l => isTask(l) && TASK.exec(l)[2] !== ' ';
+export const clearDone = body => body.split('\n').filter(l => !isDone(l)).join('\n');
+/** The lines of ticked items, for putBack: [[line, text]]. */
+export const doneLines = body => body.split('\n').flatMap((l, i) => isDone(l) ? [[i, l]] : []);
+/** Puts removed lines back where they were, or as close as possible if the list has changed since. */
+export function putBack(body, removed) {
+  const lines = body.split('\n');
+  for (const [at, text] of removed) lines.splice(Math.min(at, lines.length), 0, text);
+  return lines.join('\n');
+}
 
 export function renameTodo(body, title) {
   const lines = body.split('\n'), name = title.replace(/\s+/g, ' ').trim();

@@ -3,7 +3,7 @@ import * as store from './store.js';
 import { readFilm, keyOf, withStatus, nextEpisode, isWaiting, airDate, episodesOf, isStale, KEEP, sortOf, lengthOf, sortFilms, matches, ORDERS, newSeason, startSeason, tasteOf, pickOne } from './film.js';
 import { fold } from './text.js';
 import { toCsv } from './wish.js';
-import { openDialog, pop, arrive } from './ui.js';
+import { openDialog, pop, arrive, offerUndo } from './ui.js';
 
 const $ = id => document.getElementById(id);
 
@@ -149,7 +149,7 @@ function card({ row, id, film, info }) {
     const status = el('select', {}, ...['want', 'watching', 'watched'].map(s => el('option', { value: s, textContent: t(s) })));
     status.value = film.status;
     status.setAttribute('aria-label', `${t('filmStatus')}: ${film.title}`);
-    status.onchange = () => change(id, f => withStatus(f, status.value));
+    status.onchange = () => cards.delete(id) && change(id, f => withStatus(f, status.value));
     foot.append(status);
     if (busy && !waiting) foot.append(el('button', { type: 'button', textContent: '✓ ' + t('seen')(film.episode || 1), onclick: e => {
       e.target.disabled = true; // a double tap must not skip an episode
@@ -563,7 +563,7 @@ export async function setup(tools) {
   t = tools.t;
   for (const b of document.querySelectorAll('[data-films]')) b.onclick = () => { tab = b.dataset.films; redraw(); };
   $('new-film').onclick = () => openSearch();
-  const redraw = () => { draw(); $('film-list').scrollTop = 0; pop($('film-list'), { opacity: .3 }, 110); };
+  const redraw = () => { draw(); $('film-scroll').scrollTop = 0; pop($('film-list'), { opacity: .3 }, 110); };
   for (const name of Object.keys(ANY)) $('film-by-' + name).onchange = e => { filter[name] = e.target.value; redraw(); };
   $('film-clear').onclick = () => { filter = { ...ANY }; redraw(); $('film-by-sort').focus(); }; // the button itself disappears
   const keepOrder = () => { localStorage.setItem('film-order', order); localStorage.setItem('film-turned', turned ? 'yes' : ''); redraw(); };
@@ -599,9 +599,10 @@ export async function setup(tools) {
   $('film-cancel').onclick = () => $('film-dialog').close();
   $('film-delete').onclick = async () => {
     $('film-dialog').close();
-    await store.setFields(editing, { deleted: Date.now() });
+    const id = editing;
+    await store.setFields(id, { deleted: Date.now() });
     app.syncSoon();
-    app.say(t('trashed'));
+    offerUndo(t('trashed'), () => store.setFields(id, { deleted: 0 }).then(app.syncSoon));
   };
   infos = (await store.getMeta('films')) || {};
 }

@@ -1,5 +1,5 @@
 // The wishlist tab. Wishes are stored and synced by store.js, like notes.
-import { openDialog, setUnsaved, pop, arrive } from './ui.js';
+import { openDialog, setUnsaved, pop, arrive, offerUndo } from './ui.js';
 import * as store from './store.js';
 import { readWish, cleanUrl, linkKey, shopOf, nameFromUrl, parsePrice, similar, linksInText, toImport, toCsv, isProduct, isShort, webUrl } from './wish.js';
 
@@ -16,6 +16,7 @@ export const words = {
     must: 'Must-have', got: 'Bought', wishName: 'Name', links: 'Where to buy it', linkField: 'Link', priceField: 'Price', addLink: 'Add another shop', removeLink: 'Remove this link',
     wishNote: 'Note (size, colour, edition…)', saveWish: 'Save', editWish: 'Edit wish', reading: 'Reading the page…', refused: 'This shop refuses the website. The Android app on your phone will try to find the price and photo, or fill them in yourself.', removePhoto: 'Remove photo', addPhoto: 'Choose photo',
     needName: 'Give it a name first.', badLink: 'This is not a web address: ', onList: name => `This product is already on your list: “${name}”. Open that one instead?`, looksLike: name => `This looks like “${name}”, which is already on your list. Add it anyway?`,
+    nowBought: 'Moved to Bought', notBought: 'Back on the list',
     wishForever: 'Delete this wish forever? This cannot be undone.',
     import: 'Import', importText: 'Open your wishlist at a webshop, select the whole page, copy it, and paste it here. Links in plain text work too. Paste the same list again later to update its prices.', paste: 'Paste here',
     importFound: (fresh, known) => `${fresh} new, ${known} already on your list.`, importNone: 'No product links found in this.', isKnown: 'already on your list', isSimilar: name => `looks like “${name}”`,
@@ -32,6 +33,7 @@ export const words = {
     must: 'Must-have', got: 'Gekocht', wishName: 'Naam', links: 'Waar te koop', linkField: 'Link', priceField: 'Prijs', addLink: 'Nog een winkel toevoegen', removeLink: 'Deze link verwijderen',
     wishNote: 'Notitie (maat, kleur, uitgave…)', saveWish: 'Opslaan', editWish: 'Wens bewerken', reading: 'Pagina lezen…', refused: 'Deze winkel weigert de website. De Android-app op je telefoon probeert de prijs en foto te vinden, of vul ze zelf in.', removePhoto: 'Foto verwijderen', addPhoto: 'Foto kiezen',
     needName: 'Geef eerst een naam op.', badLink: 'Dit is geen webadres: ', onList: name => `Dit product staat al op je lijst: “${name}”. Die openen?`, looksLike: name => `Dit lijkt op “${name}”, dat al op je lijst staat. Toch toevoegen?`,
+    nowBought: 'Verplaatst naar Gekocht', notBought: 'Terug op de lijst',
     wishForever: 'Deze wens definitief verwijderen? Dit kan niet ongedaan worden gemaakt.',
     import: 'Importeren', importText: 'Open je verlanglijst bij een webshop, selecteer de hele pagina, kopieer die en plak hem hier. Links in gewone tekst werken ook. Plak dezelfde lijst later opnieuw om de prijzen bij te werken.', paste: 'Plak hier',
     importFound: (fresh, known) => `${fresh} nieuw, ${known} al op je lijst.`, importNone: 'Hier staan geen productlinks in.', isKnown: 'staat al op je lijst', isSimilar: name => `lijkt op “${name}”`,
@@ -112,12 +114,20 @@ function card({ row, id, wish }) {
     open.disabled = true;
   } else {
     const box = el('input', { type: 'checkbox', checked: !!wish.bought });
-    box.onchange = () => saveWish(id, row.body, { ...wish, bought: box.checked ? Date.now() : 0 }).then(app.syncSoon);
+    box.onchange = () => setBought(id, box.checked ? Date.now() : 0);
     foot.append(el('label', {}, box, t('got')));
   }
   const item = el('li', {}, open, links.length ? shops : null, foot);
   cards.set(id, { key, item });
   return item;
+}
+
+async function setBought(id, bought, undoing = false) {
+  const row = store.wishes.get(id), was = wishOf(row).bought || 0;
+  cards.delete(id); // its box was changed by hand, so it can't be used again
+  try { await saveWish(id, row.body, { ...wishOf(row), bought }); } catch (e) { console.error(e); app.say(t('saveFailed')); draw(); return; }
+  app.syncSoon();
+  if (!undoing) offerUndo(t(bought ? 'nowBought' : 'notBought'), () => setBought(id, was, true)); // the card just went to the other list
 }
 
 export function draw() {
@@ -476,10 +486,11 @@ export async function setup(tools) {
   $('wish-cancel').onclick = () => $('wish-dialog').close();
   $('wish-dialog').onclose = () => { if (!$('wish-dialog').open) editing = null; }; // this comes a moment later; it may be open again
   $('wish-delete').onclick = async () => {
-    await store.setFields(editing.id, { deleted: Date.now() });
+    const { id } = editing;
+    await store.setFields(id, { deleted: Date.now() });
     $('wish-dialog').close();
     app.syncSoon();
-    app.say(t('trashed'));
+    offerUndo(t('trashed'), () => store.setFields(id, { deleted: 0 }).then(app.syncSoon));
   };
   $('photo-remove').onclick = () => { editing.wish.photo = null; drawPhoto(); setUnsaved($('wish-dialog')); };
   $('photo-add').onclick = () => $('photo-file').click();

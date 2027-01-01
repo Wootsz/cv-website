@@ -6,7 +6,7 @@ import { zip } from './zip.js';
 import * as wishlist from './wishlist.js';
 import * as todo from './todo.js';
 import * as films from './films.js';
-import { openDialog, setupDialogs } from './ui.js';
+import { openDialog, setupDialogs, offerUndo } from './ui.js';
 
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
@@ -17,7 +17,7 @@ const WORDS = {
     back: '← Notes', restore: 'Restore', forever: 'Delete forever', remove: 'Delete', pin: 'Pin', unpin: 'Unpin', edit: 'Edit', read: 'Done',
     heading: 'Heading', bold: 'Bold', bullets: 'List', task: 'Checkbox', image: 'Image', close: 'Close',
     placeholder: 'Start typing. The first line is the title.\n\n#tags, **bold** and - [ ] checkboxes work.',
-    discard: 'Discard your changes?', untitled: 'Untitled', emptyNotes: 'No notes yet.', emptySearch: 'No notes match.', emptyTrash: 'The trash is empty.',
+    discard: 'Discard your changes?', undo: 'Undo', untitled: 'Untitled', emptyNotes: 'No notes yet.', emptySearch: 'No notes match.', emptyTrash: 'The trash is empty.',
     daysLeft: n => n === 1 ? 'Deleted for good in 1 day' : `Deleted for good in ${n} days`,
     export: 'Export', exportText: 'All notes as Markdown files, with their images, in one zip file.', exportButton: 'Download notes',
     exportMissing: n => `Exported, but ${n} image(s) could not be loaded. Try again when you are online.`, exportDone: 'Exported.',
@@ -41,7 +41,7 @@ const WORDS = {
     back: '← Notities', restore: 'Terugzetten', forever: 'Definitief verwijderen', remove: 'Verwijderen', pin: 'Vastzetten', unpin: 'Losmaken', edit: 'Bewerken', read: 'Klaar',
     heading: 'Kop', bold: 'Vet', bullets: 'Lijst', task: 'Aankruisvakje', image: 'Afbeelding', close: 'Sluiten',
     placeholder: 'Begin met typen. De eerste regel is de titel.\n\n#tags, **vet** en - [ ] aankruisvakjes werken.',
-    discard: 'Je wijzigingen weggooien?', untitled: 'Naamloos', emptyNotes: 'Nog geen notities.', emptySearch: 'Geen notities gevonden.', emptyTrash: 'De prullenbak is leeg.',
+    discard: 'Je wijzigingen weggooien?', undo: 'Ongedaan maken', untitled: 'Naamloos', emptyNotes: 'Nog geen notities.', emptySearch: 'Geen notities gevonden.', emptyTrash: 'De prullenbak is leeg.',
     daysLeft: n => n === 1 ? 'Over 1 dag definitief weg' : `Over ${n} dagen definitief weg`,
     export: 'Exporteren', exportText: 'Alle notities als Markdown-bestanden, met hun afbeeldingen, in één zipbestand.', exportButton: 'Notities downloaden',
     exportMissing: n => `Geëxporteerd, maar ${n} afbeelding(en) konden niet worden geladen. Probeer het opnieuw als je online bent.`, exportDone: 'Geëxporteerd.',
@@ -95,7 +95,7 @@ function save(text = editor.value) {
     saveFailed = false;
     if (note.isNew) {
       note.isNew = false;
-      if (note === open) history.replaceState(null, '', '#n/' + note.id);
+      if (note === open) history.replaceState(history.state, '', '#n/' + note.id);
     }
     syncSoon();
   }, e => {
@@ -154,6 +154,7 @@ async function leave() {
 let routing = 0;
 async function route() {
   const turn = ++routing;
+  leaving = false;
   await leave();
   if (turn !== routing) return;
   // Couldn't be stored: don't replace the only copy without asking.
@@ -207,17 +208,32 @@ function go(hash) {
   else location.hash = hash;
 }
 
+/** Opens a note, and remembers whether the list is what came before it. */
+function openNote(hash) {
+  if (location.hash === hash) { route(); return; }
+  history.pushState({ fromList: !location.hash }, '', hash);
+  route();
+}
+let leaving = false; // going back takes a moment
+/** Back to the list, without leaving the note behind for the phone's Back button. */
+function toList() {
+  if (leaving) return;
+  if (history.state?.fromList) { leaving = true; history.back(); return; }
+  history.replaceState(null, '', '/notes/');
+  route();
+}
+
 $('new').onclick = () => {
   filter = { trash: false, tag: '', text: '' };
   $('search').value = '';
-  go('#new');
+  openNote('#new');
 };
 const toNotes = e => {
   e.preventDefault();
   history.pushState(null, '', '/notes/');
   route();
 };
-$('back').onclick = toNotes;
+$('back').onclick = e => { e.preventDefault(); toList(); };
 for (const a of document.querySelectorAll('.to-notes')) a.onclick = toNotes;
 
 function setEditing(on) {
@@ -246,16 +262,22 @@ async function change(fields) {
 }
 $('pin').onclick = () => change({ pinned: current()?.pinned ? 0 : 1 });
 $('remove').onclick = async () => {
+  const { id } = open, pinned = current()?.pinned ? 1 : 0;
   await change({ deleted: Date.now(), pinned: 0 });
   open.longest = Infinity;
-  go('');
+  toList();
+  offerUndo(t('trashed'), () => putBack([[id, pinned]]));
 };
+async function putBack(notes) {
+  for (const [id, pinned] of notes) await store.setFields(id, { deleted: 0, pinned });
+  syncSoon();
+}
 $('restore').onclick = () => change({ deleted: 0 });
 $('forever').onclick = async () => {
   if (!confirm(t('foreverSure'))) return;
   await store.purge(open.id);
   syncSoon();
-  go('');
+  toList();
 };
 
 // ---------- Writing aids ----------
@@ -477,7 +499,11 @@ function card(n, words) {
     link.href = '#n/' + n.id;
     link.draggable = false;
     // Tapping the open note again should still show it on a phone.
-    link.onclick = () => { if (location.hash === '#n/' + n.id) route(); };
+    link.onclick = e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return; // a new tab or window
+      e.preventDefault();
+      openNote('#n/' + n.id);
+    };
     if (image) {
       const img = Object.assign(document.createElement('img'), { alt: '', hidden: true });
       imageUrl(image).then(url => { if (url) { img.src = url; img.hidden = false; } }, () => {});
@@ -573,7 +599,7 @@ async function withSelected(action) {
   syncSoon();
   if (openToo) {
     open.longest = Infinity;
-    go('');
+    toList();
   }
 }
 $('select-restore').onclick = () => withSelected(id => store.setFields(id, { deleted: 0 }));
@@ -581,8 +607,9 @@ $('select-delete').onclick = async () => {
   if (filter.trash) {
     if (confirm(t('foreverSureN')(selected.size))) await withSelected(store.purge);
   } else {
+    const notes = [...selected].map(id => [id, store.notes.get(id)?.pinned ? 1 : 0]);
     await withSelected(id => store.setFields(id, { deleted: Date.now(), pinned: 0 }));
-    say(t('trashed'));
+    offerUndo(t('trashed'), () => putBack(notes));
   }
 };
 
@@ -662,7 +689,7 @@ function refresh() {
       editor.setSelectionRange(selectionStart, selectionEnd);
     }
   } else if (!saves && !note && !open.isNew && (!editing || editor.value === open.text)) {
-    go(''); // deleted for good elsewhere
+    toList(); // deleted for good elsewhere
     return;
   }
   drawNote();
@@ -685,11 +712,19 @@ function translate() {
 document.addEventListener('langchange', translate);
 
 $('search').oninput = () => { filter.text = $('search').value; drawList(); };
-$('trash-view').onclick = () => {
-  filter = { trash: !filter.trash, tag: '', text: '' };
+function showTrash(on) {
+  filter = { trash: on, tag: '', text: '' };
   $('search').value = '';
   drawList();
+}
+// The trash is a step of its own, so the phone's Back button leaves it.
+$('trash-view').onclick = () => {
+  if (!filter.trash) { history.pushState({ trash: true }, ''); showTrash(true); }
+  else if (history.state?.trash) history.back();
+  else showTrash(false);
 };
+addEventListener('popstate', () => { if (!location.hash && !!history.state?.trash !== filter.trash) showTrash(!filter.trash); });
+if (history.state?.trash) history.replaceState(null, ''); // after a reload the list starts outside it
 
 // ---------- More: export, widget, sign out ----------
 $('open-more').onclick = () => { $('more-message').textContent = ''; $('widget-result').hidden = $('launcher-result').hidden = true; openDialog($('more')); };
