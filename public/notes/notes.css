@@ -158,6 +158,11 @@ body:is([data-tab="wishes"], [data-tab="films"]) :is(.list-pane, .note-pane) { d
 .wish-bar select { margin-left: auto; }
 .wish-bar select.off { visibility: hidden; }
 #wish-list, #film-list { list-style: none; margin: 0; padding: 3px 3px .5rem; flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: .6rem; align-content: start; }
+/* Side by side, each card is as tall as it needs to be: rows of 2px, and ui.js says how many a card takes. */
+@media (min-width: 50rem) {
+  #wish-list, #film-list { grid-auto-rows: 2px; grid-auto-flow: row dense; row-gap: 0; }
+  :is(#wish-list, #film-list) > li { align-self: start; grid-row-end: span var(--rows, 60); }
+}
 #wish-list:empty, #film-list:empty { flex: 0; padding: 0; }
 #wish-empty, #film-empty { flex: 1; color: var(--muted); font-style: italic; margin-top: 0; }
 :is(#wish-list, #film-list) li { background: var(--card); border: 1px solid var(--card-edge); border-radius: 12px; padding: .7rem .8rem; display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
@@ -250,7 +255,7 @@ dialog p { margin: 0 0 .6rem; font-size: .95rem; }
 .todo-pane { display: none; flex-direction: column; min-height: 0; min-width: 0; padding-top: 1rem !important; grid-column: 1 / -1; }
 body[data-tab="todos"] .todo-pane { display: flex; }
 body[data-tab="todos"] :is(.list-pane, .note-pane) { display: none !important; }
-#todo-lists { flex: 1; min-height: 0; overflow-y: auto; margin-top: .75rem; padding: 3px 3px .5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: .6rem; align-content: start; }
+#todo-lists { flex: 1; min-height: 0; overflow-y: auto; margin-top: .75rem; padding: 3px 3px .5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: .6rem; align-content: start; align-items: start; }
 #todo-lists:empty { flex: 0; padding: 0; }
 #todo-empty { flex: 1; color: var(--muted); font-style: italic; margin-top: 0; }
 .todo { background: var(--card); border: 1px solid var(--card-edge); border-radius: 12px; padding: .7rem .8rem !important; min-width: 0; }

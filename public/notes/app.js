@@ -6,7 +6,7 @@ import { zip } from './zip.js';
 import * as wishlist from './wishlist.js';
 import * as todo from './todo.js';
 import * as films from './films.js';
-import { openDialog, setupDialogs, offerUndo } from './ui.js';
+import { openDialog, setupDialogs, offerUndo, packCards } from './ui.js';
 
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
@@ -824,6 +824,7 @@ $('android-link').onclick = () => tell(t('updateHow'));
 async function begin() {
   await wishlist.setup({ t, lang, say, syncSoon, shrink, imageUrl });
   setupDialogs(t);
+for (const id of ['wish-list', 'film-list']) packCards($(id));
 todo.setup({ t, say, daysLeft, syncSoon });
   await films.setup({ t, lang, say, syncSoon });
   await store.start(refresh, async () => {

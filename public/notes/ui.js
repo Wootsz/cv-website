@@ -7,6 +7,18 @@ export function pop(node, from, duration = 140) {
 }
 export const arrive = node => pop(node, { opacity: 0, transform: 'translateY(6px)' }, 170);
 
+// ---------- Cards of different heights ----------
+/** Tells the stylesheet how tall each card is, so the next ones can fill the space below short cards. */
+export function packCards(list) {
+  const sizes = new ResizeObserver(entries => {
+    for (const { target, borderBoxSize: [box] } of entries) if (box.blockSize) target.style.setProperty('--rows', Math.ceil((box.blockSize + 10) / 2));
+  });
+  new MutationObserver(() => {
+    sizes.disconnect();
+    for (const card of list.children) sizes.observe(card);
+  }).observe(list, { childList: true });
+}
+
 // ---------- Undo ----------
 let undoTimer;
 export function hideUndo() {
