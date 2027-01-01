@@ -2,13 +2,15 @@
 // works offline. sync() exchanges changes with the server when it can.
 
 import { readWish } from './wish.js';
+import { readFilm } from './film.js';
 
 const API = '/notes/api/';
 const channel = new BroadcastChannel('notes');
 
-/** All notes on this device, by id; and all wishes and to-do lists, which are stored the same way. */
-export const notes = new Map(), wishes = new Map(), todos = new Map();
-const everything = () => [...notes.values(), ...wishes.values(), ...todos.values()];
+/** All notes on this device, by id; and all wishes, to-do lists and films, which are stored the same way. */
+export const notes = new Map(), wishes = new Map(), todos = new Map(), films = new Map();
+const KINDS = { note: notes, wish: wishes, todo: todos, film: films };
+const everything = () => Object.values(KINDS).flatMap(map => [...map.values()]);
 /** Called with no arguments whenever notes may have changed. */
 let changed = () => {};
 /** offline | signin | error | ok | busy */
@@ -57,10 +59,8 @@ export const setMeta = (key, value) => within('meta', 'readwrite', s => done(s.p
 
 async function reload() {
   const all = await within('notes', 'readonly', s => done(s.getAll()));
-  notes.clear();
-  wishes.clear();
-  todos.clear();
-  for (const n of all) (n.kind === 'wish' ? wishes : n.kind === 'todo' ? todos : notes).set(n.id, n);
+  for (const map of Object.values(KINDS)) map.clear();
+  for (const n of all) (KINDS[n.kind] || notes).set(n.id, n);
   changed();
 }
 
@@ -84,6 +84,9 @@ function copyOf(note) {
   if (note.kind === 'wish') {
     const wish = readWish(note.body);
     body = JSON.stringify({ ...wish, name: `${wish.name} (conflict copy)` });
+  } else if (note.kind === 'film') {
+    const film = readFilm(note.body);
+    body = JSON.stringify({ ...film, title: `${film.title} (conflict copy)` });
   } else {
     const [first, ...rest] = note.body.split('\n');
     body = [`${first} (conflict copy)`, ...rest].join('\n');
@@ -287,6 +290,39 @@ export async function fetchPhoto(url) {
   if (!res.ok && res.status !== 404) throw new Error(`No photo now: ${res.status}`);
   return res.ok ? res.blob() : null;
 }
+
+// ---------- Films and series, looked up by the server ----------
+async function ofFilms(res) {
+  if (res.ok) return res;
+  throw new Error((await res.json().catch(() => ({}))).error || res.status);
+}
+/** Fails with the message 'no-key' or 'bad-key' if that's the reason. */
+export const searchFilms = async (query, lang) => (await (await ofFilms(await post('film-search', { query, lang }))).json()).results;
+/** Null if TMDB no longer knows it. */
+export async function filmDetails(type, id) {
+  const res = await call(`film?type=${type}&id=${id}`);
+  return res.status === 404 ? null : (await ofFilms(res)).json();
+}
+
+// Posters are kept between the images, but only on this device and for a while.
+export async function getPoster(path, small = false) {
+  const id = 'poster:' + path;
+  const local = !small && await within('images', 'readonly', s => done(s.get(id)));
+  if (local) return new Blob([local.data], { type: local.type });
+  const res = await call(`poster?path=${encodeURIComponent(path)}${small ? '&small' : ''}`);
+  if (!res.ok) return null;
+  const blob = await res.blob();
+  if (!small) {
+    const image = { id, type: blob.type, data: await blob.arrayBuffer(), uploaded: 1, at: Date.now() };
+    await within('images', 'readwrite', s => done(s.put(image))).catch(console.warn);
+  }
+  return blob;
+}
+export const cleanPosters = (used, age) => within('images', 'readwrite', async s => {
+  for (const image of await done(s.getAll(IDBKeyRange.bound('poster:', 'poster:\uffff')))) {
+    if (!used.has(image.id.slice(7)) || Date.now() - image.at > age) s.delete(image.id);
+  }
+});
 
 // ---------- Phone widget, launcher and signing out ----------
 /** app: widget | launcher */

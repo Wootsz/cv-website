@@ -50,6 +50,7 @@
             <a class="to-notes" href="/notes/" data-t="notes"></a>
             <a class="to-todos" href="#todos" data-t="todos"></a>
             <a class="to-wishes" href="#wishes" data-t="wishes"></a>
+            <a class="to-films" href="#films" data-t="films"></a>
           </nav>
           <h1 id="list-title"></h1>
           <button type="button" id="new" class="button" data-t="newNote"></button>
@@ -98,6 +99,7 @@
             <a class="to-notes" href="/notes/" data-t="notes"></a>
             <a class="to-todos" href="#todos" data-t="todos"></a>
             <a class="to-wishes" href="#wishes" data-t="wishes"></a>
+            <a class="to-films" href="#films" data-t="films"></a>
           </nav>
           <button type="button" id="new-todo" class="button" data-t="newList"></button>
         </div>
@@ -112,6 +114,7 @@
             <a class="to-notes" href="/notes/" data-t="notes"></a>
             <a class="to-todos" href="#todos" data-t="todos"></a>
             <a class="to-wishes" href="#wishes" data-t="wishes"></a>
+            <a class="to-films" href="#films" data-t="films"></a>
           </nav>
           <button type="button" id="new-wish" class="button" data-t="newWish"></button>
         </div>
@@ -131,6 +134,28 @@
           <span id="wish-total" role="status"></span>
           <button type="button" id="open-transfer" data-t="transfer"></button>
         </div>
+      </section>
+
+      <section class="film-pane" data-t-label="films">
+        <div class="list-head">
+          <nav class="tabs" data-t-label="notes">
+            <a class="to-notes" href="/notes/" data-t="notes"></a>
+            <a class="to-todos" href="#todos" data-t="todos"></a>
+            <a class="to-wishes" href="#wishes" data-t="wishes"></a>
+            <a class="to-films" href="#films" data-t="films"></a>
+          </nav>
+          <button type="button" id="new-film" class="button" data-t="newFilm"></button>
+        </div>
+        <div class="wish-bar">
+          <button type="button" class="tag" data-films="want"></button>
+          <button type="button" class="tag" data-films="watching"></button>
+          <button type="button" class="tag" data-films="watched"></button>
+          <button type="button" class="tag" data-films="trash"></button>
+        </div>
+        <ul id="film-list"></ul>
+        <p id="film-empty" hidden></p>
+        <!-- Required by TMDB's terms; the wording is theirs. No lang="en": the site hides that in Dutch. -->
+        <p id="film-credits"><span>This application uses <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</span> <span data-t="streamSource"></span> <a href="https://www.justwatch.com/" target="_blank" rel="noopener noreferrer">JustWatch</a>.</p>
       </section>
     </div>
 
@@ -153,6 +178,39 @@
         <div class="dialog-foot">
           <button type="button" id="wish-delete" data-t="remove"></button>
           <button type="button" id="wish-cancel" data-t="cancel"></button>
+          <button type="submit" class="button" data-t="saveWish"></button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="film-search" aria-labelledby="film-search-title">
+      <h2 id="film-search-title" data-t="findFilm"></h2>
+      <form id="film-search-form"><input type="search" id="film-query" maxlength="200" autocomplete="off" enterkeyhint="search" data-t-ph="filmQuery" data-t-label="filmQuery"></form>
+      <p id="film-message" role="status"></p>
+      <ul id="film-results"></ul>
+      <button type="button" id="film-plain" hidden></button>
+      <div class="dialog-foot"><button type="button" id="film-close" data-t="close"></button></div>
+    </dialog>
+
+    <dialog id="film-dialog" aria-labelledby="film-heading">
+      <form id="film-form" novalidate>
+        <div id="film-top"><div id="film-poster"></div><div><h2 id="film-heading"></h2><p id="film-facts"></p><div id="film-where"></div></div></div>
+        <p id="film-about"></p>
+        <button type="button" id="film-details" data-t="findDetails"></button>
+        <label id="film-title-row"><span data-t="filmTitle"></span><input type="text" id="film-title" maxlength="200" autocomplete="off"></label>
+        <label id="film-type-row"><span data-t="film"></span> / <span data-t="series"></span>
+          <select id="film-type"><option value="movie" data-t="film"></option><option value="tv" data-t="series"></option></select></label>
+        <label><span data-t="filmStatus"></span>
+          <select id="film-status"><option value="want" data-t="want"></option><option value="watching" data-t="watching"></option><option value="watched" data-t="watched"></option></select></label>
+        <div id="film-place">
+          <label><span data-t="season"></span><input type="number" id="film-season" min="1" max="9999" inputmode="numeric"></label>
+          <label><span data-t="episode"></span><input type="number" id="film-episode" min="1" max="9999" inputmode="numeric"></label>
+        </div>
+        <fieldset id="film-rating"><legend data-t="rating"></legend></fieldset>
+        <label><span data-t="filmNote"></span><textarea id="film-note" rows="2" maxlength="2000"></textarea></label>
+        <div class="dialog-foot">
+          <button type="button" id="film-delete" data-t="remove"></button>
+          <button type="button" id="film-cancel" data-t="cancel"></button>
           <button type="submit" class="button" data-t="saveWish"></button>
         </div>
       </form>

@@ -122,30 +122,30 @@ html:is([data-theme="sunny"], [data-theme="nature"], [data-theme="ocean"]) body.
 #reader img { max-width: 100%; max-height: 80vh; border-radius: 8px; vertical-align: top; }
 
 /* ---------- Tabs and wishlist ---------- */
-.tabs { display: flex; gap: .9rem; }
+.tabs { display: flex; gap: .9rem; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .list-head .button { white-space: nowrap; }
 .tabs a { white-space: nowrap; font-size: 1.15rem; color: var(--muted); text-decoration: none; padding-block: .25rem; border-bottom: 2px solid transparent; }
 .tabs a[aria-current] { color: var(--ink); border-color: var(--accent); }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.wish-pane { display: none; flex-direction: column; min-height: 0; min-width: 0; padding-top: 1rem !important; grid-column: 1 / -1; }
-body[data-tab="wishes"] .wish-pane { display: flex; }
-body[data-tab="wishes"] :is(.list-pane, .note-pane) { display: none !important; }
-.wish-pane, #wish-dialog, #transfer { -webkit-user-select: none; user-select: none; }
+.wish-pane, .film-pane { display: none; flex-direction: column; min-height: 0; min-width: 0; padding-top: 1rem !important; grid-column: 1 / -1; }
+body[data-tab="wishes"] .wish-pane, body[data-tab="films"] .film-pane { display: flex; }
+body:is([data-tab="wishes"], [data-tab="films"]) :is(.list-pane, .note-pane) { display: none !important; }
+.wish-pane, .film-pane, #wish-dialog, #transfer, #film-search, #film-dialog { -webkit-user-select: none; user-select: none; }
 .notes dialog textarea { -webkit-user-select: text; user-select: text; }
 .wish-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-block: .75rem .6rem; }
 .wish-bar select { margin-left: auto; font: inherit; font-family: var(--sans); font-size: .85rem; color: var(--ink); background: var(--paper); border: 1px solid var(--card-edge); border-radius: 8px; padding: .3rem .5rem; }
-#wish-list { list-style: none; margin: 0; padding: 3px 3px .5rem; flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: .6rem; align-content: start; }
-#wish-list:empty { flex: 0; padding: 0; }
-#wish-empty { flex: 1; color: var(--muted); font-style: italic; margin-top: 0; }
-#wish-list li { background: var(--card); border: 1px solid var(--card-edge); border-radius: 12px; padding: .7rem .8rem; display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+#wish-list, #film-list { list-style: none; margin: 0; padding: 3px 3px .5rem; flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: .6rem; align-content: start; }
+#wish-list:empty, #film-list:empty { flex: 0; padding: 0; }
+#wish-empty, #film-empty { flex: 1; color: var(--muted); font-style: italic; margin-top: 0; }
+:is(#wish-list, #film-list) li { background: var(--card); border: 1px solid var(--card-edge); border-radius: 12px; padding: .7rem .8rem; display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
 .wish-open { display: flex; gap: .8rem; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; align-items: flex-start; }
 .wish-open:disabled { cursor: default; }
 .wish-open img { width: 4.5rem; height: 4.5rem; object-fit: contain; background: #fff; border-radius: 8px; flex-shrink: 0; }
 .wish-text { display: grid; gap: .15rem; min-width: 0; overflow-wrap: anywhere; }
 .wish-text b { font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .wish-price { font-size: 1.15rem; }
-.wish-pane small { font-family: var(--sans); font-size: .78rem; color: var(--muted); }
-.wish-pane small.good, .wish-pane small.must { color: var(--accent); font-weight: 600; }
+:is(.wish-pane, .film-pane, #film-results) small { font-family: var(--sans); font-size: .78rem; color: var(--muted); }
+:is(.wish-pane, .film-pane, #film-results) small:is(.good, .must) { color: var(--accent); font-weight: 600; }
 .wish-shops { display: flex; flex-wrap: wrap; gap: .4rem; }
 .shop { display: grid; font-family: var(--sans); font-size: .88rem; color: var(--ink); background: var(--paper); border: 1px solid var(--card-edge); border-radius: 10px; padding: .3rem .7rem; text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
 .shop:hover { border-color: var(--ink); }
@@ -158,16 +158,16 @@ body[data-tab="wishes"] :is(.list-pane, .note-pane) { display: none !important; 
 .wish-pane .list-foot { align-items: center; gap: .8rem; }
 #wish-total { font-family: var(--sans); font-size: .85rem; color: var(--muted); }
 
-.notes dialog :is(input:not([type="checkbox"]), textarea) { box-sizing: border-box; width: 100%; font-size: 1rem; background: transparent; border: 1px solid var(--card-edge); border-radius: 8px; padding: .55rem .7rem; }
-#wish-form label { display: block; margin-top: .8rem; font-family: var(--sans); font-size: .88rem; }
+.notes dialog :is(input:not([type="checkbox"], [type="radio"]), textarea, select) { box-sizing: border-box; width: 100%; font-size: 1rem; background: transparent; border: 1px solid var(--card-edge); border-radius: 8px; padding: .55rem .7rem; }
+:is(#wish-form, #film-form) label { display: block; margin-top: .8rem; font-family: var(--sans); font-size: .88rem; }
 #wish-form label.check { display: flex; align-items: center; gap: .6rem; font-size: 1rem; }
 .link-row { display: grid; grid-template-columns: 1fr 6rem auto; gap: .4rem; margin-bottom: .4rem; }
-#wish-message, #transfer-message, #import-found { color: var(--accent); font-family: var(--sans); font-size: .9rem !important; margin-block: .4rem !important; }
-#wish-message:empty { display: none; }
+#wish-message, #film-message, #transfer-message, #import-found { color: var(--accent); font-family: var(--sans); font-size: .9rem !important; margin-block: .4rem !important; }
+#wish-message:empty, #film-message:empty { display: none; }
 .photo-row { display: flex; align-items: center; gap: .5rem; margin-top: .8rem; }
 #wish-photo { width: 4.5rem; height: 4.5rem; object-fit: contain; background: #fff; border-radius: 8px; }
 .dialog-foot { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.2rem; }
-#wish-delete { margin-right: auto; }
+#wish-delete, #film-delete { margin-right: auto; }
 #import-list { list-style: none; padding: 0; margin: 0 0 .6rem; max-height: 40vh; overflow-y: auto; }
 #import-list label { display: flex; gap: .7rem; align-items: center; padding: .4rem 0; }
 #import-list small { display: block; font-family: var(--sans); color: var(--muted); }
@@ -176,7 +176,7 @@ body[data-tab="wishes"] :is(.list-pane, .note-pane) { display: none !important; 
 #export-shops .opened::after { content: " ✓"; }
 
 /* ---------- More ---------- */
-#more, #wish-dialog, #transfer { box-sizing: border-box; width: min(32rem, calc(100vw - 1rem)); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; max-width: 32rem; padding: 1.25rem 1.5rem; }
+#more, #wish-dialog, #transfer, #film-search, #film-dialog { box-sizing: border-box; width: min(32rem, calc(100vw - 1rem)); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; max-width: 32rem; padding: 1.25rem 1.5rem; }
 dialog::backdrop { background: rgb(0 0 0 / .4); }
 dialog h2 { margin: 0; font-weight: 400; }
 dialog h3 { font-family: var(--sans); font-size: .95rem; margin: 1.3rem 0 .2rem; }
@@ -262,3 +262,36 @@ body[data-tab="todos"] :is(.list-pane, .note-pane) { display: none !important; }
 .todo li button { background: none; border: 0; color: var(--muted); font-size: 1.2rem; min-width: 2.4rem; min-height: 2.4rem; cursor: pointer; }
 .todo-foot { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .4rem; }
 .todo-foot button, #todo-undo button { background: var(--accent-soft); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; padding: .4rem .8rem; cursor: pointer; font-family: var(--sans); font-size: .85rem; }
+
+/* ---------- Films and series ---------- */
+.poster { flex-shrink: 0; width: 5rem; aspect-ratio: 2 / 3; background: var(--accent-soft); border-radius: 8px; overflow: hidden; }
+.wish-open .poster img, #film-poster img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; background: none; }
+.film-overview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.film-stars { color: var(--accent); letter-spacing: .1em; }
+.film-pane .wish-foot { flex-wrap: wrap; }
+.film-pane .wish-foot select { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--card-edge); border-radius: 8px; padding: .4rem .5rem; min-height: 2.4rem; }
+#film-credits { font-family: var(--sans); font-size: .72rem; line-height: 1.35; color: var(--muted); margin: .5rem 0 0; }
+#film-credits a { color: inherit; }
+#film-search-form { margin-top: .8rem; }
+#film-results { list-style: none; margin: .6rem 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+#film-results .wish-open { width: 100%; padding: .5rem 0; min-height: 0; border: 0; background: none; font: inherit; color: inherit; margin: 0; text-align: left; justify-content: flex-start; }
+#film-results .wish-text { flex: 1; padding-right: .8rem; }
+#film-results .poster { width: 3rem; }
+#film-top { display: flex; gap: 1rem; align-items: flex-start; }
+#film-poster .poster { display: block; width: 7rem; }
+#film-heading { font-size: 1.35rem; line-height: 1.25; overflow-wrap: anywhere; }
+#film-facts { color: var(--muted); font-family: var(--sans); font-size: .85rem; }
+#film-about { margin-top: .8rem; }
+#film-about:empty { display: none; }
+#film-place { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+#film-dialog select { color: var(--ink); background: var(--paper); font-family: inherit; }
+#film-rating { border: 0; padding: 0; margin: .8rem 0 0; font-family: var(--sans); font-size: .88rem; position: relative; }
+#film-form #film-rating label { display: inline-block; margin: 0; padding: 0 .35rem 0 0; font-size: 2rem; line-height: 1.3; color: var(--rule); cursor: pointer; }
+#film-form #film-rating label.on { color: var(--accent); }
+#film-rating label:focus-within { outline: 2px solid var(--accent); border-radius: 6px; }
+@media (max-width: 49.99rem) {
+  /* With four tabs the button gets a row of its own; then use all of it. */
+  .notes .list-head .button { flex-grow: 1; text-align: center; }
+  .film-pane .wish-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+  .film-pane .wish-bar .tag { flex-shrink: 0; padding-inline: .75rem; }
+}

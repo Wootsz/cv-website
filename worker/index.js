@@ -2,6 +2,7 @@
 // files that never reach this code (see run_worker_first in wrangler.jsonc).
 import { isOwner } from './auth.js';
 import { checkLink, fetchPhoto, isPublic, readVisit } from './product.js';
+import { searchFilms, filmDetails, fetchPoster, isPoster, TmdbError } from './tmdb.js';
 import { titleOf, snippetOf } from '../public/notes/text.js';
 
 const TRASH_DAYS = 30;
@@ -32,7 +33,7 @@ async function putNote(id, request, env, fixed = {}) {
   let n;
   try { n = { ...await request.json(), ...fixed }; } catch { return fail(400, 'Not JSON'); }
   if (typeof n?.body !== 'string' || !isTime(n.created) || !isTime(n.updated) || !UUID.test(n.op) ||
-      !Number.isSafeInteger(n.base) || !Array.isArray(n.earlier) || !n.earlier.every(op => UUID.test(op)) || !['note', 'wish', 'todo', undefined].includes(n.kind)) return fail(400, 'Bad note');
+      !Number.isSafeInteger(n.base) || !Array.isArray(n.earlier) || !n.earlier.every(op => UUID.test(op)) || !['note', 'wish', 'todo', 'film', undefined].includes(n.kind)) return fail(400, 'Bad note');
   if (n.body.length > MAX_BODY) return fail(413, 'Note too long');
 
   const now = Date.now();
@@ -109,6 +110,32 @@ async function photo(request) {
   try { found = await fetchPhoto(url); } catch { return fail(502, 'No answer'); }
   if (!found) return fail(404, 'No photo');
   return new Response(found.data, { headers: { 'Content-Type': found.type, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' } });
+}
+
+// ---------- Films and series ----------
+async function films(what, request, url, env) {
+  try {
+    if (what === 'film-search') {
+      const { query, lang } = await request.json().catch(() => ({}));
+      if (typeof query !== 'string' || !query.trim() || query.length > 200) return fail(400, 'Nothing to search for');
+      return json({ results: await searchFilms(env, query.trim(), lang) });
+    }
+    if (what === 'film') {
+      const type = url.searchParams.get('type'), id = url.searchParams.get('id');
+      if (!['movie', 'tv'].includes(type) || !/^\d{1,9}$/.test(id)) return fail(400, 'Not a film');
+      const found = await filmDetails(env, type, id);
+      return found ? json(found) : fail(404, 'No such film');
+    }
+    const path = url.searchParams.get('path');
+    if (!isPoster(path)) return fail(400, 'Not a poster');
+    const res = await fetchPoster(path, url.searchParams.has('small'));
+    if (!res) return fail(404, 'No such poster');
+    return new Response(res.body, { headers: { 'Content-Type': res.headers.get('Content-Type'), 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' } });
+  } catch (e) {
+    if (!(e instanceof TmdbError)) throw e;
+    if (e.reason !== 'no-key') console.warn(JSON.stringify({ message: 'TMDB request failed', error: e.message }));
+    return fail(e.reason === 'no-key' ? 503 : 502, e.reason); // not 401: that would mean signed out
+  }
 }
 
 // ---------- Phone widget ----------
@@ -202,6 +229,7 @@ async function api(request, url, env) {
     if (kind === 'changes' && !id && method === 'GET') return changes(url, env);
     if (kind === 'link' && !id && method === 'POST') return link(request, env);
     if (kind === 'photo' && !id && method === 'POST') return photo(request);
+    if ({ 'film-search': 'POST', film: 'GET', poster: 'GET' }[kind] === method && !id) return films(kind, request, url, env);
     const app = { 'widget-key': 'widget', 'launcher-key': 'launcher' }[kind];
     if (app && !id && method === 'POST') return newKey(app, env);
     if (app && !id && method === 'DELETE') {

@@ -239,3 +239,15 @@ test('the phone visits links that refuse the server, and nothing else', async t 
   await put(id, { kind: 'wish', base: rev, body: JSON.stringify({ name: 'x', bought: 5, links: [{ url }] }) });
   assert.equal(await links(), '', 'bought already');
 });
+
+test('films are saved, but never show up as notes', async () => {
+  const id = randomUUID(), body = JSON.stringify({ title: 'Secret film' });
+  assert.equal((await put(id, { kind: 'film', body })).status, 200);
+  assert.ok(!(await list()).some(n => n.id === id), 'not for an old version of the app');
+  const all = (await (await send('api/changes?since=0&kinds=all')).json()).notes;
+  assert.equal(all.find(n => n.id === id)?.kind, 'film');
+  for (const [name, path] of [['widget', 'widget'], ['launcher', 'launcher']]) {
+    const { key } = await (await send(`api/${name}-key`, { method: 'POST' })).json();
+    assert.ok(!(await (await send(path, { headers: { Authorization: `Bearer ${key}` } })).text()).includes('Secret film'), name);
+  }
+});

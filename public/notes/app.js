@@ -5,6 +5,7 @@ import { titleOf, previewOf, tagsOf, imagesOf, fold } from './text.js';
 import { zip } from './zip.js';
 import * as wishlist from './wishlist.js';
 import * as todo from './todo.js';
+import * as films from './films.js';
 
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
@@ -59,8 +60,8 @@ const WORDS = {
     offline: 'Offline, hier opgeslagen', signin: 'Hier opgeslagen. Log in om te synchroniseren', error: 'Hier opgeslagen, synchroniseren mislukt',
   },
 };
-Object.assign(WORDS.en, wishlist.words.en, todo.words.en);
-Object.assign(WORDS.nl, wishlist.words.nl, todo.words.nl);
+Object.assign(WORDS.en, wishlist.words.en, todo.words.en, films.words.en);
+Object.assign(WORDS.nl, wishlist.words.nl, todo.words.nl, films.words.nl);
 const lang = () => root.getAttribute('data-lang') === 'nl' ? 'nl' : 'en';
 const t = key => WORDS[lang()][key];
 const wide = matchMedia('(min-width: 50rem)');
@@ -112,7 +113,7 @@ editor.addEventListener('input', () => {
   drawThumbs();
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (editing) save(); } else { store.sync(); update(); wishlist.checkAll(); findAppUpdate(); }
+  if (document.hidden) { if (editing) save(); } else { store.sync(); update(); wishlist.checkAll(); films.refreshAll(); findAppUpdate(); }
 });
 
 // Opened from the home screen there is no refresh button, and the app can stay in
@@ -120,7 +121,7 @@ document.addEventListener('visibilitychange', () => {
 let version;
 async function update() {
   try {
-    const files = ['', 'app.js', 'store.js', 'markdown.js', 'text.js', 'zip.js', 'wishlist.js', 'wish.js', 'todo.js', 'notes.css'];
+    const files = ['', 'app.js', 'store.js', 'markdown.js', 'text.js', 'zip.js', 'wishlist.js', 'wish.js', 'todo.js', 'films.js', 'film.js', 'notes.css'];
     const found = (await Promise.all(files.map(async f => {
       const res = await fetch('/notes/' + f, { method: 'HEAD', cache: 'no-store' });
       if (!res.ok || !res.headers.get('etag')) throw new Error('no version');
@@ -169,9 +170,9 @@ async function route() {
   shown = null;
   // The wishlist, or something shared from a shop's app: #share=<text>
   const shared = /^#share=(.*)$/s.exec(location.hash)?.[1];
-  const wishes = shared !== undefined || location.hash === '#wishes', todos = location.hash === '#todos';
+  const wishes = shared !== undefined || location.hash === '#wishes', todos = location.hash === '#todos', watch = location.hash === '#films';
   if (shared !== undefined) history.replaceState(null, '', '#wishes');
-  const tab = document.body.dataset.tab = wishes ? 'wishes' : todos ? 'todos' : 'notes';
+  const tab = document.body.dataset.tab = wishes ? 'wishes' : todos ? 'todos' : watch ? 'films' : 'notes';
   document.body.dataset.view = location.hash.length > 1 && tab === 'notes' ? 'note' : 'list';
   for (const a of document.querySelectorAll('.tabs a')) {
     if (a.classList.contains('to-' + tab)) a.setAttribute('aria-current', 'page');
@@ -187,7 +188,8 @@ async function route() {
     }
     return;
   }
-  if (todos) return;
+  if (watch) films.show();
+  if (todos || watch) return;
   if (editing && !waitingFor && (location.hash === '#new' || wide.matches)) editor.focus();
 }
 let waitingFor = null;
@@ -653,6 +655,7 @@ function refresh() {
   drawList();
   wishlist.draw();
   todo.draw();
+  films.draw();
   drawStatus();
 }
 
@@ -702,6 +705,7 @@ $('export').onclick = async () => {
     if (!n.deleted && !n.purged) files.push({ name: `${t('todos')}/${n.id}.md`, data: new TextEncoder().encode(n.body), time: n.updated });
   }
   if (store.wishes.size) files.push({ name: `${t('wishes')}.csv`, data: new TextEncoder().encode(wishlist.asCsv()), time: Date.now() });
+  if (store.films.size) files.push({ name: `${t('films')}.csv`, data: new TextEncoder().encode(films.asCsv()), time: Date.now() });
   const url = URL.createObjectURL(zip(files));
   Object.assign(document.createElement('a'), { href: url, download: `notes-${new Date().toLocaleDateString('sv')}.zip` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
@@ -771,6 +775,7 @@ $('android-link').onclick = () => tell(t('updateHow'));
 async function begin() {
   await wishlist.setup({ t, lang, say, syncSoon, shrink, imageUrl });
   todo.setup({ t, syncSoon });
+  await films.setup({ t, lang, say, syncSoon });
   await store.start(refresh, async () => {
     if (!member && store.status === 'ok') {
       member = true;
@@ -782,6 +787,7 @@ async function begin() {
   member = !!await store.getMeta('member');
   translate();
   if (member) await route();
+  await films.tidy();
   store.sync();
   findAppUpdate();
 }

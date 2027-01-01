@@ -134,6 +134,16 @@ Opening the list makes the Worker visit each shop link at most once per 6 hours 
 Shops have no way for other apps to read or change your wishlist there. Import reads a copied wishlist page; export makes text, a spreadsheet, or a list of links to open.
 After a change in `migrations/`: `npx wrangler d1 migrations apply wouter-notes --remote`, before deploying.
 
+### Watch
+Films and series are stored like notes, with `kind` = `film` and only your own data as JSON: title, year, status, rating, episode and note (`public/notes/film.js`). Posters, descriptions and where something streams in the Netherlands come from [TMDB](https://www.themoviedb.org/) through the Worker (`worker/tmdb.js`). Each device keeps a copy for offline use and refreshes it weekly (watched ones every two months). TMDB's terms allow at most 6 months, so older copies are removed. Nothing from TMDB but the title and year is stored on the server.
+
+Searching needs a free TMDB key. Without one, titles can still be added by hand.
+1. Create an account at themoviedb.org, then request a key for personal use under **Settings → API**.
+2. Run `npx wrangler secret put TMDB_TOKEN` in this folder and paste the **API Read Access Token** (the long one) when it asks. Never put it in a file that goes to GitHub.
+3. To search locally too, add `TMDB_TOKEN=...` to `.dev.vars`, which stays out of Git.
+
+The notice below the list is required by TMDB; the streaming data comes from JustWatch and must be credited as well.
+
 ### Android app and widget
 One app: it opens the website full screen (a Trusted Web Activity in Chrome) and has the home screen widget.
 Needs Android 10 or newer, and Chrome. `npm run android` builds `android/build/notes.apk`; the top of `android/build.mjs` says what it needs.

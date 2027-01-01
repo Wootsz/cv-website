@@ -1,0 +1,321 @@
+// The Watch tab: films and series. They are stored and synced by store.js, like notes.
+import * as store from './store.js';
+import { readFilm, keyOf, withStatus, nextEpisode, isWaiting, episodesOf, isStale, KEEP } from './film.js';
+import { fold } from './text.js';
+import { toCsv } from './wish.js';
+
+const $ = id => document.getElementById(id);
+
+export const words = {
+  en: {
+    films: 'Watch', newFilm: 'Add', want: 'To watch', watching: 'Watching', watched: 'Watched', film: 'Film', series: 'Series',
+    emptyWant: 'Nothing to watch yet. Add a film or series.', emptyWatching: 'You’re not in the middle of anything.', emptyWatched: 'Nothing watched yet.',
+    findFilm: 'Add a film or series', filmQuery: 'Title', searching: 'Searching…', nothingFound: 'Nothing found.', plainAdd: title => `Add “${title}” without details`, onWatchlist: '✓ on your list',
+    noKey: 'Searching isn’t set up yet: the TMDB key is missing. You can already add a title yourself.', badKey: 'TMDB doesn’t accept the key. Enter it again on the server.', searchOffline: 'Searching needs a connection. You can still add a title yourself.',
+    filmStatus: 'Status', rating: 'Your rating', stars: n => `${n} star${n === 1 ? '' : 's'}`, season: 'Season', episode: 'Next episode', filmNote: 'Note', filmTitle: 'Title', findDetails: 'Find poster and details',
+    at: (s, e, n) => `Season ${s}, episode ${e}${n ? ` of ${n}` : ''}`, seen: e => `Episode ${e} watched`, upToDate: n => `Up to date. Waiting for season ${n}`,
+    minutes: n => `${n} min`, seasons: n => `${n} season${n === 1 ? '' : 's'}`, streams: x => `Streams on ${x}`, rents: x => `Rent or buy: ${x}`, nowhere: 'Not streaming in the Netherlands', whereToWatch: 'Where to watch',
+    filmForever: 'Delete this forever? This cannot be undone.', streamSource: 'Where it streams:',
+  },
+  nl: {
+    films: 'Kijken', newFilm: 'Toevoegen', want: 'Te kijken', watching: 'Bezig', watched: 'Gezien', film: 'Film', series: 'Serie',
+    emptyWant: 'Nog niets om te kijken. Voeg een film of serie toe.', emptyWatching: 'Je bent nergens mee bezig.', emptyWatched: 'Nog niets gezien.',
+    findFilm: 'Film of serie toevoegen', filmQuery: 'Titel', searching: 'Zoeken…', nothingFound: 'Niets gevonden.', plainAdd: title => `“${title}” zonder details toevoegen`, onWatchlist: '✓ op je lijst',
+    noKey: 'Zoeken is nog niet ingesteld: de TMDB-sleutel ontbreekt. Je kunt al wel zelf een titel toevoegen.', badKey: 'TMDB accepteert de sleutel niet. Voer hem opnieuw in op de server.', searchOffline: 'Voor zoeken is verbinding nodig. Zelf een titel toevoegen kan wel.',
+    filmStatus: 'Status', rating: 'Jouw cijfer', stars: n => `${n} ster${n === 1 ? '' : 'ren'}`, season: 'Seizoen', episode: 'Volgende aflevering', filmNote: 'Notitie', filmTitle: 'Titel', findDetails: 'Poster en details zoeken',
+    at: (s, e, n) => `Seizoen ${s}, aflevering ${e}${n ? ` van ${n}` : ''}`, seen: e => `Aflevering ${e} gezien`, upToDate: n => `Helemaal bij. Wachten op seizoen ${n}`,
+    minutes: n => `${n} min`, seasons: n => `${n} seizoen${n === 1 ? '' : 'en'}`, streams: x => `Te zien op ${x}`, rents: x => `Huren of kopen: ${x}`, nowhere: 'In Nederland niet te streamen', whereToWatch: 'Waar te zien',
+    filmForever: 'Dit definitief verwijderen? Dit kan niet ongedaan worden gemaakt.', streamSource: 'Waar het te zien is:',
+  },
+};
+
+let app, t; // { t, lang, say, syncSoon } from app.js
+let tab = 'want';
+let infos = {}; // `movie/11` → details from TMDB and when they were fetched (`at`)
+let queue = Promise.resolve();
+
+const el = (tag, props = {}, ...children) => {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...children.filter(c => c != null && c !== false));
+  return e;
+};
+
+const rows = () => [...store.films.values()].filter(r => !r.purged).map(row => ({ row, id: row.id, film: readFilm(row.body) }));
+const infoOf = film => infos[keyOf(film)];
+const starsOf = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+const factsOf = (film, info) => [t(film.type === 'tv' ? 'series' : 'film'), film.year, info?.minutes && t('minutes')(info.minutes), info?.seasons?.length && t('seasons')(info.seasons.length)].filter(Boolean).join(' · ');
+const overviewOf = info => info?.overview?.[app.lang()] || info?.overview?.en || '';
+const whereOf = info => !info || info.missing ? '' : info.stream.length ? t('streams')(info.stream.join(', ')) : info.rent.length ? t('rents')(info.rent.join(', ')) : t('nowhere');
+
+/** Changes a film as it is at that moment, one change after the other. */
+function change(id, how) {
+  queue = queue.then(async () => {
+    const before = store.films.get(id)?.body;
+    if (before === undefined) return;
+    const after = JSON.stringify(how(readFilm(before)));
+    if (after !== before) await store.saveBody(id, before, after, 'film');
+    app.syncSoon();
+  }).catch(e => { console.error(e); app.say(t('saveFailed')); });
+  return queue;
+}
+
+// ---------- Posters ----------
+const posters = new Map(); // path → promise of a blob: URL
+function posterUrl(path, small = false) {
+  const key = (small ? 's' : '') + path;
+  if (!posters.has(key)) {
+    posters.set(key, store.getPoster(path, small).then(blob => blob && URL.createObjectURL(blob)).catch(() => null)
+      .then(url => { if (!url) posters.delete(key); return url; }));
+  }
+  return posters.get(key);
+}
+function poster(path, small) {
+  const img = el('img', { alt: '', hidden: true }), frame = el('span', { className: 'poster' }, img);
+  if (path) posterUrl(path, small).then(url => { if (url) { img.src = url; img.hidden = false; } });
+  return frame;
+}
+
+// ---------- Drawing ----------
+const cards = new Map(); // id → the card as last drawn, and what it was drawn from
+
+function card({ row, id, film }) {
+  const info = infoOf(film), key = JSON.stringify([row.body, row.deleted, info, app.lang()]), old = cards.get(id);
+  if (old?.key === key) return old.item;
+  const where = film.status === 'watched' ? '' : whereOf(info), waiting = isWaiting(film, info);
+  const busy = film.type === 'tv' && film.status === 'watching';
+  const open = el('button', { type: 'button', className: 'wish-open', disabled: !!row.deleted, onclick: () => edit(id) }, film.tmdb && poster(info?.poster),
+    el('span', { className: 'wish-text' },
+      el('b', { textContent: film.title }),
+      el('small', { textContent: factsOf(film, info) }),
+      film.rating > 0 && el('span', { className: 'film-stars', textContent: starsOf(film.rating), ariaLabel: t('stars')(film.rating), role: 'img' }),
+      busy && el('small', { className: 'good', textContent: waiting ? t('upToDate')(film.season) : t('at')(film.season || 1, film.episode || 1, episodesOf(film, info)) }),
+      where && el('small', { textContent: where }),
+      overviewOf(info) && el('small', { className: 'film-overview', textContent: overviewOf(info) }),
+      film.note && el('small', { className: 'wish-note', textContent: film.note })));
+  const foot = el('div', { className: 'wish-foot' });
+  if (row.deleted) {
+    foot.append(el('button', { type: 'button', textContent: t('restore'), onclick: () => store.setFields(id, { deleted: 0 }).then(app.syncSoon) }),
+      el('button', { type: 'button', textContent: t('forever'), onclick: () => { if (confirm(t('filmForever'))) store.purge(id).then(app.syncSoon); } }));
+  } else {
+    const status = el('select', {}, ...['want', 'watching', 'watched'].map(s => el('option', { value: s, textContent: t(s) })));
+    status.value = film.status;
+    status.setAttribute('aria-label', `${t('filmStatus')}: ${film.title}`);
+    status.onchange = () => change(id, f => withStatus(f, status.value));
+    foot.append(status);
+    if (busy && !waiting) foot.append(el('button', { type: 'button', textContent: '✓ ' + t('seen')(film.episode || 1), onclick: e => {
+      e.target.disabled = true; // a double tap must not skip an episode
+      change(id, f => nextEpisode(f, infoOf(f)));
+    } }));
+  }
+  const item = el('li', {}, open, foot);
+  cards.set(id, { key, item });
+  return item;
+}
+
+export function draw() {
+  if (document.body.dataset.tab !== 'films') return;
+  const all = rows(), inTab = (w, name) => name === 'trash' ? w.row.deleted : !w.row.deleted && w.film.status === name;
+  const found = all.filter(w => inTab(w, tab));
+  found.sort({ trash: (a, b) => b.row.deleted - a.row.deleted, watched: (a, b) => b.film.watched - a.film.watched, watching: (a, b) => b.row.updated - a.row.updated }[tab]
+    || ((a, b) => b.row.created - a.row.created));
+  for (const b of document.querySelectorAll('[data-films]')) {
+    const name = b.dataset.films, n = all.filter(w => inTab(w, name)).length;
+    b.setAttribute('aria-pressed', name === tab);
+    b.textContent = t(name) + (n && name !== 'trash' ? ` ${n}` : '');
+  }
+  const items = found.map(card), ul = $('film-list');
+  if (items.length !== ul.children.length || items.some((x, i) => x !== ul.children[i])) ul.replaceChildren(...items);
+  for (const id of cards.keys()) if (!store.films.has(id)) cards.delete(id);
+  $('film-empty').hidden = found.length > 0;
+  $('film-empty').textContent = t({ want: 'emptyWant', watching: 'emptyWatching', watched: 'emptyWatched', trash: 'emptyTrash' }[tab]);
+}
+
+// ---------- Details from TMDB ----------
+let refreshing = false;
+/** Fetches details that are missing or old. Without a key or connection, what's here stays. */
+export async function refreshAll() {
+  if (refreshing || !navigator.onLine || document.body.dataset.tab !== 'films') return;
+  refreshing = true;
+  const jobs = [...new Map(rows().filter(w => !w.row.deleted && w.film.tmdb && isStale(w.film, infoOf(w.film))).map(w => [keyOf(w.film), w.film])).values()];
+  const work = async () => {
+    for (let film; (film = jobs.shift());) {
+      try {
+        infos[keyOf(film)] = { ...await store.filmDetails(film.type, film.tmdb) || { missing: true, stream: [], rent: [], seasons: [] }, at: Date.now() };
+        await store.setMeta('films', infos);
+        draw();
+      } catch (e) { jobs.length = 0; console.warn(e); } // no key, offline or signed out: no use going on
+    }
+  };
+  await Promise.all([work(), work(), work()]);
+  refreshing = false;
+}
+
+// Forgets details and posters that are too old to keep, or that nothing uses any more.
+async function forgetOld() {
+  const used = new Set(rows().map(w => keyOf(w.film)));
+  const kept = Object.entries(infos).filter(([key, info]) => used.has(key) && Date.now() - info.at < KEEP);
+  if (kept.length !== Object.keys(infos).length) {
+    infos = Object.fromEntries(kept);
+    await store.setMeta('films', infos);
+  }
+  await store.cleanPosters(new Set(kept.map(([, info]) => info.poster)), KEEP);
+}
+
+// ---------- Searching and adding ----------
+let searchTimer, turn = 0, detailsFor = null; // detailsFor: id of a title added by hand, to complete
+
+function openSearch(id = null, query = '') {
+  detailsFor = id;
+  $('film-query').value = query;
+  $('film-results').replaceChildren();
+  $('film-message').textContent = '';
+  $('film-plain').hidden = true;
+  $('film-search').showModal();
+  $('film-query').focus();
+  if (query) search();
+}
+
+async function search() {
+  clearTimeout(searchTimer);
+  const mine = ++turn, query = $('film-query').value.trim();
+  $('film-plain').hidden = !query || !!detailsFor;
+  $('film-plain').textContent = t('plainAdd')(query);
+  if (query.length < 2) { $('film-results').replaceChildren(); $('film-message').textContent = ''; return; }
+  $('film-message').textContent = t('searching');
+  let found = [], problem = '';
+  try { found = await store.searchFilms(query, app.lang()); } catch (e) { problem = { 'no-key': 'noKey', 'bad-key': 'badKey' }[e.message] || (navigator.onLine ? 'failed' : 'searchOffline'); }
+  if (mine !== turn) return;
+  $('film-message').textContent = problem ? t(problem) : found.length ? '' : t('nothingFound');
+  $('film-results').replaceChildren(...found.map(result));
+}
+
+const findRow = film => rows().find(w => !w.row.deleted && keyOf(w.film) === keyOf(film));
+
+function result(film) {
+  const mark = el('small', { className: 'good', textContent: findRow(film) ? t('onWatchlist') : '' });
+  const button = el('button', { type: 'button', className: 'wish-open' }, poster(film.poster, true), el('span', { className: 'wish-text' },
+    el('b', { textContent: film.title }), el('small', { textContent: factsOf(film) }), mark, el('small', { className: 'film-overview', textContent: film.overview })));
+  button.onclick = async () => {
+    const known = findRow(film);
+    if (known) { $('film-search').close(); edit(known.id); return; }
+    const { type, tmdb, title, year } = film;
+    button.disabled = true;
+    if (detailsFor) {
+      await change(detailsFor, f => ({ ...f, type, tmdb, title, year }));
+      $('film-search').close();
+    } else if (await add({ type, tmdb, title, year })) mark.textContent = t('onWatchlist');
+    button.disabled = false;
+    refreshAll();
+  };
+  return el('li', {}, button);
+}
+
+async function add(film) {
+  try {
+    await store.saveBody(crypto.randomUUID(), '', JSON.stringify(readFilm(JSON.stringify(film))), 'film');
+  } catch (e) { console.error(e); $('film-message').textContent = t('saveFailed'); return false; }
+  tab = 'want';
+  app.syncSoon();
+  draw();
+  return true;
+}
+
+async function addPlain() {
+  const title = $('film-query').value.trim().slice(0, 200);
+  const twin = rows().find(w => !w.row.deleted && fold(w.film.title) === fold(title));
+  if (!title) return;
+  if (twin || await add({ title })) $('film-search').close();
+  if (twin) edit(twin.id);
+}
+
+// ---------- One film or series ----------
+let editing = null; // id
+
+function edit(id) {
+  const row = store.films.get(id);
+  if (!row) return;
+  const film = readFilm(row.body), info = infoOf(film);
+  editing = id;
+  $('film-heading').textContent = film.title;
+  $('film-facts').textContent = factsOf(film, info);
+  $('film-poster').replaceChildren(poster(info?.poster));
+  $('film-poster').hidden = !info?.poster;
+  $('film-about').textContent = overviewOf(info);
+  const where = [info?.stream?.length && t('streams')(info.stream.join(', ')), info?.rent?.length && t('rents')(info.rent.join(', '))].filter(Boolean);
+  $('film-where').replaceChildren(...(where.length ? where : [whereOf(info)]).filter(Boolean).map(textContent => el('p', { textContent })),
+    ...(info?.link ? [el('p', {}, el('a', { href: info.link, target: '_blank', rel: 'noopener noreferrer', textContent: t('whereToWatch') }))] : []));
+  $('film-title-row').hidden = $('film-type-row').hidden = $('film-details').hidden = !!film.tmdb;
+  $('film-title').value = film.title;
+  $('film-type').value = film.type;
+  $('film-status').value = film.status;
+  $('film-note').value = film.note;
+  $('film-season').value = film.season || '';
+  $('film-episode').value = film.episode || '';
+  for (const r of $('film-rating').querySelectorAll('input')) r.checked = Number(r.value) === film.rating;
+  showParts();
+  if (!$('film-dialog').open) $('film-dialog').showModal();
+}
+function showParts() {
+  $('film-place').hidden = $('film-type').value !== 'tv';
+  const rating = Number($('film-rating').querySelector(':checked')?.value) || 0;
+  for (const label of $('film-rating').querySelectorAll('label')) label.classList.toggle('on', Number(label.firstChild.value) <= rating);
+}
+
+async function saveDialog() {
+  const id = editing, number = box => Math.min(9999, Math.max(0, Math.round(Number($(box).value)) || 0));
+  const status = $('film-status').value, fields = {
+    type: $('film-type').value, title: $('film-title').value.trim().slice(0, 200), note: $('film-note').value.trim(),
+    rating: Number($('film-rating').querySelector(':checked')?.value) || 0, season: number('film-season'), episode: number('film-episode'),
+  };
+  if (fields.season && !fields.episode) fields.episode = 1;
+  if (fields.episode && !fields.season) fields.season = 1;
+  $('film-dialog').close();
+  await change(id, f => withStatus({ ...f, ...fields, title: fields.title || f.title }, status));
+}
+
+// ---------- Export ----------
+export const asCsv = () => toCsv([[t('filmTitle'), '', '', t('filmStatus'), t('rating'), t('season'), t('episode'), t('watched'), t('filmNote')],
+  ...rows().filter(w => !w.row.deleted).map(({ film: f }) => [f.title, f.year || '', t(f.type === 'tv' ? 'series' : 'film'), t(f.status), f.rating || '', f.season || '', f.episode || '',
+    f.watched ? new Date(f.watched).toLocaleDateString('sv') : '', f.note])]);
+
+// ---------- Start ----------
+export function show() {
+  draw();
+  refreshAll();
+}
+
+export async function setup(tools) {
+  app = tools;
+  t = tools.t;
+  for (const b of document.querySelectorAll('[data-films]')) b.onclick = () => { tab = b.dataset.films; draw(); $('film-list').scrollTop = 0; };
+  $('new-film').onclick = () => openSearch();
+  $('film-query').oninput = () => { clearTimeout(searchTimer); turn++; searchTimer = setTimeout(search, 400); };
+  $('film-search-form').onsubmit = e => { e.preventDefault(); search(); };
+  $('film-plain').onclick = addPlain;
+  $('film-close').onclick = () => $('film-search').close();
+  $('film-search').onclose = () => { clearTimeout(searchTimer); turn++; };
+  $('film-details').onclick = () => { const id = editing, title = $('film-title').value.trim(); $('film-dialog').close(); openSearch(id, title); };
+  $('film-rating').append(...[1, 2, 3, 4, 5].map(n => {
+    const star = el('input', { type: 'radio', name: 'rating', value: n, className: 'unseen' });
+    star.setAttribute('aria-label', n);
+    // Tapping the chosen star again takes the rating away.
+    let was = false;
+    const label = el('label', {}, star, '★');
+    label.onpointerdown = () => { was = star.checked; };
+    star.onclick = () => { if (was) star.checked = false; was = false; showParts(); };
+    star.onchange = showParts;
+    return label;
+  }));
+  $('film-type').onchange = showParts;
+  $('film-form').onsubmit = e => { e.preventDefault(); saveDialog(); };
+  $('film-cancel').onclick = () => $('film-dialog').close();
+  $('film-delete').onclick = async () => {
+    $('film-dialog').close();
+    await store.setFields(editing, { deleted: Date.now() });
+    app.syncSoon();
+    app.say(t('trashed'));
+  };
+  infos = (await store.getMeta('films')) || {};
+}
+/** Once the films on this device are loaded. */
+export const tidy = () => forgetOld().catch(console.warn);
