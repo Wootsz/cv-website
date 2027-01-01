@@ -1,7 +1,7 @@
 // Tests the Watch tab: episodes, and what the Worker makes of TMDB's answers. No network needed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFilm, withStatus, nextEpisode, isWaiting, isStale, KEEP } from '../public/notes/film.js';
+import { readFilm, withStatus, nextEpisode, isWaiting, isStale, KEEP, sortFilms, sortOf, lengthOf, matches, ORDERS } from '../public/notes/film.js';
 import worker from '../worker/index.js';
 
 const env = { NOTES_DEV_OPEN: 'yes', TMDB_TOKEN: 'test-token' };
@@ -32,9 +32,10 @@ test('from episode to episode, season to season, to the end', () => {
 });
 
 test('details are refreshed in time and kept for less than 6 months', () => {
-  const day = 864e5, now = 1000 * day, info = { at: now - 8 * day };
+  const day = 864e5, now = 1000 * day, info = { at: now - 8 * day, genres: [] };
   assert.ok(isStale({ status: 'want' }, info, now));
   assert.ok(!isStale({ status: 'watched' }, info, now));
+  assert.ok(isStale({ status: 'watched' }, { at: now }, now), 'from before there were genres');
   assert.ok(KEEP < 181 * day);
 });
 
@@ -60,7 +61,7 @@ test('details: Dutch streaming only, no extras as a season', async t => {
     /providers/.test(url) ? { results: { US: { flatrate: [{ provider_name: 'Hulu' }] }, NL: { link: 'https://www.themoviedb.org/tv/3/watch?locale=NL', flatrate: [{ provider_name: 'Netflix' }], ads: [{ provider_name: 'Netflix' }], buy: [{ provider_name: 'Shop' }] } } }
       : { overview: /nl-NL/.test(url) ? '' : 'English', poster_path: '/abcdef.jpg', status: 'Ended', seasons: [{ season_number: 0, episode_count: 4 }, { season_number: 1, episode_count: 8 }] }));
   assert.deepEqual(await (await send('film?type=tv&id=3')).json(), {
-    overview: { en: 'English', nl: '' }, poster: '/abcdef.jpg', minutes: null, seasons: [{ n: 1, count: 8 }], ended: true,
+    overview: { en: 'English', nl: '' }, poster: '/abcdef.jpg', minutes: null, seasons: [{ n: 1, count: 8 }], ended: true, genres: [], anime: false, score: null, scores: null,
     stream: ['Netflix'], rent: ['Shop'], link: 'https://www.themoviedb.org/tv/3/watch?locale=NL' });
 });
 
@@ -79,4 +80,47 @@ test('problems: no key, refused key, unknown film, odd input', async t => {
   assert.equal(mock.mock.callCount(), before, 'nothing was fetched');
   assert.equal((await send('film-search')).status, 404, 'wrong method');
   assert.equal((await send('film?type=movie&id=1', { as: {} })).status, 401, 'strangers');
+});
+
+test('genres, anime, length and scores', async t => {
+  let omdb = { Response: 'True', imdbRating: '8.1', Metascore: 'N/A', Ratings: [{ Source: 'Rotten Tomatoes', Value: '92%' }] }, asked;
+  t.mock.method(console, 'warn', () => {});
+  t.mock.method(globalThis, 'fetch', async url => {
+    if (/omdbapi/.test(url)) { asked = new URL(url).searchParams; return Response.json(omdb); }
+    return Response.json(/providers/.test(url) ? { results: {} } : { original_language: 'ja', vote_average: 8.456, vote_count: 9, episode_run_time: [], last_episode_to_air: { runtime: 24 }, external_ids: { imdb_id: 'tt1234567' },
+      genres: [{ id: 16, name: /nl-NL/.test(url) ? 'Animatie' : 'Animation' }, { id: 10765, name: 'Sci-Fi & Fantasy' }], seasons: [{ season_number: 1, episode_count: 10 }] });
+  });
+  const get = async as => (await send('film?type=tv&id=3', { as })).json();
+  const keyed = { ...env, OMDB_KEY: 'other-key' }, info = await get(keyed);
+  assert.deepEqual([info.genres.map(g => g[0]), info.genres[0][2], info.anime, info.minutes, info.score], [[16, 878, 14], 'Animatie', true, 24, 8.5]);
+  assert.deepEqual([info.scores, asked.get('i')], [{ rt: 92, meta: null, imdb: 8.1 }, 'tt1234567']);
+  assert.ok(!JSON.stringify(info).includes('other-key'));
+  assert.equal(lengthOf({ type: 'tv' }, info), 240);
+  assert.equal(sortOf({ type: 'tv' }, info), 'anime');
+  omdb = { Response: 'False', Error: 'Request limit reached!' };
+  assert.equal((await get(keyed)).scores, null, 'try again later');
+  omdb = { Response: 'False', Error: 'Error getting data: movie not found!' };
+  assert.deepEqual((await get(keyed)).scores, {}, 'no use trying again');
+});
+
+test('sorting: unknown comes last either way', () => {
+  const make = (title, year, rt, created) => ({ row: { created }, film: readFilm(JSON.stringify({ title, year })), info: rt === undefined ? undefined : { scores: { rt } } });
+  const list = () => [make('The Beta', 2001, 50, 1), make('Alpha', null, undefined, 2), make('Gamma', 1990, 0, 3)];
+  const names = (order, turned) => sortFilms(list(), order, turned).map(w => w.film.title).join();
+  assert.equal(names('title'), 'Alpha,The Beta,Gamma');
+  assert.equal(names('year'), 'The Beta,Gamma,Alpha');
+  assert.equal(names('year', true), 'Gamma,The Beta,Alpha');
+  assert.equal(names('rt'), 'The Beta,Gamma,Alpha');
+  assert.equal(names('recent'), 'Gamma,Alpha,The Beta');
+  for (const order of Object.keys(ORDERS)) names(order);
+});
+
+test('filters', () => {
+  const any = { sort: '', genre: '', service: '', longest: '' };
+  const w = { film: readFilm('{"title":"x"}'), info: { genres: [[28, 'Action', 'Actie']], stream: ['Netflix'], minutes: 90 } }, plain = { film: w.film };
+  assert.ok(matches(plain, any));
+  for (const [change, yes] of [[{ sort: 'movie' }, true], [{ sort: 'anime' }, false], [{ genre: '28' }, true], [{ genre: '12' }, false], [{ service: '*' }, true], [{ service: 'NPO' }, false], [{ longest: '90' }, true], [{ longest: '60' }, false]]) {
+    assert.equal(matches(w, { ...any, ...change }), yes, JSON.stringify(change));
+    if (!change.sort) assert.ok(!matches(plain, { ...any, ...change }));
+  }
 });

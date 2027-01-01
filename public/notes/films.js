@@ -1,6 +1,6 @@
 // The Watch tab: films and series. They are stored and synced by store.js, like notes.
 import * as store from './store.js';
-import { readFilm, keyOf, withStatus, nextEpisode, isWaiting, episodesOf, isStale, KEEP } from './film.js';
+import { readFilm, keyOf, withStatus, nextEpisode, isWaiting, episodesOf, isStale, KEEP, sortOf, lengthOf, sortFilms, matches, ORDERS } from './film.js';
 import { fold } from './text.js';
 import { toCsv } from './wish.js';
 
@@ -15,7 +15,10 @@ export const words = {
     filmStatus: 'Status', rating: 'Your rating', stars: n => `${n} star${n === 1 ? '' : 's'}`, season: 'Season', episode: 'Next episode', filmNote: 'Note', filmTitle: 'Title', findDetails: 'Find poster and details',
     at: (s, e, n) => `Season ${s}, episode ${e}${n ? ` of ${n}` : ''}`, seen: e => `Episode ${e} watched`, upToDate: n => `Up to date. Waiting for season ${n}`,
     minutes: n => `${n} min`, seasons: n => `${n} season${n === 1 ? '' : 's'}`, streams: x => `Streams on ${x}`, rents: x => `Rent or buy: ${x}`, nowhere: 'Not streaming in the Netherlands', whereToWatch: 'Where to watch',
-    filmForever: 'Delete this forever? This cannot be undone.', streamSource: 'Where it streams:',
+    filmForever: 'Delete this forever? This cannot be undone.', streamSource: 'Where it streams:', scoreSource: 'Other scores:',
+    anime: 'Anime', filter: 'Filter', clearFilter: 'Clear filters', turnOrder: 'Reverse the order', kind: 'Type', genre: 'Genre', service: 'Streams on', longest: 'Length', all: 'All', anyService: 'Any service', upTo: n => `Up to ${n} min`,
+    order_recent: 'Latest', order_title: 'Name', order_year: 'Year', order_length: 'Duration', order_mine: 'Your rating', order_rt: 'Rotten Tomatoes', order_imdb: 'IMDb', order_meta: 'Metacritic', order_tmdb: 'TMDB score',
+    noMatch: 'Nothing matches these filters.', perEpisode: n => `${n} min per episode`, inTotal: h => `${h} hours in total`,
   },
   nl: {
     films: 'Kijken', newFilm: 'Toevoegen', want: 'Te kijken', watching: 'Bezig', watched: 'Gezien', film: 'Film', series: 'Serie',
@@ -25,12 +28,18 @@ export const words = {
     filmStatus: 'Status', rating: 'Jouw cijfer', stars: n => `${n} ster${n === 1 ? '' : 'ren'}`, season: 'Seizoen', episode: 'Volgende aflevering', filmNote: 'Notitie', filmTitle: 'Titel', findDetails: 'Poster en details zoeken',
     at: (s, e, n) => `Seizoen ${s}, aflevering ${e}${n ? ` van ${n}` : ''}`, seen: e => `Aflevering ${e} gezien`, upToDate: n => `Helemaal bij. Wachten op seizoen ${n}`,
     minutes: n => `${n} min`, seasons: n => `${n} seizoen${n === 1 ? '' : 'en'}`, streams: x => `Te zien op ${x}`, rents: x => `Huren of kopen: ${x}`, nowhere: 'In Nederland niet te streamen', whereToWatch: 'Waar te zien',
-    filmForever: 'Dit definitief verwijderen? Dit kan niet ongedaan worden gemaakt.', streamSource: 'Waar het te zien is:',
+    filmForever: 'Dit definitief verwijderen? Dit kan niet ongedaan worden gemaakt.', streamSource: 'Waar het te zien is:', scoreSource: 'Andere scores:',
+    anime: 'Anime', filter: 'Filter', clearFilter: 'Filters wissen', turnOrder: 'Volgorde omdraaien', kind: 'Soort', genre: 'Genre', service: 'Te zien op', longest: 'Duur', all: 'Alles', anyService: 'Elke dienst', upTo: n => `Tot ${n} min`,
+    order_recent: 'Nieuwste', order_title: 'Naam', order_year: 'Jaar', order_length: 'Duur', order_mine: 'Jouw cijfer', order_rt: 'Rotten Tomatoes', order_imdb: 'IMDb', order_meta: 'Metacritic', order_tmdb: 'TMDB-score',
+    noMatch: 'Niets past bij deze filters.', perEpisode: n => `${n} min per aflevering`, inTotal: h => `${h} uur in totaal`,
   },
 };
 
 let app, t; // { t, lang, say, syncSoon } from app.js
 let tab = 'want';
+let order = localStorage.getItem('film-order') || 'recent', turned = localStorage.getItem('film-turned') === 'yes';
+const ANY = { sort: '', genre: '', service: '', longest: '' };
+let filter = { ...ANY };
 let infos = {}; // `movie/11` → details from TMDB and when they were fetched (`at`)
 let queue = Promise.resolve();
 
@@ -40,10 +49,17 @@ const el = (tag, props = {}, ...children) => {
   return e;
 };
 
-const rows = () => [...store.films.values()].filter(r => !r.purged).map(row => ({ row, id: row.id, film: readFilm(row.body) }));
+const rows = () => [...store.films.values()].filter(r => !r.purged).map(row => { const film = readFilm(row.body); return { row, id: row.id, film, info: infoOf(film) }; });
 const infoOf = film => infos[keyOf(film)];
 const starsOf = n => '★'.repeat(n) + '☆'.repeat(5 - n);
-const factsOf = (film, info) => [t(film.type === 'tv' ? 'series' : 'film'), film.year, info?.minutes && t('minutes')(info.minutes), info?.seasons?.length && t('seasons')(info.seasons.length)].filter(Boolean).join(' · ');
+const KIND = { movie: 'film', tv: 'series', anime: 'anime' };
+const factsOf = (film, info) => [t(KIND[sortOf(film, info)]), film.year, info?.minutes && t(film.type === 'tv' ? 'perEpisode' : 'minutes')(info.minutes), info?.seasons?.length && t('seasons')(info.seasons.length)].filter(Boolean).join(' · ');
+const nameOf = genre => genre[app.lang() === 'nl' ? 2 : 1];
+const genresOf = info => (info?.genres || []).map(nameOf).join(', ');
+const scoresOf = info => {
+  const number = n => n.toLocaleString(app.lang() === 'nl' ? 'nl-NL' : 'en-GB', { minimumFractionDigits: 1 }), { rt, imdb, meta } = info?.scores || {};
+  return [rt != null && `Rotten Tomatoes ${rt}%`, imdb != null && `IMDb ${number(imdb)}`, meta != null && `Metacritic ${meta}`, info?.score != null && `TMDB ${number(info.score)}`].filter(Boolean).join(' · ');
+};
 const overviewOf = info => info?.overview?.[app.lang()] || info?.overview?.en || '';
 const whereOf = info => !info || info.missing ? '' : info.stream.length ? t('streams')(info.stream.join(', ')) : info.rent.length ? t('rents')(info.rent.join(', ')) : t('nowhere');
 
@@ -78,8 +94,8 @@ function poster(path, small) {
 // ---------- Drawing ----------
 const cards = new Map(); // id → the card as last drawn, and what it was drawn from
 
-function card({ row, id, film }) {
-  const info = infoOf(film), key = JSON.stringify([row.body, row.deleted, info, app.lang()]), old = cards.get(id);
+function card({ row, id, film, info }) {
+  const key = JSON.stringify([row.body, row.deleted, info, app.lang()]), old = cards.get(id);
   if (old?.key === key) return old.item;
   const where = film.status === 'watched' ? '' : whereOf(info), waiting = isWaiting(film, info);
   const busy = film.type === 'tv' && film.status === 'watching';
@@ -87,6 +103,8 @@ function card({ row, id, film }) {
     el('span', { className: 'wish-text' },
       el('b', { textContent: film.title }),
       el('small', { textContent: factsOf(film, info) }),
+      genresOf(info) && el('small', { textContent: genresOf(info) }),
+      scoresOf(info) && el('small', { className: 'film-scores', textContent: scoresOf(info) }),
       film.rating > 0 && el('span', { className: 'film-stars', textContent: starsOf(film.rating), ariaLabel: t('stars')(film.rating), role: 'img' }),
       busy && el('small', { className: 'good', textContent: waiting ? t('upToDate')(film.season) : t('at')(film.season || 1, film.episode || 1, episodesOf(film, info)) }),
       where && el('small', { textContent: where }),
@@ -115,9 +133,11 @@ function card({ row, id, film }) {
 export function draw() {
   if (document.body.dataset.tab !== 'films') return;
   const all = rows(), inTab = (w, name) => name === 'trash' ? w.row.deleted : !w.row.deleted && w.film.status === name;
-  const found = all.filter(w => inTab(w, tab));
-  found.sort({ trash: (a, b) => b.row.deleted - a.row.deleted, watched: (a, b) => b.film.watched - a.film.watched, watching: (a, b) => b.row.updated - a.row.updated }[tab]
-    || ((a, b) => b.row.created - a.row.created));
+  const here = all.filter(w => inTab(w, tab)), filtered = tab !== 'trash' && Object.values(filter).some(Boolean);
+  const found = filtered ? here.filter(w => matches(w, filter)) : here;
+  if (tab === 'trash') found.sort((a, b) => b.row.deleted - a.row.deleted);
+  else sortFilms(found, order, turned);
+  drawChoices(here, found.length);
   for (const b of document.querySelectorAll('[data-films]')) {
     const name = b.dataset.films, n = all.filter(w => inTab(w, name)).length;
     b.setAttribute('aria-pressed', name === tab);
@@ -127,20 +147,60 @@ export function draw() {
   if (items.length !== ul.children.length || items.some((x, i) => x !== ul.children[i])) ul.replaceChildren(...items);
   for (const id of cards.keys()) if (!store.films.has(id)) cards.delete(id);
   $('film-empty').hidden = found.length > 0;
-  $('film-empty').textContent = t({ want: 'emptyWant', watching: 'emptyWatching', watched: 'emptyWatched', trash: 'emptyTrash' }[tab]);
+  $('film-empty').textContent = here.length ? t('noMatch') : t({ want: 'emptyWant', watching: 'emptyWatching', watched: 'emptyWatched', trash: 'emptyTrash' }[tab]);
 }
 
+// The choices are what's in this list, with how many there are of each.
+function drawChoices(here, left) {
+  $('film-tools').hidden = tab === 'trash';
+  const chosen = Object.values(filter).filter(Boolean).length;
+  $('film-filter').textContent = t('filter') + (chosen ? ` (${chosen})` : '');
+  $('film-filter').setAttribute('aria-expanded', !$('film-filters').hidden);
+  $('film-order').value = order;
+  $('film-turn').textContent = ORDERS[order].down !== turned ? '↓' : '↑';
+  $('film-count').textContent = chosen ? `${left} / ${here.length}` : '';
+  $('film-clear').hidden = !chosen;
+  if (tab === 'trash') $('film-filters').hidden = true;
+  if ($('film-filters').hidden) return;
+  const count = pairs => { // [value, label] of every film → options, most common first
+    const found = new Map();
+    for (const [value, label] of pairs) found.set(String(value), [label, (found.get(String(value))?.[1] || 0) + 1]);
+    return [...found].sort((a, b) => b[1][1] - a[1][1] || a[1][0].localeCompare(b[1][0])).map(([value, [label, n]]) => [value, `${label} (${n})`]);
+  };
+  const fill = (name, options) => {
+    // A choice that isn't in this list stays visible, or it's unclear why the list is empty.
+    if (filter[name] && !options.some(([value]) => value === filter[name])) options.push([filter[name], labels.get(name + filter[name]) || filter[name]]);
+    for (const [value, label] of options) labels.set(name + value, label.replace(/ \(\d+\)$/, '') + ' (0)');
+    const box = $('film-by-' + name), key = JSON.stringify([options, app.lang()]);
+    if (box.dataset.key !== key) {
+      box.dataset.key = key;
+      box.replaceChildren(el('option', { value: '', textContent: t('all') }), ...options.map(([value, textContent]) => el('option', { value, textContent })));
+    }
+    box.value = filter[name];
+  };
+  fill('sort', count(here.map(w => [sortOf(w.film, w.info), t(KIND[sortOf(w.film, w.info)])])));
+  fill('genre', count(here.flatMap(w => (w.info?.genres || []).map(g => [g[0], nameOf(g)]))));
+  const services = count(here.flatMap(w => (w.info?.stream || []).map(s => [s, s])));
+  fill('service', services.length ? [['*', t('anyService')], ...services] : []);
+  fill('longest', [30, 60, 90, 120, 150].map(n => [String(n), t('upTo')(n)]));
+}
+const labels = new Map(); // what was last shown for a choice
+
 // ---------- Details from TMDB ----------
-let refreshing = false;
+let refreshing = false, askedScores = 0;
 /** Fetches details that are missing or old. Without a key or connection, what's here stays. */
 export async function refreshAll() {
   if (refreshing || !navigator.onLine || document.body.dataset.tab !== 'films') return;
   refreshing = true;
   const jobs = [...new Map(rows().filter(w => !w.row.deleted && w.film.tmdb && isStale(w.film, infoOf(w.film))).map(w => [keyOf(w.film), w.film])).values()];
+  // Without scores from elsewhere (no key, or no answer then): ask for one, and if it has them now, for all.
+  const bare = rows().filter(w => !w.row.deleted && w.info?.scores === null && !jobs.some(f => keyOf(f) === keyOf(w.film))).map(w => w.film);
+  if (bare.length && Date.now() - askedScores > 60_000) { askedScores = Date.now(); jobs.push(bare.shift()); }
   const work = async () => {
     for (let film; (film = jobs.shift());) {
       try {
         infos[keyOf(film)] = { ...await store.filmDetails(film.type, film.tmdb) || { missing: true, stream: [], rent: [], seasons: [] }, at: Date.now() };
+        if (infos[keyOf(film)].scores) jobs.push(...bare.splice(0));
         await store.setMeta('films', infos);
         draw();
       } catch (e) { jobs.length = 0; console.warn(e); } // no key, offline or signed out: no use going on
@@ -237,7 +297,8 @@ function edit(id) {
   const film = readFilm(row.body), info = infoOf(film);
   editing = id;
   $('film-heading').textContent = film.title;
-  $('film-facts').textContent = factsOf(film, info);
+  const hours = film.type === 'tv' && Math.round(lengthOf(film, info) / 60);
+  $('film-facts').textContent = [factsOf(film, info), hours > 0 && t('inTotal')(hours), genresOf(info), scoresOf(info)].filter(Boolean).join('\n');
   $('film-poster').replaceChildren(poster(info?.poster));
   $('film-poster').hidden = !info?.poster;
   $('film-about').textContent = overviewOf(info);
@@ -289,6 +350,14 @@ export async function setup(tools) {
   t = tools.t;
   for (const b of document.querySelectorAll('[data-films]')) b.onclick = () => { tab = b.dataset.films; draw(); $('film-list').scrollTop = 0; };
   $('new-film').onclick = () => openSearch();
+  const redraw = () => { draw(); $('film-list').scrollTop = 0; };
+  $('film-filter').onclick = () => { $('film-filters').hidden = !$('film-filters').hidden; draw(); };
+  for (const name of Object.keys(ANY)) $('film-by-' + name).onchange = e => { filter[name] = e.target.value; redraw(); };
+  $('film-clear').onclick = () => { filter = { ...ANY }; redraw(); };
+  const keepOrder = () => { localStorage.setItem('film-order', order); localStorage.setItem('film-turned', turned ? 'yes' : ''); redraw(); };
+  if (!ORDERS[order]) order = 'recent';
+  $('film-order').onchange = e => { order = e.target.value; turned = false; keepOrder(); };
+  $('film-turn').onclick = () => { turned = !turned; keepOrder(); };
   $('film-query').oninput = () => { clearTimeout(searchTimer); turn++; searchTimer = setTimeout(search, 400); };
   $('film-search-form').onsubmit = e => { e.preventDefault(); search(); };
   $('film-plain').onclick = addPlain;

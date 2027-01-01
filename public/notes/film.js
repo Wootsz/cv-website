@@ -48,4 +48,43 @@ const DAY = 864e5;
 /** TMDB allows keeping its data for 6 months; this stays safely below that. */
 export const KEEP = 170 * DAY;
 /** Where something streams changes often, but matters less once you've seen it. */
-export const isStale = (film, info, now = Date.now()) => !info || now - info.at > (film.status === 'watched' ? 60 : 7) * DAY;
+export const isStale = (film, info, now = Date.now()) => !info || (!info.missing && !info.genres) || now - info.at > (film.status === 'watched' ? 60 : 7) * DAY;
+
+// ---------- Sorting and filtering ----------
+/** movie | tv | anime */
+export const sortOf = (film, info) => info?.anime ? 'anime' : film.type;
+/** In minutes; for a series all episodes together. */
+export function lengthOf(film, info) {
+  if (!info?.minutes) return null;
+  return film.type === 'tv' ? info.minutes * info.seasons.reduce((sum, s) => sum + s.count, 0) || null : info.minutes;
+}
+
+// What to sort by, and whether that starts with the highest. `w`: { row, film, info }.
+export const ORDERS = {
+  recent: { down: true, of: w => w.film.status === 'watched' ? w.film.watched : w.film.status === 'watching' ? w.row.updated : w.row.created },
+  title: { down: false, of: w => w.film.title.replace(/^(the|an?|de|het|een)\s+/i, '') },
+  year: { down: true, of: w => w.film.year },
+  length: { down: false, of: w => lengthOf(w.film, w.info) },
+  mine: { down: true, of: w => w.film.rating || null },
+  rt: { down: true, of: w => w.info?.scores?.rt },
+  imdb: { down: true, of: w => w.info?.scores?.imdb },
+  meta: { down: true, of: w => w.info?.scores?.meta },
+  tmdb: { down: true, of: w => w.info?.score },
+};
+
+/** Sorts in place. What isn't known comes last, whichever way round. */
+export function sortFilms(list, order, turned = false) {
+  const { down, of } = ORDERS[order] || ORDERS.recent, sign = down !== turned ? -1 : 1;
+  return list.sort((a, b) => {
+    const x = of(a), y = of(b);
+    if (x == null || y == null) return (x == null) - (y == null) || b.row.created - a.row.created;
+    return sign * (typeof x === 'string' ? x.localeCompare(y, undefined, { numeric: true }) : x - y) || b.row.created - a.row.created;
+  });
+}
+
+/** filter: { sort, genre, service, longest }, each '' for anything. `longest` is for films, or one episode. */
+export const matches = ({ film, info }, { sort, genre, service, longest }) =>
+  (!sort || sortOf(film, info) === sort)
+  && (!genre || !!info?.genres?.some(g => g[0] === Number(genre)))
+  && (!service || (service === '*' ? !!info?.stream?.length : !!info?.stream?.includes(service)))
+  && (!longest || (!!info?.minutes && info.minutes <= Number(longest)));

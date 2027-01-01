@@ -142,7 +142,9 @@ Searching needs a free TMDB key. Without one, titles can still be added by hand.
 2. Run `npx wrangler secret put TMDB_TOKEN` in this folder and paste the **API Read Access Token** (the long one) when it asks. Never put it in a file that goes to GitHub.
 3. To search locally too, add `TMDB_TOKEN=...` to `.dev.vars`, which stays out of Git.
 
-The notice below the list is required by TMDB; the streaming data comes from JustWatch and must be credited as well.
+Scores from Rotten Tomatoes (critics only), IMDb and Metacritic come from [OMDb](https://www.omdbapi.com/) and need a second free key: request it at omdbapi.com/apikey.aspx and run `npx wrangler secret put OMDB_KEY`. Rotten Tomatoes' audience score has no source that allows automatic use. Anime means: animation with Japanese as its original language.
+
+The notice and logo below the list are required by TMDB; the streaming data comes from JustWatch and must be credited as well.
 
 ### Android app and widget
 One app: it opens the website full screen (a Trusted Web Activity in Chrome) and has the home screen widget.

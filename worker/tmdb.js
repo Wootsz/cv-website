@@ -1,6 +1,7 @@
 // Films and series from TMDB (themoviedb.org). Needs the secret TMDB_TOKEN, which
 // stays here: the browser only ever talks to this Worker. Nothing is stored on the
 // server; each device keeps a copy of at most 6 months, as TMDB's terms ask.
+// With the secret OMDB_KEY, omdbapi.com adds the scores TMDB doesn't have.
 const API = 'https://api.themoviedb.org/3/';
 const COUNTRY = 'NL';
 
@@ -32,20 +33,56 @@ export async function searchFilms(env, query, lang) {
   }));
 }
 
+// Series have combined genres; split up, a filter finds films and series alike.
+const SPLIT = {
+  10759: [[28, 'Action', 'Actie'], [12, 'Adventure', 'Avontuur']],
+  10765: [[878, 'Science Fiction', 'Sciencefiction'], [14, 'Fantasy', 'Fantasy']],
+  10768: [[10752, 'War', 'Oorlog']],
+};
+const genresOf = (en, nl) => (en.genres || []).flatMap(g => SPLIT[g.id] || [[g.id, g.name, nl?.genres?.find(x => x.id === g.id)?.name || g.name]]);
+
+/** Critics at Rotten Tomatoes and Metacritic, and IMDb's visitors. Null without a key or answer. */
+async function otherScores(env, imdb) {
+  if (!env.OMDB_KEY) return null;
+  if (!/^tt\d{5,12}$/.test(imdb || '')) return {};
+  try {
+    const res = await fetch(`https://www.omdbapi.com/?${new URLSearchParams({ i: imdb, apikey: env.OMDB_KEY.trim() })}`, { signal: AbortSignal.timeout(8000) });
+    const found = await res.json();
+    if (found.Response !== 'True') {
+      if (/not found|incorrect imdb/i.test(found.Error)) return {};
+      throw new Error(`${res.status} ${found.Error}`);
+    }
+    const number = text => { const n = parseFloat(text); return Number.isFinite(n) ? n : null; };
+    return {
+      rt: number((found.Ratings || []).find(r => r.Source === 'Rotten Tomatoes')?.Value),
+      meta: number(found.Metascore), imdb: number(found.imdbRating),
+    };
+  } catch (e) {
+    console.warn(JSON.stringify({ message: 'OMDb request failed', error: e.message })); // the rest is still useful
+    return null;
+  }
+}
+
 /** Everything shown about one film or series, or null if TMDB no longer has it. */
 export async function filmDetails(env, type, id) {
   const [en, nl, where] = await Promise.all([
-    ask(env, `${type}/${id}`, { language: language('en') }),
+    ask(env, `${type}/${id}`, { language: language('en'), append_to_response: 'external_ids' }),
     ask(env, `${type}/${id}`, { language: language('nl') }),
     ask(env, `${type}/${id}/watch/providers`),
   ]);
   if (!en) return null;
   const here = where?.results?.[COUNTRY] || {};
   const names = (...kinds) => [...new Set(kinds.flatMap(k => here[k] || []).map(p => p.provider_name))];
+  const scores = await otherScores(env, en.imdb_id || en.external_ids?.imdb_id);
   return {
     overview: { en: en.overview || '', nl: nl?.overview || '' },
     poster: nl?.poster_path || en.poster_path || null,
-    minutes: en.runtime || null,
+    // For a series: of one episode.
+    minutes: en.runtime || en.episode_run_time?.[0] || en.last_episode_to_air?.runtime || null,
+    genres: genresOf(en, nl),
+    anime: en.original_language === 'ja' && !!en.genres?.some(g => g.id === 16),
+    score: en.vote_count > 0 ? Math.round(en.vote_average * 10) / 10 : null, // TMDB's visitors, out of 10
+    scores,
     // Season 0 holds the extras.
     seasons: (en.seasons || []).filter(s => s.season_number > 0 && s.episode_count > 0).map(s => ({ n: s.season_number, count: s.episode_count })),
     ended: ['Ended', 'Canceled'].includes(en.status),
