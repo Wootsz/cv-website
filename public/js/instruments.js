@@ -5,7 +5,8 @@
 //
 // To add one: copy a line in KINDS. id: { c: category, n: [English, Dutch],
 // w, h: size, d: (w, h) => drawing }. Optional: inside (name is drawn in the
-// middle), size (the visitor can change the size), noside (no player side).
+// middle), size (the visitor can change the size), noside (no player side),
+// inch (sizes of one thing: listed together), hidden (only in older setups).
 // Never rename an id: saved setups and shared links use it.
 //
 // Sizes of the big instruments are the makers' own footprints (Yamaha YM-5100A,
@@ -69,7 +70,7 @@ window.PERC = (function () {
     c: 'timpani', n: ['Timpani ' + inch + '″', 'Pauk ' + inch + '″'], inch, tag: inch + '″', w, h, inside: true, d: () => timpano(cm, w, h)
   });
   const RED = '#7a2e22';
-  const tom = (inch, r) => ({ c: 'toms', n: ['Tom ' + inch + '″', 'Tom ' + inch + '″'], tag: inch + '″', w: r * 2 + 4, h: r * 2 + 4, inside: true, d: () => tripod(r + 1) + drum(0, 0, r, RED) });
+  const tom = (inch, r) => ({ c: 'toms', n: ['Tom ' + inch + '″', 'Tom ' + inch + '″'], inch, hidden: inch !== 12, tag: inch + '″', w: r * 2 + 4, h: r * 2 + 4, inside: true, d: () => tripod(r + 1) + drum(0, 0, r, RED) });
   // Rubber pads in two rows, laid out like a keyboard from C to C.
   const kat = naturals => (w, h) => {
     const step = (w - 22) / naturals, x = i => (w - 22) / 2 - 7 - (i + .5) * step;
@@ -139,11 +140,12 @@ window.PERC = (function () {
     djembe: { c: 'drums', n: ['Djembe', 'Djembé'], w: 36, h: 36, d: () => drum(0, 0, 18, WOOD2) },
     cajon: { c: 'drums', n: ['Cajón', 'Cajón'], w: 32, h: 32, d: (w, h) => rect(-w / 2, -h / 2, w, h, WOOD, 2, WOOD2, 1.2) + line(-15, 13, 15, 13, WOOD2, 1.5) + circ(0, -8, 4, WOOD2) },
 
-    toms2: { c: 'toms', n: ['2 toms', '2 toms'], w: 72, h: 40, d: () => line(-15, 0, 15, 0) + drum(17, 0, 19, '#7a2e22') + drum(-19, 0, 16.5, '#7a2e22') },
-    toms3: { c: 'toms', n: ['3 toms in a row', '3 toms op een rij'], w: 112, h: 46, d: () => line(-36, 2, 34, 2) + drum(34, -2, 20, RED) + drum(-5, 3, 17, RED) + drum(-39, -1, 15, RED) },
-    toms4: { c: 'toms', n: ['4 concert toms in a row', '4 concerttoms op een rij'], w: 142, h: 48, d: () => line(-50, 3, 50, 3) + drum(50, -3, 21, '#7a2e22') + drum(11, 3, 18.5, '#7a2e22') + drum(-24, 3, 16.5, '#7a2e22') + drum(-56, -3, 15, '#7a2e22') },
-    toms6: { c: 'toms', n: ['6 toms in two rows', '6 toms in twee rijen'], w: 118, h: 84, d: () => line(-36, -21, 36, -21) + line(-28, 20, 28, 20) + drum(36, -20, 20, RED) + drum(-3, -22, 17.5, RED) + drum(-38, -22, 15.5, RED) + drum(31, 21, 15, RED) + drum(1, 20, 13, RED) + drum(-26, 20, 12, RED) },
-    tom8: tom(8, 10), tom10: tom(10, 13), tom12: tom(12, 15), tom13: tom(13, 16.5), tom14: tom(14, 18), tom16: tom(16, 20),
+    toms2: { c: 'toms', hidden: true, n: ['2 toms', '2 toms'], w: 72, h: 40, d: () => line(-15, 0, 15, 0) + drum(17, 0, 19, '#7a2e22') + drum(-19, 0, 16.5, '#7a2e22') },
+    toms3: { c: 'toms', hidden: true, n: ['3 toms in a row', '3 toms op een rij'], w: 112, h: 46, d: () => line(-36, 2, 34, 2) + drum(34, -2, 20, RED) + drum(-5, 3, 17, RED) + drum(-39, -1, 15, RED) },
+    toms4: { c: 'toms', hidden: true, n: ['4 concert toms in a row', '4 concerttoms op een rij'], w: 142, h: 48, d: () => line(-50, 3, 50, 3) + drum(50, -3, 21, '#7a2e22') + drum(11, 3, 18.5, '#7a2e22') + drum(-24, 3, 16.5, '#7a2e22') + drum(-56, -3, 15, '#7a2e22') },
+    toms6: { c: 'toms', hidden: true, n: ['6 toms in two rows', '6 toms in twee rijen'], w: 118, h: 84, d: () => line(-36, -21, 36, -21) + line(-28, 20, 28, 20) + drum(36, -20, 20, RED) + drum(-3, -22, 17.5, RED) + drum(-38, -22, 15.5, RED) + drum(31, 21, 15, RED) + drum(1, 20, 13, RED) + drum(-26, 20, 12, RED) },
+    // One tom in the list; its size is changed on the stage.
+    tom6: tom(6, 7.5), tom8: tom(8, 10), tom10: tom(10, 13), tom12: { ...tom(12, 15), menu: ['Tom', 'Tom'] }, tom13: tom(13, 16.5), tom14: tom(14, 18), tom15: tom(15, 19), tom16: tom(16, 20), tom18: tom(18, 23),
     rototoms: { c: 'toms', n: ['Rototoms', 'Rototoms'], w: 84, h: 32, d: w => rect(-w / 2, -2, w, 4, STAND, 2) + [[25, 15], [-4, 12.5], [-29, 10]].map(([x, r]) => circ(x, 0, r, STEEL, DARK, 1) + circ(x, 0, r * .84, SKIN, '#c9c1b0', .8)).join('') },
     octobans: { c: 'toms', n: ['Octobans', 'Octobans'], w: 76, h: 38, d: () => line(-26, 0, 30, 0) + range(8).map(i => drum(28.5 - (i % 4) * 17 - (i > 3 ? 7 : 0), i > 3 ? 9 : -9, 7.5, '#2c2a29')).join('') },
 
@@ -235,17 +237,11 @@ window.PERC = (function () {
     return list.map(([k, x, y]) => ({ k, x, y, r: Math.round(Math.atan2(-x, y + 95) * 180 / Math.PI) }));
   }
   const four = side => arc([['timp32', 130, -25], ['timp29', 47, 25], ['timp26', -43, 25], ['timp23', -121, -20]].map(t => [t[0], t[1] * side, t[2]]));
-  // The same for toms, closer to the player. 1: low on the left, -1: on the right.
-  const curve = (list, r, side) => list.map(([k, a]) => ({ k, x: side * r * Math.sin(a * Math.PI / 180), y: r * Math.cos(a * Math.PI / 180), r: -side * a }));
-  const TOMS4 = [['tom16', 56], ['tom14', 18], ['tom12', -17], ['tom10', -47]];
-  const TOMS6 = [['tom16', 72], ['tom14', 41], ['tom13', 13], ['tom12', -13], ['tom10', -37], ['tom8', -58]];
   const SETS = {
     timpL: { c: 'timpani', n: ['Set of 4, low on the left', 'Set van 4, laag links'], items: four(1) },
     timpR: { c: 'timpani', n: ['Set of 4, low on the right', 'Set van 4, laag rechts'], items: four(-1) },
-    tomsL: { c: 'toms', n: ['4 loose toms, low on the left', '4 losse toms, laag links'], items: curve(TOMS4, 68, 1) },
-    tomsR: { c: 'toms', n: ['4 loose toms, low on the right', '4 losse toms, laag rechts'], items: curve(TOMS4, 68, -1) },
-    toms6L: { c: 'toms', n: ['6 loose toms, low on the left', '6 losse toms, laag links'], items: curve(TOMS6, 82, 1) },
-    toms6R: { c: 'toms', n: ['6 loose toms, low on the right', '6 losse toms, laag rechts'], items: curve(TOMS6, 82, -1) }
+    // Opens the window to put a tom setup together; this is where it starts.
+    tomsetup: { c: 'toms', n: ['Tom setup…', 'Tomopstelling…'], build: true, items: [['tom16', 60], ['tom14', 18], ['tom12', -19], ['tom10', -51]].map(([k, x]) => ({ k, x, y: 0, r: 0 })) }
   };
 
   // ---------- Templates ----------
@@ -256,7 +252,7 @@ window.PERC = (function () {
     empty: { n: ['Empty stage', 'Leeg podium'], w: 1000, h: 600, i: [] },
     group: {
       n: ['Percussion group', 'Slagwerkgroep'], w: 1000, h: 700, i: [
-        ...put('timpL', 190, 150, 5), ['bassdrum', 410, 120, 0, { p: 6 }], ['tamtam', 500, 75, 0, { p: 6 }], ['drumkit', 655, 130, 0, { p: 7 }], ['toms4', 850, 100, 0, { p: 8 }], ['snare', 775, 180, 0, { p: 8 }], ['suspended', 930, 175, 0, { p: 8 }],
+        ...put('timpL', 190, 150, 5), ['bassdrum', 410, 120, 0, { p: 6 }], ['tamtam', 500, 75, 0, { p: 6 }], ['drumkit', 655, 130, 0, { p: 7 }], ...put('tomsetup', 850, 100, 8), ['snare', 775, 180, 0, { p: 8 }], ['suspended', 930, 175, 0, { p: 8 }],
         ['xylophone', 120, 345, -15, { p: 1 }], ['glockenspiel', 255, 330, 0, { p: 1 }], ['vibraphone', 880, 345, 15, { p: 4 }], ['chimes', 735, 320, 0, { p: 4 }],
         ['marimba5', 330, 500, -8, { p: 2 }], ['marimba43', 680, 500, 8, { p: 3 }],
         ['conductor', 500, 640, 0, {}]
@@ -289,7 +285,7 @@ window.PERC = (function () {
     },
     wind: {
       n: ['Wind band', 'Harmonieorkest'], w: 1400, h: 1000, i: [
-        ...put('timpL', 190, 150, 1), ['bassdrum', 420, 120, 0, { p: 2 }], ['crash', 490, 95, 0, { p: 2 }], ['tamtam', 600, 75, 0, { p: 2 }], ['snare', 720, 70, 0, { p: 3 }], ['suspended', 720, 170, 0, { p: 3 }], ['toms4', 865, 100, 0, { p: 3 }],
+        ...put('timpL', 190, 150, 1), ['bassdrum', 420, 120, 0, { p: 2 }], ['crash', 490, 95, 0, { p: 2 }], ['tamtam', 600, 75, 0, { p: 2 }], ['snare', 720, 70, 0, { p: 3 }], ['suspended', 720, 170, 0, { p: 3 }], ...put('tomsetup', 865, 100, 3),
         ['chimes', 1000, 90, 0, { p: 4 }], ['glockenspiel', 1100, 90, 0, { p: 4 }], ['xylophone', 1225, 90, 0, { p: 4 }], ['vibraphone', 1290, 205, 25, { p: 5 }], ['traptable', 1100, 175, 0, { p: 4 }],
         sec(700, 320, 640, 95, 'Trombones, euphoniums, basses', 'Trombones, euphoniums, bassen'), sec(700, 445, 500, 95, 'Trumpets and horns', 'Trompetten en hoorns'), sec(700, 570, 500, 95, 'Flutes, oboes, bassoons', 'Fluiten, hobo’s, fagotten'),
         sec(250, 680, 480, 180, 'Clarinets', 'Klarinetten', -72), sec(1150, 680, 480, 180, 'Saxophones', 'Saxofoons', 72), ['conductor', 700, 890, 0, {}]

@@ -16,12 +16,12 @@
   <link rel="stylesheet" href="/css/styles.css?v=3">
   <link rel="stylesheet" href="/css/themes.css?v=3">
   <link rel="stylesheet" href="/css/toys.css">
-  <link rel="stylesheet" href="/css/planner.css?v=3">
+  <link rel="stylesheet" href="/css/planner.css?v=4">
   <script src="/js/site.js?v=2" defer></script>
   <script src="/js/themes.js?v=2" defer></script>
   <script src="/js/toys.js" defer></script>
-  <script src="/js/instruments.js?v=3" defer></script>
-  <script src="/js/planner.js?v=3" defer></script>
+  <script src="/js/instruments.js?v=4" defer></script>
+  <script src="/js/planner.js?v=4" defer></script>
 </head>
 <body>
   <a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="nl">Naar inhoud</span></a>
@@ -105,6 +105,7 @@
         <li><span lang="en">Click an instrument to select it, then drag the round handle to turn it. The small arrow shows where the player stands. Right-click it for its player, duplicate, layer (bring to front, send to back) and remove.</span><span lang="nl">Klik op een instrument om het te selecteren en sleep aan het ronde handvat om het te draaien. Het pijltje laat zien waar de speler staat. Klik er met rechts op voor speler, dupliceren, laag (naar voorgrond, naar achtergrond) en weghalen.</span></li>
         <li><span lang="en">To move several at once, drag a box around them, hold Shift while clicking, or use “Select several”.</span><span lang="nl">Meer tegelijk verplaatsen? Sleep er een kader omheen, klik met Shift ingedrukt, of gebruik “Meerdere kiezen”.</span></li>
         <li><span lang="en">Sections: drop instruments in a section, or select them and choose “Put in a section”. Moving or turning the section takes everything in it along. Drag its square handles to resize it.</span><span lang="nl">Secties: leg instrumenten in een sectie, of selecteer ze en kies “In een sectie zetten”. Verplaats of draai je de sectie, dan gaat alles erin mee. Sleep aan de vierkante blokjes om de sectie groter of kleiner te maken.</span></li>
+        <li><span lang="en">Toms: click a tom on the stage to change its size in inches. “Tom setup…” puts several together in a row, an arc or a block. To change one later, right-click it and choose “Edit toms…”.</span><span lang="nl">Toms: klik op een tom op het podium om de maat in inches te veranderen. Met “Tomopstelling…” zet je er meer bij elkaar: op een rij, in een boog of in een blok. Later aanpassen? Klik er met rechts op en kies “Toms aanpassen…”.</span></li>
         <li><span lang="en">Stage size: drag the grey handles on the right, at the front or in the corner, or type the width and depth.</span><span lang="nl">Podium groter of kleiner: sleep aan de grijze handvatten rechts, vooraan of in de hoek, of typ de breedte en diepte.</span></li>
         <li><span lang="en">Keyboard: arrow keys move, R turns (Shift+R the other way), Ctrl+D duplicates, ] brings to front, [ sends to back, Delete removes, Ctrl+Z undoes.</span><span lang="nl">Toetsenbord: pijltjes verplaatsen, R draait (Shift+R de andere kant op), Ctrl+D dupliceert, ] zet naar voorgrond, [ naar achtergrond, Delete verwijdert, Ctrl+Z maakt ongedaan.</span></li>
         <li><span lang="en">Your setups are saved in this browser only. “Copy link” puts the whole setup, including names, in the link: anyone who opens it gets their own copy.</span><span lang="nl">Je opstellingen worden alleen in deze browser bewaard. “Link kopiëren” zet de hele opstelling, met namen, in de link: wie die opent krijgt een eigen kopie.</span></li>
@@ -115,6 +116,25 @@
       <h2 id="templates-title"><span lang="en">Start with</span><span lang="nl">Begin met</span></h2>
       <div id="templatelist"></div>
       <form method="dialog"><button><span lang="en">Cancel</span><span lang="nl">Annuleren</span></button></form>
+    </dialog>
+
+    <dialog id="builder" aria-labelledby="builder-title">
+      <h2 id="builder-title"></h2>
+      <div class="shapes" role="radiogroup" aria-labelledby="builder-title">
+        <label><input type="radio" name="shape" value="row"><svg viewBox="0 0 48 26" aria-hidden="true"><circle cx="7" cy="13" r="5"/><circle cx="18" cy="13" r="5"/><circle cx="30" cy="13" r="6"/><circle cx="42" cy="13" r="5.5"/></svg><span lang="en">Row</span><span lang="nl">Rij</span></label>
+        <label><input type="radio" name="shape" value="arc"><svg viewBox="0 0 48 26" aria-hidden="true"><circle cx="6" cy="7" r="5"/><circle cx="17" cy="16" r="5"/><circle cx="31" cy="16" r="6"/><circle cx="42" cy="7" r="5.5"/></svg><span lang="en">Arc</span><span lang="nl">Boog</span></label>
+        <label><input type="radio" name="shape" value="block"><svg viewBox="0 0 48 26" aria-hidden="true"><circle cx="18" cy="7" r="5"/><circle cx="30" cy="7" r="5"/><circle cx="18" cy="19" r="5"/><circle cx="30" cy="19" r="5"/></svg><span lang="en">Block</span><span lang="nl">Blok</span></label>
+      </div>
+      <div id="tompreview"></div>
+      <p class="tip"><span><span lang="en">Click a tom to change its size.</span><span lang="nl">Klik op een tom om de maat te veranderen.</span></span> <span id="tomsize"></span></p>
+      <div class="bar">
+        <button type="button" id="tomless" data-en="One tom less" data-nl="Een tom minder">−</button><b id="tomcount" role="status"></b><button type="button" id="tommore" data-en="One tom more" data-nl="Een tom meer">+</button>
+        <button type="button" id="tomturn"><span lang="en">Reverse order</span><span lang="nl">Volgorde omdraaien</span></button>
+        <label id="tomrows"><span lang="en">Rows</span><span lang="nl">Rijen</span> <select id="rows"><option>2</option><option>3</option><option>4</option></select></label>
+      </div>
+      <label><span lang="en">Space between</span><span lang="nl">Tussenruimte</span> <input id="gap" type="range" min="0" max="30"> <span id="gapout"></span></label>
+      <label><input id="together" type="checkbox"> <span lang="en">Keep together in a section, to move them as one</span><span lang="nl">Bij elkaar houden in een sectie, om ze samen te verplaatsen</span></label>
+      <form method="dialog"><button><span lang="en">Cancel</span><span lang="nl">Annuleren</span></button><button type="button" id="builder-ok"></button></form>
     </dialog>
   </main>
 

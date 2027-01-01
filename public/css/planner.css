@@ -17,14 +17,14 @@ html:is([data-theme="dark"], [data-theme="ocean"]) .planner {
 
 .bar { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
 .push { flex: 1; }
-.planner button, .planner select, .planner input:not([type="checkbox"]), #templates button {
+.planner button, .planner select, .planner input:not([type="checkbox"]), dialog button, #rows {
   font: inherit; color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: 7px; padding: .3rem .65rem; min-height: 2.1rem;
 }
-.planner button, #templates button { cursor: pointer; }
-.planner button:hover:not(:disabled), #templates button:hover { border-color: var(--accent); color: var(--accent); }
-.planner button:disabled { opacity: .4; cursor: default; }
+.planner button, dialog button { cursor: pointer; }
+.planner button:hover:not(:disabled), dialog button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.planner button:disabled, dialog button:disabled { opacity: .4; cursor: default; }
 .planner button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--paper); }
-.planner select option { background: var(--paper); color: var(--ink); }
+:is(.planner, dialog) select option { background: var(--paper); color: var(--ink); }
 .planner input[type="number"] { width: 4.6rem; padding-right: .2rem; }
 .planner label { display: inline-flex; align-items: center; gap: .35rem; color: var(--muted); }
 #setups { max-width: 14rem; }
@@ -61,10 +61,14 @@ html:is([data-theme="dark"], [data-theme="ocean"]) .planner {
 .planner .menu button { border-color: transparent; text-align: left; padding: .3rem .5rem; }
 .planner .menu button:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .planner .numbers button[data-p] { text-align: center; padding: 0; min-height: 0; height: 2rem; border-radius: 1rem; font-size: .8rem; font-weight: 700; }
-.planner .numbers button:not(.none) { color: #fff; background: var(--c); }
-.planner .numbers button:not(.none):hover { color: #fff; background: var(--c); filter: brightness(1.15); }
+.planner .numbers button[data-p]:not(.none) { color: #fff; background: var(--c); }
+.planner .numbers button[data-p]:not(.none):hover { color: #fff; background: var(--c); filter: brightness(1.15); }
 .planner .numbers button[aria-checked="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
 .planner .numbers .none { grid-column: 1 / -1; font-weight: 400; border-color: var(--rule); }
+.numbers.inches { grid-template-columns: repeat(5, 1fr); }
+.menu > div:only-child .numbers { border: 0; margin: 0; padding-bottom: .2rem; }
+.planner .numbers button[data-k] { text-align: center; padding: 0; min-height: 0; height: 2rem; border-color: var(--rule); }
+.planner .menu .numbers button[data-k][aria-checked="true"] { background: var(--accent); color: var(--paper); outline: 0; }
 .ghost { position: fixed; z-index: 50; pointer-events: none; opacity: .8; overflow: visible; }
 .status { min-height: 1.6em; margin: .4rem 0 0; color: var(--muted); }
 
@@ -85,16 +89,39 @@ html:is([data-theme="dark"], [data-theme="ocean"]) .planner {
 }
 .print-title { display: none; }
 
-#templates { border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: .95rem; padding: 1.25rem; width: min(24rem, 92vw); }
-#templates::backdrop { background: rgb(0 0 0 / .45); }
-#templates h2 { font-size: 1.05rem; margin: 0 0 .8rem; }
+#templates, #builder { border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: .95rem; padding: 1.25rem; width: min(24rem, 92vw); }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog h2 { font-size: 1.05rem; margin: 0 0 .8rem; }
 #templatelist { display: grid; gap: .45rem; margin-bottom: .9rem; }
 #templatelist button { text-align: left; }
+
+#builder { width: min(38rem, 94vw); box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+#builder > label { display: flex; align-items: center; gap: .5rem; margin-top: .7rem; }
+#builder form { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.1rem; }
+#builder #builder-ok { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+#builder #builder-ok:hover { filter: brightness(1.1); }
+#gap { flex: 1; max-width: 16rem; accent-color: var(--accent); }
+.shapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.shapes label { position: relative; display: grid; justify-items: center; gap: .2rem; padding: .45rem; border: 1px solid var(--rule); border-radius: 8px; cursor: pointer; }
+.shapes label:hover, .shapes label:has(:checked) { border-color: var(--accent); color: var(--accent); }
+.shapes label:has(:checked) { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.shapes label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.shapes input { position: absolute; opacity: 0; }
+.shapes svg { height: 1.7rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
+#tompreview { position: relative; height: min(17rem, 38vh); margin-top: .7rem; border: 1px solid var(--rule); border-radius: 10px; background: color-mix(in srgb, var(--ink) 7%, var(--paper)); overflow: hidden; }
+#tompreview svg { display: block; }
+#tompreview select { position: absolute; appearance: none; padding: 0; margin: 0; border: 0; border-radius: 50%; background: none; color: #2a2723; font: 600 1rem var(--sans); text-align: center; text-align-last: center; cursor: pointer; }
+#tompreview select:is(:hover, :focus-visible) { outline: 3px solid var(--accent); }
+#tompreview option { background: var(--paper); color: var(--ink); }
+.tip { display: flex; justify-content: space-between; gap: 1rem; margin: .4rem 0 .7rem; color: var(--muted); font-size: .88rem; }
+#tomcount { min-width: 4rem; text-align: center; }
+#tomrows { display: inline-flex; align-items: center; gap: .35rem; }
+#tomrows[hidden] { display: none; }
 
 /* Where the selection bar needs several lines it goes below the stage, so that
    the stage doesn't move under your finger when you select something. */
 /* One line on wide screens: what doesn't fit there is in the right-click menu. */
-@media (min-width: 88.01rem) { .selection:not(:has(#count)) :is([data-do="delAll"], [data-do="front"], [data-do="back"], [data-do="section"]) { display: none; } }
+@media (min-width: 88.01rem) { .selection:not(:has(#count)) :is([data-do="delAll"], [data-do="front"], [data-do="back"], [data-do="section"]), .selection:has([data-do="build"]) :is([data-do="front"], [data-do="back"]), .selection:has([data-do="build"]):has(#itemw) [data-do="dup"] { display: none; } }
 @media (max-width: 88rem) {
   .work { display: flex; flex-direction: column; }
   .selection { order: 1; flex-wrap: wrap; align-content: flex-start; white-space: normal; height: 5.4rem; }

@@ -18,7 +18,8 @@
       copied: 'Link copied. Anyone who opens it gets their own copy.', copyThis: 'Copy this link:', opened: 'The shared setup was added to your setups.', badLink: "This link doesn't contain a setup that can be read.",
       sure: n => 'Delete “' + n + '”? This can\'t be undone.', full: 'The stage is full: ' + MAX + ' is the maximum.', nosave: "Your browser doesn't allow saving, so changes are lost when you leave. Use “Copy link” to keep them.",
       noimage: "The image couldn't be made. Try printing instead.", nothing: 'No instrument found.', copyOf: n => n + ' (copy)',
-      section: 'Put in a section', delAll: 'Remove with contents', front: 'Bring to front', back: 'Send to back', resize: 'Drag to change the size of the stage'
+      section: 'Put in a section', delAll: 'Remove with contents', front: 'Bring to front', back: 'Send to back', resize: 'Drag to change the size of the stage',
+      inch: 'Size', build: 'Edit toms…', buildNew: 'Tom setup', buildOld: 'Edit tom setup', place: 'Add to stage', apply: 'Save changes', toms: n => n + (n === 1 ? ' tom' : ' toms'), nth: n => 'Size of tom ' + n, takeOut: 'Remove'
     },
     nl: {
       hint: 'Klik op een instrument om het te selecteren, of sleep er een naar het podium.', label: 'Naam', player: 'Speler', none: 'Geen', angle: 'Hoek', w: 'Breedte', h: 'Diepte',
@@ -27,7 +28,8 @@
       copied: 'Link gekopieerd. Wie hem opent krijgt een eigen kopie.', copyThis: 'Kopieer deze link:', opened: 'De gedeelde opstelling is toegevoegd aan je opstellingen.', badLink: 'In deze link staat geen leesbare opstelling.',
       sure: n => '“' + n + '” verwijderen? Dit kan niet ongedaan worden gemaakt.', full: 'Het podium is vol: ' + MAX + ' is het maximum.', nosave: 'Je browser staat opslaan niet toe, dus wijzigingen zijn weg als je de pagina verlaat. Gebruik “Link kopiëren” om ze te bewaren.',
       noimage: 'De afbeelding kon niet worden gemaakt. Probeer te printen.', nothing: 'Geen instrument gevonden.', copyOf: n => n + ' (kopie)',
-      section: 'In een sectie zetten', delAll: 'Weghalen met inhoud', front: 'Naar voorgrond', back: 'Naar achtergrond', resize: 'Sleep om het podium groter of kleiner te maken'
+      section: 'In een sectie zetten', delAll: 'Weghalen met inhoud', front: 'Naar voorgrond', back: 'Naar achtergrond', resize: 'Sleep om het podium groter of kleiner te maken',
+      inch: 'Maat', build: 'Toms aanpassen…', buildNew: 'Tomopstelling', buildOld: 'Tomopstelling aanpassen', place: 'Op het podium zetten', apply: 'Wijzigingen opslaan', toms: n => n + (n === 1 ? ' tom' : ' toms'), nth: n => 'Maat van tom ' + n, takeOut: 'Weghalen'
     }
   };
   const lang = () => document.documentElement.getAttribute('data-lang') === 'nl' ? 1 : 0;
@@ -130,6 +132,19 @@
       if (i.in === b.id ? !contains(b, i) : !i.in && contains(b, i)) rehome(i);
     });
   }
+
+  // ---------- Toms ----------
+  // Every size is a kind of its own, so changing the size changes the kind.
+  const TOMS = Object.keys(KINDS).filter(k => KINDS[k].c === 'toms' && KINDS[k].inch), isTom = i => TOMS.includes(i.k);
+  // The tom setup that the chosen things form: two or more toms, or all toms of a section.
+  function tomGroup() {
+    const its = family(chosen()), toms = its.filter(i => !isSection(i)), blocks = its.filter(isSection);
+    if (!toms.length || !toms.every(isTom) || blocks.length > 1) return null;
+    const home = toms.every(i => i.in === toms[0].in) && cur.items.find(b => b.id === toms[0].in), all = home ? cur.items.filter(i => i.in === home.id) : [];
+    if (home && all.every(isTom)) return { block: home, toms: all };
+    return toms.length > 1 && !blocks.length ? { toms } : null;
+  }
+  function setInch(k) { chosen().filter(isTom).forEach(i => { i.k = k; }); commit(); }
 
   // ---------- Drawing the stage ----------
   const PADX = 15, PADY = 45;
@@ -296,16 +311,18 @@
       (cur.items.some(i => ids.has(i.in)) ? `<button type="button" ${role} data-do="delAll">${T().delAll}</button>` : '');
   }
   const layerButtons = (role = '') => ['front', 'back'].map(a => `<button type="button" ${role} data-do="${a}">${T()[a]}</button>`).join('');
+  const buildButton = (role = '') => tomGroup() ? `<button type="button" ${role} data-do="build">${T().build}</button>` : '';
   let barKey = '';
   function drawBar() {
     const its = chosen(), t = T(), el = $('selection'), one = its.length === 1 ? its[0] : null;
-    const extra = sectionButtons(its), key = [lang(), its.length > 1 ? 'many' : one && one.id, extra].join();
+    const toms = its.length && its.every(isTom), extra = sectionButtons(its) + buildButton(), key = [!!toms, lang(), its.length > 1 ? 'many' : one && one.id, extra].join();
     if (key !== barKey) { // only rebuild when something else is selected, so typing isn't interrupted
       barKey = key;
       const opts = `<option value="">${t.none}</option>` + COLOURS.map((c, n) => `<option>${n + 1}</option>`).join('');
       el.innerHTML = !its.length ? `<span>${t.hint}</span>` :
         (one ? `<input id="label" type="text" maxlength="60" autocomplete="off" aria-label="${t.label}">` : '<b id="count"></b>') +
         `<label>${t.player} <select id="player"><option value="mixed" hidden>…</option>${opts}</select></label>` +
+        (toms ? `<label>${t.inch} <select id="inch"><option value="mixed" hidden>…</option>${TOMS.map(k => `<option value="${k}">${KINDS[k].tag}</option>`).join('')}</select></label>` : '') +
         `<button type="button" data-do="left" aria-label="${t.left}" title="${t.left}">⟲</button><button type="button" data-do="right" aria-label="${t.right}" title="${t.right}">⟳</button>` +
         (one ? `<label>${t.angle} <input id="angle" type="number" step="5"> °</label>` : '') +
         (one && KINDS[one.k].size ? `<label>${t.w} <input id="itemw" type="number" min="20" max="2000" step="10"> cm</label><label>${t.h} <input id="itemh" type="number" min="20" max="2000" step="10"> cm</label>` : '') +
@@ -317,16 +334,17 @@
       setValue($('angle'), one.r);
       if (KINDS[one.k].size) { setValue($('itemw'), size(one)[0]); setValue($('itemh'), size(one)[1]); }
     } else $('count').textContent = t.many(its.length);
+    if (toms) $('inch').value = its.every(i => i.k === its[0].k) ? its[0].k : 'mixed';
     $('player').value = its.every(i => i.p === its[0].p) ? its[0].p || '' : 'mixed';
   }
 
-  // "2× Snare drum", and all timpani as one entry: "Timpani (32″, 29″, 2× 26″)".
+  // "2× Snare drum", and all timpani (and toms) as one entry: "Timpani (32″, 29″, 2× 26″)".
   const count = its => {
-    const m = new Map(), timps = new Map(), T1 = CATEGORIES.timpani[lang()];
-    const more = (map, k) => map.set(k, (map.get(k) || 0) + 1), text = ([n, c]) => (c > 1 ? c + '× ' : '') + n;
-    its.forEach(i => { const n = KINDS[i.k].inch; if (n && !i.l) { more(timps, n); m.set(timps, 1); } else more(m, nameOf(i)); });
-    const inches = [...timps].sort((a, b) => b[0] - a[0]).map(([n, c]) => text([n + '″', c])).join(', ');
-    return [...m].map(e => e[0] === timps ? `${T1} (${inches})` : text(e));
+    const m = new Map(), more = (map, k) => map.set(k, (map.get(k) || 0) + 1), text = ([n, c]) => (c > 1 ? c + '× ' : '') + n;
+    const sizes = {}; // per category: inches => how many
+    its.forEach(i => { const { inch, c } = KINDS[i.k]; if (inch && !i.l) { more(sizes[c] = sizes[c] || new Map(), inch); m.set(sizes[c], c); } else more(m, nameOf(i)); });
+    const inches = map => [...map].sort((a, b) => b[0] - a[0]).map(([n, c]) => text([n + '″', c])).join(', ');
+    return [...m].map(e => e[0] instanceof Map ? `${CATEGORIES[e[1]][lang()]} (${inches(e[0])})` : text(e));
   };
   function drawLists() {
     const t = T(), el = $('players'), gear = cur.items.filter(i => !['player', 'conductor', 'block'].includes(i.k));
@@ -360,8 +378,8 @@
   function drawPalette() {
     const L = lang(), q = $('search').value.trim().toLowerCase(), entries = [...Object.entries(SETS), ...Object.entries(KINDS)];
     $('kinds').innerHTML = Object.entries(CATEGORIES).map(([c, n]) => {
-      const mine = entries.filter(([, k]) => k.c === c && (!q || (k.n.join(' ') + ' ' + n[L]).toLowerCase().includes(q)));
-      return mine.length ? `<div><h3>${n[L]}</h3><div class="group">${mine.map(([id, k]) => `<button type="button" class="kind" data-kind="${id}">${picture(id)}<span>${esc(k.n[L])}</span></button>`).join('')}</div></div>` : '';
+      const mine = entries.filter(([, k]) => k.c === c && !k.hidden && (!q || (k.n.join(' ') + ' ' + n[L]).toLowerCase().includes(q)));
+      return mine.length ? `<div><h3>${n[L]}</h3><div class="group">${mine.map(([id, k]) => `<button type="button" class="kind" data-kind="${id}">${picture(id)}<span>${esc((k.menu || k.n)[L])}</span></button>`).join('')}</div></div>` : '';
     }).join('') || `<p>${T().nothing}</p>`;
   }
   const parts = id => SETS[id] ? SETS[id].items : [{ k: id, x: 0, y: 0, r: 0 }];
@@ -372,6 +390,7 @@
 
   // ---------- Changing things ----------
   function add(id, x, y) {
+    if (SETS[id] && SETS[id].build) return openBuilder(null, x === undefined ? null : [x, y]);
     const its = parts(id).map(i => ({ ...i, id: uid(), ...(KINDS[i.k].size ? { w: KINDS[i.k].w, h: KINDS[i.k].h } : {}) }));
     if (cur.items.length + its.length > MAX) return say(T().full);
     const b = bounds(its), ox = (b[0] + b[2]) / 2, oy = (b[1] + b[3]) / 2, hx = (b[2] - b[0]) / 2, hy = (b[3] - b[1]) / 2;
@@ -457,6 +476,7 @@
     else if (what === 'del') remove(chosen());
     else if (what === 'delAll') remove(family(chosen()));
     else if (what === 'section') makeSection();
+    else if (what === 'build') openBuilder(tomGroup());
     else if (what === 'front' || what === 'back') toLayer(what === 'front');
     else if (sel.size) { const its = family(chosen()); turn(begin(its), what === 'left' ? -15 : 15, pivot(chosen())); settle(its); commit(); }
   }
@@ -549,6 +569,8 @@
     } else if (d.type === 'move' || d.type === 'turn') settle(d.its.map(s => s.i));
     else if (d.type === 'size' && isSection(d.one.i)) absorb(d.one.i);
     commit();
+    const [i] = chosen();
+    if (!d.moved && d.type === 'move' && sel.size === 1 && !several && isTom(i)) openSizes(i);
   }
   function cancel(d) {
     frozen = null;
@@ -564,15 +586,31 @@
 
   // ---------- Right-click menu ----------
   const menu = $('menu');
-  function openMenu(x, y) {
-    const t = T(), its = chosen(), p = its.every(i => i.p === its[0].p) ? its[0].p || 0 : -1, b = (what, text) => `<button type="button" role="menuitem" data-do="${what}">${text}</button>`;
-    menu.innerHTML = `<div role="group" aria-label="${t.player}"><span>${t.player}</span><div class="numbers">` +
-      COLOURS.map((c, n) => `<button type="button" role="menuitemradio" aria-checked="${p === n + 1}" data-p="${n + 1}" style="--c:${c}" aria-label="${esc(playerName(n + 1))}" title="${esc(playerName(n + 1))}">${n + 1}</button>`).join('') +
-      `<button type="button" role="menuitemradio" aria-checked="${p === 0}" data-p="0" class="none">${t.none}</button></div></div>` +
-      b('dup', t.dup) + layerButtons('role="menuitem"') + sectionButtons(its, 'role="menuitem"') + b('del', t.del);
+  function showMenu(x, y) {
     menu.hidden = false;
     menu.style.left = clamp(x, 6, Math.max(6, innerWidth - menu.offsetWidth - 6)) + 'px';
     menu.style.top = clamp(y, 6, Math.max(6, innerHeight - menu.offsetHeight - 6)) + 'px';
+  }
+  function sizeButtons(its) {
+    return `<div role="group" aria-label="${T().inch}"><span>${T().inch}</span><div class="numbers inches">` +
+      TOMS.map(k => `<button type="button" role="menuitemradio" aria-checked="${its.every(i => i.k === k)}" data-k="${k}">${KINDS[k].tag}</button>`).join('') + '</div></div>';
+  }
+  // Clicking a tom shows its sizes right next to it. The focus stays on the tom, so the keys keep working.
+  function openSizes(i) {
+    const g = nodes.get(i.id), r = g.querySelector('.hit').getBoundingClientRect();
+    menu.innerHTML = sizeButtons([i]);
+    showMenu(0, 0);
+    const right = r.right + 14 + menu.offsetWidth < innerWidth;
+    if (right || r.left - 14 - menu.offsetWidth > 0) showMenu(right ? r.right + 14 : r.left - 14 - menu.offsetWidth, r.top + r.height / 2 - menu.offsetHeight / 2);
+    else showMenu(r.left + r.width / 2 - menu.offsetWidth / 2, r.bottom + 14 + menu.offsetHeight < innerHeight ? r.bottom + 14 : r.top - 40 - menu.offsetHeight);
+  }
+  function openMenu(x, y) {
+    const t = T(), its = chosen(), p = its.every(i => i.p === its[0].p) ? its[0].p || 0 : -1, b = (what, text) => `<button type="button" role="menuitem" data-do="${what}">${text}</button>`;
+    menu.innerHTML = (its.every(isTom) ? sizeButtons(its) : '') + `<div role="group" aria-label="${t.player}"><span>${t.player}</span><div class="numbers">` +
+      COLOURS.map((c, n) => `<button type="button" role="menuitemradio" aria-checked="${p === n + 1}" data-p="${n + 1}" style="--c:${c}" aria-label="${esc(playerName(n + 1))}" title="${esc(playerName(n + 1))}">${n + 1}</button>`).join('') +
+      `<button type="button" role="menuitemradio" aria-checked="${p === 0}" data-p="0" class="none">${t.none}</button></div></div>` +
+      buildButton('role="menuitem"') + b('dup', t.dup) + layerButtons('role="menuitem"') + sectionButtons(its, 'role="menuitem"') + b('del', t.del);
+    showMenu(x, y);
     menu.querySelector('button').focus({ preventScroll: true });
   }
   const closeMenu = () => { menu.hidden = true; };
@@ -591,7 +629,8 @@
     const b = e.target.closest('button');
     if (!b) return;
     closeMenu();
-    if (b.dataset.do) act(b.dataset.do); else setPlayer(+b.dataset.p);
+    if (b.dataset.do) act(b.dataset.do); else if (b.dataset.k) setInch(b.dataset.k); else setPlayer(+b.dataset.p);
+    if (document.querySelector('dialog[open]')) return;
     const first = nodes.get([...sel][0]);
     if (first) first.focus({ preventScroll: true });
   });
@@ -656,9 +695,11 @@
       if (d) cancel(d);
       return;
     }
-    if (drag || $('templates').open || e.target.closest('input, select, textarea')) return;
+    if (drag || document.querySelector('dialog[open]') || e.target.closest('input, select, textarea')) return;
     const ctrl = e.ctrlKey || e.metaKey, key = e.key.toLowerCase(), item = e.target.closest('.item');
     const onStage = item || sel.size;
+    if (key === 'escape' && !menu.hidden) return closeMenu();
+    closeMenu();
     if (ctrl && key === 'z') { e.shiftKey ? step(future, past) : step(past, future); }
     else if (ctrl && key === 'y') step(future, past);
     else if (ctrl && key === 'a' && (item || sel.size)) { sel = new Set(cur.items.map(i => i.id)); render(); }
@@ -698,6 +739,7 @@
   });
   bar.addEventListener('change', e => {
     if (e.target.id === 'player') return setPlayer(+e.target.value);
+    if (e.target.id === 'inch') return setInch(e.target.value);
     const [i] = chosen();
     if (i && isSection(i) && /^item/.test(e.target.id)) absorb(i);
     commit();
@@ -757,6 +799,140 @@
     switchTo(list[list.length - 1]);
   });
   on('search', drawPalette, 'input');
+
+  // ---------- Tom setup window ----------
+  // plan: { shape, rows, gap, toms: kinds from the player's left to right (a block: row by row, the nearest first) }
+  const START = () => ({ shape: 'row', rows: 2, gap: 4, toms: SETS.tomsetup.items.map(i => i.k) });
+  const shell = k => KINDS[k].w / 2 - 1; // the tom without the feet of its stand
+  const rowsOf = p => { const n = Math.min(p.rows, p.toms.length); let at = 0; return Array.from({ length: n }, (_, r) => p.toms.slice(at, at += Math.ceil((p.toms.length - at) / (n - r)))); };
+  // Where the toms stand, around 0,0. The player is at the top, so their left is on the right.
+  function lay(p) {
+    const row = (ks, y) => {
+      let x = 0;
+      const out = ks.map((k, n) => { if (n) x -= shell(ks[n - 1]) + p.gap + shell(k); return { k, x, y }; });
+      const mid = (shell(ks[0]) + x - shell(ks.at(-1))) / 2;
+      out.forEach(t => { t.x -= mid; });
+      return out;
+    };
+    let out;
+    if (p.shape === 'block') {
+      let y = 0, before = 0;
+      out = rowsOf(p).flatMap((ks, n) => { const r = Math.max(...ks.map(shell)); if (n) y += before + p.gap + r; before = r; return row(ks, y); });
+    } else if (p.shape === 'arc') {
+      const d = p.toms.slice(1).map((k, n) => shell(p.toms[n]) + p.gap + shell(k)), R = Math.max(65, d.reduce((a, b) => a + b, 0) / 2.3);
+      const a = [0];
+      d.forEach(v => a.push(a.at(-1) + 2 * Math.asin(Math.min(1, v / 2 / R))));
+      out = p.toms.map((k, n) => ({ k, x: R * Math.sin(a.at(-1) / 2 - a[n]), y: R * Math.cos(a.at(-1) / 2 - a[n]) }));
+    } else out = row(p.toms, 0);
+    const b = box(out), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+    return out.map(t => ({ k: t.k, x: Math.round((t.x - cx) * 10) / 10, y: Math.round((t.y - cy) * 10) / 10 }));
+  }
+  const box = ts => bounds(ts.map(t => ({ ...t, r: 0 })));
+  // The middle and the angle of toms that already stand there: the section's, or their own.
+  function frameOf(toms, block) {
+    if (block) return block;
+    const r = toms.every(i => i.r === toms[0].r) ? toms[0].r : 0, b = box(toms.map(i => { const [x, y] = local({ x: 0, y: 0, r }, i.x, i.y); return { k: i.k, x, y }; }));
+    const x = (b[0] + b[2]) / 2, y = (b[1] + b[3]) / 2, c = Math.cos(r * rad), n = Math.sin(r * rad);
+    return { x: x * c - y * n, y: x * n + y * c, r };
+  }
+  // The plan behind toms that already stand there: whichever plan puts them closest to where they are.
+  function readPlan(toms, block) {
+    const mid = frameOf(toms, block), ts = toms.map(i => { const [x, y] = local(mid, i.x, i.y); return { k: i.k, x, y }; });
+    const b = box(ts), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, leftFirst = (a, b) => b.x - a.x, byDepth = [...ts].sort((a, b) => a.y - b.y);
+    let best, least = 1e9;
+    for (const [shape, rows] of [['row', 1], ['arc', 1], ['block', 2], ['block', 3], ['block', 4]]) {
+      if (rows > 1 && ts.length <= rows - (rows === 2)) continue;
+      const order = rowsOf({ rows, toms: byDepth }).flatMap(r => r.sort(leftFirst));
+      for (let gap = 0; gap <= 30; gap++) {
+        const p = { shape, rows: Math.max(2, rows), gap, toms: order.map(t => t.k) };
+        const off = lay(p).reduce((sum, t, n) => sum + Math.hypot(t.x + cx - order[n].x, t.y + cy - order[n].y), 0);
+        if (off < least - .5) { least = off; best = p; }
+      }
+    }
+    return best;
+  }
+  const builder = $('builder');
+  let plan = START(), editing = null, spot = null;
+  function openBuilder(group, at) {
+    editing = group; spot = at;
+    plan = group ? readPlan(group.toms, group.block) : START();
+    $('together').checked = !group || !!group.block;
+    drawBuilder0();
+    builder.showModal();
+    drawBuilder();
+  }
+  function drawBuilder0() {
+    $('builder-title').textContent = editing ? T().buildOld : T().buildNew;
+    $('builder-ok').textContent = editing ? T().apply : T().place;
+  }
+  function drawBuilder() {
+    const t = T(), el = $('tompreview'), ts = lay(plan), b = box(ts), way = cur.flip ? -1 : 1, top = b[1] - 50;
+    const W = el.clientWidth, H = el.clientHeight, scale = Math.min((W - 16) / (b[2] - b[0]), (H - 16) / (b[3] - top), 3), my = (top + b[3]) / 2;
+    const X = x => W / 2 + x * scale * way, Y = y => H / 2 + (y - my) * scale * way, focus = [...el.querySelectorAll('select')].indexOf(document.activeElement);
+    el.innerHTML = `<svg width="${W}" height="${H}" aria-hidden="true"><g transform="translate(${W / 2} ${H / 2}) scale(${scale * way}) translate(0 ${-my})">` +
+      `<g transform="translate(0 ${b[1] - 27})">${KINDS.player.d()}</g>` + ts.map(i => `<g transform="translate(${i.x} ${i.y})">${KINDS[i.k].d()}</g>`).join('') + '</g></svg>' +
+      ts.map((i, n) => {
+        const d = Math.max(24, shell(i.k) * 2 * scale);
+        return `<select data-n="${n}" aria-label="${t.nth(n + 1)}" title="${t.nth(n + 1)}" style="left:${X(i.x) - d / 2}px;top:${Y(i.y) - d / 2}px;width:${d}px;height:${d}px">` +
+          TOMS.map(k => `<option value="${k}"${k === i.k ? ' selected' : ''}>${KINDS[k].tag}</option>`).join('') + (ts.length > 1 ? `<option value="">${t.takeOut}</option>` : '') + '</select>';
+      }).join('');
+    if (focus >= 0) el.querySelectorAll('select')[Math.min(focus, ts.length - 1)].focus();
+    builder.querySelectorAll('[name="shape"]').forEach(r => { r.checked = r.value === plan.shape; });
+    $('tomrows').hidden = plan.shape !== 'block';
+    $('rows').value = plan.rows; $('gap').value = plan.gap; $('gapout').textContent = plan.gap + ' cm';
+    $('tomcount').textContent = t.toms(ts.length);
+    $('tomless').disabled = ts.length < 2; $('tommore').disabled = ts.length >= 16;
+    $('tomsize').textContent = `${metres(Math.round(b[2] - b[0]))} × ${metres(Math.round(b[3] - b[1]))} m`;
+  }
+  // The next tom goes on in the same direction: smaller, or bigger if the last two went up.
+  function addTom() {
+    const n = TOMS.indexOf(plan.toms.at(-1)), up = plan.toms.length > 1 && TOMS.indexOf(plan.toms.at(-2)) < n;
+    plan.toms.push(TOMS[clamp(n + (up ? 1 : -1), 0, TOMS.length - 1)]);
+  }
+  builder.addEventListener('click', e => {
+    const id = (e.target.closest('button') || {}).id;
+    if (id === 'tommore') addTom();
+    else if (id === 'tomless') plan.toms.pop();
+    else if (id === 'tomturn') plan.toms.reverse();
+    else if (id === 'builder-ok') return placeToms();
+    else return;
+    drawBuilder();
+  });
+  builder.addEventListener('input', e => {
+    const { id, name, value } = e.target, n = e.target.dataset.n;
+    if (name === 'shape') plan.shape = value;
+    else if (id === 'rows') plan.rows = +value;
+    else if (id === 'gap') plan.gap = +value;
+    else if (n !== undefined) { if (value) plan.toms[n] = value; else plan.toms.splice(n, 1); }
+    else return;
+    drawBuilder();
+  });
+  function placeToms() {
+    const ts = lay(plan), b = box(ts), w = b[2] - b[0], h = b[3] - b[1], keep = $('together').checked, old = editing ? editing.toms : [], block = editing && editing.block;
+    if (cur.items.length - old.length + ts.length + (keep && !block ? 1 : 0) > MAX) { builder.close(); return say(T().full); }
+    const pad = keep ? 20 : 0, hx = w / 2 + pad, hy = h / 2 + pad, frame = old.length ? frameOf(old, block) : null, r = frame ? frame.r : 0, c = Math.cos(r * rad), n = Math.sin(r * rad);
+    const at = frame ? [frame.x, frame.y] : spot || freeSpot(hx, hy);
+    const [x, y] = [[at[0], hx, cur.w], [at[1], hy, cur.h]].map(([v, half, max]) => frame ? v : half * 2 > max ? max / 2 : clamp(Math.round(v), half, max - half));
+    const all = key => old.length && old.every(i => i[key] === old[0][key]) && old[0][key];
+    const its = ts.map(t => ({ id: uid(), k: t.k, x: clamp(x + t.x * c - t.y * n, 0, cur.w), y: clamp(y + t.x * n + t.y * c, 0, cur.h), r, ...(all('p') && { p: all('p') }), ...(all('z') && { z: all('z') }) }));
+    cur.items = cur.items.filter(i => !old.includes(i) && !(block && !keep && i === block));
+    cur.items.push(...its);
+    if (keep) {
+      const home = block || { id: uid(), k: 'block', x, y, r, l: 'Toms' };
+      home.w = Math.ceil(hx * 2 / 10) * 10; home.h = Math.ceil(hy * 2 / 10) * 10;
+      if (!block) cur.items.push(home);
+      its.forEach(i => { i.in = home.id; });
+      sel = new Set([home.id]);
+    } else { its.forEach(rehome); sel = new Set(its.map(i => i.id)); }
+    builder.close();
+    commit();
+  }
+  addEventListener('resize', () => { if (builder.open) drawBuilder(); });
+  // A click beside a window closes it.
+  [builder, $('templates')].forEach(d => d.addEventListener('pointerdown', e => {
+    const r = d.getBoundingClientRect();
+    if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close();
+  }));
 
   // ---------- Sharing, image, print ----------
   const pack = s => {
