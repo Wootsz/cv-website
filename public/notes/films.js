@@ -10,7 +10,7 @@ export const words = {
   en: {
     films: 'Watch', newFilm: 'Add', want: 'To watch', watching: 'Watching', watched: 'Watched', film: 'Film', series: 'Series',
     emptyWant: 'Nothing to watch yet. Add a film or series.', emptyWatching: 'You’re not in the middle of anything.', emptyWatched: 'Nothing watched yet.',
-    findFilm: 'Add a film or series', filmQuery: 'Title', searching: 'Searching…', nothingFound: 'Nothing found.', plainAdd: title => `Add “${title}” without details`, onWatchlist: '✓ on your list',
+    findFilm: 'Add a film or series', filmQuery: 'Title', searching: 'Searching…', nothingFound: 'Nothing found.', plainAdd: title => `“${title}” without details:`, seenIt: 'Seen', choose: 'Choose',
     noKey: 'Searching isn’t set up yet: the TMDB key is missing. You can already add a title yourself.', badKey: 'TMDB doesn’t accept the key. Enter it again on the server.', searchOffline: 'Searching needs a connection. You can still add a title yourself.',
     filmStatus: 'Status', rating: 'Your rating', stars: n => `${n} star${n === 1 ? '' : 's'}`, season: 'Season', episode: 'Next episode', filmNote: 'Note', filmTitle: 'Title', findDetails: 'Find poster and details',
     at: (s, e, n) => `Season ${s}, episode ${e}${n ? ` of ${n}` : ''}`, seen: e => `Episode ${e} watched`, upToDate: n => `Up to date. Waiting for season ${n}`,
@@ -23,7 +23,7 @@ export const words = {
   nl: {
     films: 'Kijken', newFilm: 'Toevoegen', want: 'Te kijken', watching: 'Bezig', watched: 'Gezien', film: 'Film', series: 'Serie',
     emptyWant: 'Nog niets om te kijken. Voeg een film of serie toe.', emptyWatching: 'Je bent nergens mee bezig.', emptyWatched: 'Nog niets gezien.',
-    findFilm: 'Film of serie toevoegen', filmQuery: 'Titel', searching: 'Zoeken…', nothingFound: 'Niets gevonden.', plainAdd: title => `“${title}” zonder details toevoegen`, onWatchlist: '✓ op je lijst',
+    findFilm: 'Film of serie toevoegen', filmQuery: 'Titel', searching: 'Zoeken…', nothingFound: 'Niets gevonden.', plainAdd: title => `“${title}” zonder details:`, seenIt: 'Gezien', choose: 'Kiezen',
     noKey: 'Zoeken is nog niet ingesteld: de TMDB-sleutel ontbreekt. Je kunt al wel zelf een titel toevoegen.', badKey: 'TMDB accepteert de sleutel niet. Voer hem opnieuw in op de server.', searchOffline: 'Voor zoeken is verbinding nodig. Zelf een titel toevoegen kan wel.',
     filmStatus: 'Status', rating: 'Jouw cijfer', stars: n => `${n} ster${n === 1 ? '' : 'ren'}`, season: 'Seizoen', episode: 'Volgende aflevering', filmNote: 'Notitie', filmTitle: 'Titel', findDetails: 'Poster en details zoeken',
     at: (s, e, n) => `Seizoen ${s}, aflevering ${e}${n ? ` van ${n}` : ''}`, seen: e => `Aflevering ${e} gezien`, upToDate: n => `Helemaal bij. Wachten op seizoen ${n}`,
@@ -132,6 +132,7 @@ function card({ row, id, film, info }) {
 
 export function draw() {
   if (document.body.dataset.tab !== 'films') return;
+  for (const update of marks) update();
   const all = rows(), inTab = (w, name) => name === 'trash' ? w.row.deleted : !w.row.deleted && w.film.status === name;
   const here = all.filter(w => inTab(w, tab)), filtered = tab !== 'trash' && Object.values(filter).some(Boolean);
   const found = filtered ? here.filter(w => matches(w, filter)) : here;
@@ -187,10 +188,11 @@ function drawChoices(here, left) {
 const labels = new Map(); // what was last shown for a choice
 
 // ---------- Details from TMDB ----------
-let refreshing = false, askedScores = 0;
+let refreshing = false, refreshAgain = false, askedScores = 0;
 /** Fetches details that are missing or old. Without a key or connection, what's here stays. */
 export async function refreshAll() {
-  if (refreshing || !navigator.onLine || document.body.dataset.tab !== 'films') return;
+  if (!navigator.onLine || document.body.dataset.tab !== 'films') return;
+  if (refreshing) { refreshAgain = true; return; } // something was added in the meantime
   refreshing = true;
   const jobs = [...new Map(rows().filter(w => !w.row.deleted && w.film.tmdb && isStale(w.film, infoOf(w.film))).map(w => [keyOf(w.film), w.film])).values()];
   // Without scores from elsewhere (no key, or no answer then): ask for one, and if it has them now, for all.
@@ -203,11 +205,14 @@ export async function refreshAll() {
         if (infos[keyOf(film)].scores) jobs.push(...bare.splice(0));
         await store.setMeta('films', infos);
         draw();
-      } catch (e) { jobs.length = 0; console.warn(e); } // no key, offline or signed out: no use going on
+        if ($('film-dialog').open) showDetails(editing);
+      } catch (e) { jobs.length = 0; refreshAgain = false; console.warn(e); } // no key, offline or signed out: no use going on
     }
   };
+  refreshAgain = false;
   await Promise.all([work(), work(), work()]);
   refreshing = false;
+  if (refreshAgain) refreshAll();
 }
 
 // Forgets details and posters that are too old to keep, or that nothing uses any more.
@@ -230,7 +235,7 @@ function openSearch(id = null, query = '') {
   $('film-results').replaceChildren();
   $('film-message').textContent = '';
   $('film-plain').hidden = true;
-  $('film-search').showModal();
+  if (!$('film-search').open) $('film-search').showModal();
   $('film-query').focus();
   if (query) search();
 }
@@ -239,63 +244,88 @@ async function search() {
   clearTimeout(searchTimer);
   const mine = ++turn, query = $('film-query').value.trim();
   $('film-plain').hidden = !query || !!detailsFor;
-  $('film-plain').textContent = t('plainAdd')(query);
+  $('film-plain-text').textContent = t('plainAdd')(query);
   if (query.length < 2) { $('film-results').replaceChildren(); $('film-message').textContent = ''; return; }
   $('film-message').textContent = t('searching');
   let found = [], problem = '';
   try { found = await store.searchFilms(query, app.lang()); } catch (e) { problem = { 'no-key': 'noKey', 'bad-key': 'badKey' }[e.message] || (navigator.onLine ? 'failed' : 'searchOffline'); }
   if (mine !== turn) return;
   $('film-message').textContent = problem ? t(problem) : found.length ? '' : t('nothingFound');
+  marks = [];
   $('film-results').replaceChildren(...found.map(result));
 }
 
 const findRow = film => rows().find(w => !w.row.deleted && keyOf(w.film) === keyOf(film));
 
+let marks = []; // for every search result: shows whether it's on the list by now
 function result(film) {
-  const mark = el('small', { className: 'good', textContent: findRow(film) ? t('onWatchlist') : '' });
-  const button = el('button', { type: 'button', className: 'wish-open' }, poster(film.poster, true), el('span', { className: 'wish-text' },
+  const mark = el('small', { className: 'good' });
+  const open = el('button', { type: 'button', className: 'wish-open', onclick: () => edit(findRow(film).id) }, poster(film.poster, true), el('span', { className: 'wish-text' },
     el('b', { textContent: film.title }), el('small', { textContent: factsOf(film) }), mark, el('small', { className: 'film-overview', textContent: film.overview })));
-  button.onclick = async () => {
-    const known = findRow(film);
-    if (known) { $('film-search').close(); edit(known.id); return; }
-    const { type, tmdb, title, year } = film;
-    button.disabled = true;
-    if (detailsFor) {
-      await change(detailsFor, f => ({ ...f, type, tmdb, title, year }));
-      $('film-search').close();
-    } else if (await add({ type, tmdb, title, year })) mark.textContent = t('onWatchlist');
-    button.disabled = false;
+  const { type, tmdb, title, year } = film, own = { type, tmdb, title, year };
+  const add = el('button', { type: 'button', textContent: t(detailsFor ? 'choose' : 'newFilm') }), seen = el('button', { type: 'button', textContent: t('seenIt') });
+  for (const b of [add, seen]) b.setAttribute('aria-label', `${b.textContent}: ${title}`);
+  const once = action => async () => {
+    add.disabled = seen.disabled = true; // a double tap must not add it twice
+    await action();
+    add.disabled = seen.disabled = false;
     refreshAll();
   };
-  return el('li', {}, button);
+  add.onclick = once(async () => {
+    if (!detailsFor) return addFilm(own);
+    await change(detailsFor, f => ({ ...f, ...own }));
+    $('film-search').close();
+  });
+  seen.onclick = once(() => addSeen(own, findRow(film)));
+  const update = () => {
+    const known = findRow(film);
+    mark.textContent = known ? '✓ ' + t(known.film.status) : '';
+    open.disabled = !known || !!detailsFor;
+    add.hidden = !!known;
+    seen.hidden = !!detailsFor || known?.film.status === 'watched';
+  };
+  marks.push(update);
+  update();
+  return el('li', {}, open, el('div', { className: 'film-actions' }, add, seen));
 }
 
-async function add(film) {
+/** Returns its id, or null if it couldn't be saved. */
+async function addFilm(film, status = 'want') {
+  const id = crypto.randomUUID();
   try {
-    await store.saveBody(crypto.randomUUID(), '', JSON.stringify(readFilm(JSON.stringify(film))), 'film');
-  } catch (e) { console.error(e); $('film-message').textContent = t('saveFailed'); return false; }
-  tab = 'want';
+    await store.saveBody(id, '', JSON.stringify(withStatus(readFilm(JSON.stringify(film)), status)), 'film');
+  } catch (e) { console.error(e); $('film-message').textContent = t('saveFailed'); return null; }
+  tab = status;
   app.syncSoon();
   draw();
-  return true;
+  return id;
 }
 
-async function addPlain() {
+/** Already watched: save it as such, and open it to rate it. The search stays open underneath. */
+async function addSeen(film, known) {
+  if (known) await change(known.id, f => withStatus(f, 'watched'));
+  const id = known ? known.id : await addFilm(film, 'watched');
+  if (id) edit(id);
+}
+
+async function addPlain(seen) {
   const title = $('film-query').value.trim().slice(0, 200);
-  const twin = rows().find(w => !w.row.deleted && fold(w.film.title) === fold(title));
   if (!title) return;
-  if (twin || await add({ title })) $('film-search').close();
-  if (twin) edit(twin.id);
+  const twin = rows().find(w => !w.row.deleted && fold(w.film.title) === fold(title));
+  if (seen) await addSeen({ title }, twin);
+  else if (twin) edit(twin.id);
+  else if (!await addFilm({ title })) return;
+  $('film-search').close();
 }
 
 // ---------- One film or series ----------
 let editing = null; // id
 
-function edit(id) {
+// The part that isn't typed by hand, so it can be redrawn while the rest is being filled in.
+function showDetails(id) {
   const row = store.films.get(id);
   if (!row) return;
   const film = readFilm(row.body), info = infoOf(film);
-  editing = id;
   $('film-heading').textContent = film.title;
   const hours = film.type === 'tv' && Math.round(lengthOf(film, info) / 60);
   $('film-facts').textContent = [factsOf(film, info), hours > 0 && t('inTotal')(hours), genresOf(info), scoresOf(info)].filter(Boolean).join('\n');
@@ -305,6 +335,14 @@ function edit(id) {
   const where = [info?.stream?.length && t('streams')(info.stream.join(', ')), info?.rent?.length && t('rents')(info.rent.join(', '))].filter(Boolean);
   $('film-where').replaceChildren(...(where.length ? where : [whereOf(info)]).filter(Boolean).map(textContent => el('p', { textContent })),
     ...(info?.link ? [el('p', {}, el('a', { href: info.link, target: '_blank', rel: 'noopener noreferrer', textContent: t('whereToWatch') }))] : []));
+}
+
+function edit(id) {
+  const row = store.films.get(id);
+  if (!row) return;
+  const film = readFilm(row.body);
+  editing = id;
+  showDetails(id);
   $('film-title-row').hidden = $('film-type-row').hidden = $('film-details').hidden = !!film.tmdb;
   $('film-title').value = film.title;
   $('film-type').value = film.type;
@@ -360,7 +398,8 @@ export async function setup(tools) {
   $('film-turn').onclick = () => { turned = !turned; keepOrder(); };
   $('film-query').oninput = () => { clearTimeout(searchTimer); turn++; searchTimer = setTimeout(search, 400); };
   $('film-search-form').onsubmit = e => { e.preventDefault(); search(); };
-  $('film-plain').onclick = addPlain;
+  $('film-plain-add').onclick = () => addPlain(false);
+  $('film-plain-seen').onclick = () => addPlain(true);
   $('film-close').onclick = () => $('film-search').close();
   $('film-search').onclose = () => { clearTimeout(searchTimer); turn++; };
   $('film-details').onclick = () => { const id = editing, title = $('film-title').value.trim(); $('film-dialog').close(); openSearch(id, title); };

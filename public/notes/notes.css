@@ -310,3 +310,10 @@ body[data-tab="todos"] :is(.list-pane, .note-pane) { display: none !important; }
 #film-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .5rem .6rem; align-items: end; padding-bottom: .7rem; flex-shrink: 0; }
 #film-filters label { display: grid; gap: .15rem; font-size: .8rem; color: var(--muted); min-width: 0; }
 @media (max-width: 49.99rem) { #film-filters { grid-template-columns: 1fr 1fr; } #film-clear { grid-column: 1 / -1; } }
+#film-results li { padding-bottom: .6rem; }
+#film-results .wish-open { padding-bottom: .3rem; }
+.film-actions { display: flex; gap: .5rem; }
+#film-results .film-actions { padding: 0 .8rem 0 3.8rem; }
+.notes .film-actions button:not(.button) { flex: 1; width: auto; margin: 0; min-height: 2.5rem; color: var(--ink); background: var(--accent-soft); border: 1px solid var(--rule); }
+#film-plain { border-top: 1px solid var(--rule); padding-top: .6rem; }
+#film-plain-text { display: block; font-size: .88rem; margin-bottom: .4rem; overflow-wrap: anywhere; }

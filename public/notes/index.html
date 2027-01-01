@@ -211,7 +211,10 @@
       <form id="film-search-form"><input type="search" id="film-query" maxlength="200" autocomplete="off" enterkeyhint="search" data-t-ph="filmQuery" data-t-label="filmQuery"></form>
       <p id="film-message" role="status"></p>
       <ul id="film-results"></ul>
-      <button type="button" id="film-plain" hidden></button>
+      <div id="film-plain" hidden>
+        <span id="film-plain-text"></span>
+        <div class="film-actions"><button type="button" id="film-plain-add" data-t="newFilm"></button><button type="button" id="film-plain-seen" data-t="seenIt"></button></div>
+      </div>
       <div class="dialog-foot"><button type="button" id="film-close" data-t="close"></button></div>
     </dialog>
 
