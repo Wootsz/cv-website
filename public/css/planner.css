@@ -51,6 +51,19 @@ html:is([data-theme="dark"], [data-theme="ocean"]) .planner {
 .item .hit { fill: transparent; stroke: transparent; stroke-width: 14px; vector-effect: non-scaling-stroke; pointer-events: all; }
 .dragging, .dragging .item { cursor: grabbing; }
 .turn { cursor: grab; touch-action: none; }
+.grip, .edge { touch-action: none; }
+
+.menu { position: fixed; z-index: 60; display: grid; gap: .15rem; width: 15rem; padding: .5rem; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 8px 28px rgb(0 0 0 / .25); }
+.menu[hidden] { display: none; }
+.menu span { color: var(--muted); padding: 0 .4rem; }
+.numbers { display: grid; grid-template-columns: repeat(6, 1fr); gap: .3rem; padding: .35rem .3rem .5rem; margin-bottom: .2rem; border-bottom: 1px solid var(--rule); }
+.planner .menu button { border-color: transparent; text-align: left; padding: .3rem .5rem; }
+.planner .menu button:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.planner .numbers button[data-p] { text-align: center; padding: 0; min-height: 0; height: 2rem; border-radius: 1rem; font-size: .8rem; font-weight: 700; }
+.planner .numbers button:not(.none) { color: #fff; background: var(--c); }
+.planner .numbers button:not(.none):hover { color: #fff; background: var(--c); filter: brightness(1.15); }
+.planner .numbers button[aria-checked="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+.planner .numbers .none { grid-column: 1 / -1; font-weight: 400; border-color: var(--rule); }
 .ghost { position: fixed; z-index: 50; pointer-events: none; opacity: .8; overflow: visible; }
 .status { min-height: 1.6em; margin: .4rem 0 0; color: var(--muted); }
 
@@ -60,6 +73,15 @@ html:is([data-theme="dark"], [data-theme="ocean"]) .planner {
 .part { display: flex; gap: .6rem; align-items: baseline; padding: .35rem 0; border-top: 1px solid var(--rule); }
 .part b { flex: none; display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; color: #fff; font-size: .8rem; }
 .part input { width: 9rem; flex: none; }
+.lists h2 { font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 0 0 1.25rem; }
+#who summary { cursor: pointer; }
+#who summary h2 { display: inline; }
+#players { padding-top: 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  #who { interpolate-size: allow-keywords; }
+  #who::details-content { block-size: 0; overflow: clip; transition: block-size .25s ease, content-visibility .25s allow-discrete; }
+  #who[open]::details-content { block-size: auto; }
+}
 .print-title { display: none; }
 
 #templates { border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: .95rem; padding: 1.25rem; width: min(24rem, 92vw); }
@@ -70,7 +92,8 @@ html:is([data-theme="dark"], [data-theme="ocean"]) .planner {
 
 /* Where the selection bar needs several lines it goes below the stage, so that
    the stage doesn't move under your finger when you select something. */
-@media (max-width: 78rem) {
+@media (min-width: 88.01rem) { .selection [data-do="delAll"] { display: none; } } /* keeps the bar on one line; it's in the right-click menu */
+@media (max-width: 88rem) {
   .work { display: flex; flex-direction: column; }
   .selection { order: 1; }
   .scroller { margin-top: .6rem; }
@@ -93,7 +116,7 @@ html:is([data-theme="dark"], [data-theme="ocean"]) .planner {
 
 @page { size: A4 landscape; margin: 10mm; }
 @media print {
-  .hero, .help, .bar, .palette, .status, .overlay { display: none !important; }
+  .hero, .help, .bar, .palette, .status, .overlay, .menu, section:has(> #who:not([open])) { display: none !important; }
   .planner, html[data-theme] .planner { --floor: #fff; --line: #e5e5e5; --line2: #bbb; --text: #000; --halo: #fff; --ink: #000; --muted: #333; --rule: #ccc; padding: 0; }
   .board { display: block; margin: 0; }
   .scroller { overflow: visible; max-height: none; border: 0; }

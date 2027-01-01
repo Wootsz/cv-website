@@ -16,12 +16,12 @@
   <link rel="stylesheet" href="/css/styles.css?v=3">
   <link rel="stylesheet" href="/css/themes.css?v=3">
   <link rel="stylesheet" href="/css/toys.css">
-  <link rel="stylesheet" href="/css/planner.css">
+  <link rel="stylesheet" href="/css/planner.css?v=2">
   <script src="/js/site.js?v=2" defer></script>
   <script src="/js/themes.js?v=2" defer></script>
   <script src="/js/toys.js" defer></script>
-  <script src="/js/instruments.js" defer></script>
-  <script src="/js/planner.js" defer></script>
+  <script src="/js/instruments.js?v=2" defer></script>
+  <script src="/js/planner.js?v=2" defer></script>
 </head>
 <body>
   <a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="nl">Naar inhoud</span></a>
@@ -79,8 +79,8 @@
             <button type="button" id="zoomin" data-en="Zoom in" data-nl="Inzoomen">+</button>
             <button type="button" id="several" aria-pressed="false"><span lang="en">Select several</span><span lang="nl">Meerdere kiezen</span></button>
             <span class="push"></span>
-            <label><span lang="en">Width</span><span lang="nl">Breedte</span> <input id="width" type="number" min="2" max="40" step="0.5"> m</label>
-            <label><span lang="en">Depth</span><span lang="nl">Diepte</span> <input id="depth" type="number" min="2" max="40" step="0.5"> m</label>
+            <label><span lang="en">Stage width</span><span lang="nl">Podiumbreedte</span> <input id="width" type="number" min="2" max="40" step="0.5"> m</label>
+            <label><span lang="en">depth</span><span lang="nl">diepte</span> <input id="depth" type="number" min="2" max="40" step="0.5"> m</label>
             <label><input id="names" type="checkbox"> <span lang="en">Names</span><span lang="nl">Namen</span></label>
             <label><input id="flip" type="checkbox"> <span lang="en">Seen from the players</span><span lang="nl">Gezien vanaf de spelers</span></label>
           </div>
@@ -90,19 +90,22 @@
         </div>
       </div>
 
+      <div id="menu" class="menu" role="menu" hidden></div>
       <h2 class="print-title" id="printtitle"></h2>
       <div class="lists">
-        <section><h2><span lang="en">Who plays what</span><span lang="nl">Wie speelt wat</span></h2><div id="players"></div></section>
         <section><h2><span lang="en">What you need</span><span lang="nl">Wat je nodig hebt</span></h2><ul id="needed"></ul></section>
+        <section><details id="who"><summary><h2><span lang="en">Who plays what</span><span lang="nl">Wie speelt wat</span></h2></summary><div id="players"></div></details></section>
       </div>
     </div>
 
     <section class="help">
       <h2><span lang="en">How it works</span><span lang="nl">Zo werkt het</span></h2>
       <ul>
-        <li><span lang="en">Drag an instrument onto the stage, or click it to add it. Everything is drawn to scale; sizes are typical, so measure your own if it's tight.</span><span lang="nl">Sleep een instrument naar het podium, of klik erop om het toe te voegen. Alles is op schaal getekend met gangbare maten; meet zelf na als het krap wordt.</span></li>
-        <li><span lang="en">Click an instrument to select it, then drag the round handle to turn it. The small arrow shows where the player stands.</span><span lang="nl">Klik op een instrument om het te selecteren en sleep aan het ronde handvat om het te draaien. Het pijltje laat zien waar de speler staat.</span></li>
+        <li><span lang="en">Drag an instrument onto the stage, or click it to add it. Everything is drawn to scale. Mallet instruments, tubular bells and timpani have the size of common Yamaha and Adams models; the rest is an estimate. Brands differ by 5 to 10 cm, so measure your own if it's tight.</span><span lang="nl">Sleep een instrument naar het podium, of klik erop om het toe te voegen. Alles is op schaal getekend. Melodisch slagwerk, buisklokken en pauken hebben de maat van gangbare modellen van Yamaha en Adams; de rest is geschat. Merken verschillen 5 tot 10 cm, dus meet zelf na als het krap wordt.</span></li>
+        <li><span lang="en">Click an instrument to select it, then drag the round handle to turn it. The small arrow shows where the player stands. Right-click it for its player, duplicate and remove.</span><span lang="nl">Klik op een instrument om het te selecteren en sleep aan het ronde handvat om het te draaien. Het pijltje laat zien waar de speler staat. Klik er met rechts op voor speler, dupliceren en weghalen.</span></li>
         <li><span lang="en">To move several at once, drag a box around them, hold Shift while clicking, or use “Select several”.</span><span lang="nl">Meer tegelijk verplaatsen? Sleep er een kader omheen, klik met Shift ingedrukt, of gebruik “Meerdere kiezen”.</span></li>
+        <li><span lang="en">Sections: drop instruments in a section, or select them and choose “Put in a section”. Moving or turning the section takes everything in it along. Drag its square handles to resize it.</span><span lang="nl">Secties: leg instrumenten in een sectie, of selecteer ze en kies “In een sectie zetten”. Verplaats of draai je de sectie, dan gaat alles erin mee. Sleep aan de vierkante blokjes om de sectie groter of kleiner te maken.</span></li>
+        <li><span lang="en">Stage size: drag the grey handles on the right, at the front or in the corner, or type the width and depth.</span><span lang="nl">Podium groter of kleiner: sleep aan de grijze handvatten rechts, vooraan of in de hoek, of typ de breedte en diepte.</span></li>
         <li><span lang="en">Keyboard: arrow keys move, R turns (Shift+R the other way), Ctrl+D duplicates, Delete removes, Ctrl+Z undoes.</span><span lang="nl">Toetsenbord: pijltjes verplaatsen, R draait (Shift+R de andere kant op), Ctrl+D dupliceert, Delete verwijdert, Ctrl+Z maakt ongedaan.</span></li>
         <li><span lang="en">Your setups are saved in this browser only. “Copy link” puts the whole setup, including names, in the link: anyone who opens it gets their own copy.</span><span lang="nl">Je opstellingen worden alleen in deze browser bewaard. “Link kopiëren” zet de hele opstelling, met namen, in de link: wie die opent krijgt een eigen kopie.</span></li>
       </ul>

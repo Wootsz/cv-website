@@ -1,7 +1,8 @@
 // Percussion setup planner (/setup/). A setup is
-//   { id, name, w, h, flip, names, players: {1: 'name'}, items: [{ id, k, x, y, r, l, p, w, h }] }
+//   { id, name, w, h, flip, names, v: 2, players: {1: 'name'}, items: [{ id, k, x, y, r, l, p, w, h, in }] }
 // in centimetres, with 0,0 at the back left of the stage and the audience at
-// the bottom. Setups live in localStorage; a shared link holds one after #s=.
+// the bottom. `in` is the id of the section ('block') an item belongs to: it
+// moves and turns along with that section. Setups live in localStorage; a shared link holds one after #s=.
 (function () {
   const { KINDS, CATEGORIES, SETS, TEMPLATES } = window.PERC;
   const $ = id => document.getElementById(id);
@@ -16,7 +17,8 @@
       nobody: 'Select an instrument and choose a player number. The list per player appears here.', unassigned: 'No player yet', empty: 'Nothing on the stage yet.',
       copied: 'Link copied. Anyone who opens it gets their own copy.', copyThis: 'Copy this link:', opened: 'The shared setup was added to your setups.', badLink: "This link doesn't contain a setup that can be read.",
       sure: n => 'Delete “' + n + '”? This can\'t be undone.', full: 'The stage is full: ' + MAX + ' is the maximum.', nosave: "Your browser doesn't allow saving, so changes are lost when you leave. Use “Copy link” to keep them.",
-      noimage: "The image couldn't be made. Try printing instead.", nothing: 'No instrument found.', copyOf: n => n + ' (copy)'
+      noimage: "The image couldn't be made. Try printing instead.", nothing: 'No instrument found.', copyOf: n => n + ' (copy)',
+      section: 'Put in a section', delAll: 'Remove with contents', resize: 'Drag to change the size of the stage'
     },
     nl: {
       hint: 'Klik op een instrument om het te selecteren, of sleep er een naar het podium.', label: 'Naam', player: 'Speler', none: 'Geen', angle: 'Hoek', w: 'Breedte', h: 'Diepte',
@@ -24,7 +26,8 @@
       nobody: 'Selecteer een instrument en kies een spelernummer. Hier komt dan de lijst per speler.', unassigned: 'Nog geen speler', empty: 'Er staat nog niets op het podium.',
       copied: 'Link gekopieerd. Wie hem opent krijgt een eigen kopie.', copyThis: 'Kopieer deze link:', opened: 'De gedeelde opstelling is toegevoegd aan je opstellingen.', badLink: 'In deze link staat geen leesbare opstelling.',
       sure: n => '“' + n + '” verwijderen? Dit kan niet ongedaan worden gemaakt.', full: 'Het podium is vol: ' + MAX + ' is het maximum.', nosave: 'Je browser staat opslaan niet toe, dus wijzigingen zijn weg als je de pagina verlaat. Gebruik “Link kopiëren” om ze te bewaren.',
-      noimage: 'De afbeelding kon niet worden gemaakt. Probeer te printen.', nothing: 'Geen instrument gevonden.', copyOf: n => n + ' (kopie)'
+      noimage: 'De afbeelding kon niet worden gemaakt. Probeer te printen.', nothing: 'Geen instrument gevonden.', copyOf: n => n + ' (kopie)',
+      section: 'In een sectie zetten', delAll: 'Weghalen met inhoud', resize: 'Sleep om het podium groter of kleiner te maken'
     }
   };
   const lang = () => document.documentElement.getAttribute('data-lang') === 'nl' ? 1 : 0;
@@ -42,8 +45,9 @@
   const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
   function clean(o) {
     if (!o || typeof o !== 'object' || !Array.isArray(o.items)) return null;
-    const s = { id: str(o.id, 20) || uid(), name: str(o.name, 80), w: num(o.w, 1000, 200, 4000), h: num(o.h, 600, 200, 4000), flip: !!o.flip, names: o.names !== false, players: {}, items: [] };
+    const s = { v: 2, id: str(o.id, 20) || uid(), name: str(o.name, 80), w: num(o.w, 1000, 200, 4000), h: num(o.h, 600, 200, 4000), flip: !!o.flip, names: o.names !== false, players: {}, items: [] };
     for (let p = 1; p <= COLOURS.length; p++) { const n = str(o.players && o.players[p], 40); if (n) s.players[p] = n; }
+    const ids = new Map(), homes = [];
     for (const i of o.items.slice(0, MAX)) {
       if (!i || !Object.hasOwn(KINDS, i.k)) continue;
       const k = KINDS[i.k], it = { id: uid(), k: i.k, x: num(i.x, s.w / 2, 0, s.w), y: num(i.y, s.h / 2, 0, s.h), r: norm(num(i.r, 0, -3600, 3600)) };
@@ -51,7 +55,15 @@
       if (Number.isInteger(i.p) && i.p >= 1 && i.p <= COLOURS.length) it.p = i.p;
       if (k.size) { it.w = num(i.w, k.w, 20, 2000); it.h = num(i.h, k.h, 20, 2000); }
       s.items.push(it);
+      if (i.id !== undefined) ids.set(i.id, it);
+      homes.push(i.in);
     }
+    // Setups from before sections could hold things: go by what lies inside them.
+    s.items.forEach((it, n) => {
+      if (it.k === 'block') return;
+      const b = o.v === 2 ? ids.get(homes[n]) : sectionAt(s.items, it);
+      if (b && b.k === 'block') it.in = b.id;
+    });
     return s;
   }
   function fromTemplate(key) {
@@ -98,6 +110,26 @@
     return [(w * c + h * s) / 2, (w * s + h * c) / 2];
   }
 
+  // ---------- Sections ----------
+  const isSection = i => i.k === 'block';
+  // The point x, y as seen from the middle of an item, along its own axes.
+  const local = (i, x, y) => { const c = Math.cos(i.r * rad), n = Math.sin(i.r * rad); return [(x - i.x) * c + (y - i.y) * n, (y - i.y) * c - (x - i.x) * n]; };
+  function contains(b, i) { const [w, h] = size(b), [x, y] = local(b, i.x, i.y); return Math.abs(x) <= w / 2 && Math.abs(y) <= h / 2; }
+  // The smallest section that an item lies in.
+  const sectionAt = (items, i) => items.filter(b => isSection(b) && contains(b, i)).sort((a, b) => a.w * a.h - b.w * b.h)[0];
+  function rehome(i) { const b = sectionAt(cur.items, i); if (b) i.in = b.id; else delete i.in; }
+  // These items plus everything in the sections among them.
+  function family(its) { const ids = new Set(its.map(i => i.id)); return cur.items.filter(i => ids.has(i.id) || ids.has(i.in)); }
+  // After moving: things that moved by themselves join the section they now lie in, or leave theirs.
+  function settle(its) { const ids = new Set(its.map(i => i.id)); its.forEach(i => { if (!isSection(i) && !ids.has(i.in)) rehome(i); }); }
+  // After adding or resizing a section: take in what lies in it, let go of what doesn't.
+  function absorb(b) {
+    cur.items.forEach(i => {
+      if (isSection(i)) return;
+      if (i.in === b.id ? !contains(b, i) : !i.in && contains(b, i)) rehome(i);
+    });
+  }
+
   // ---------- Drawing the stage ----------
   const PADX = 15, PADY = 45;
   const world = document.createElementNS(NS, 'g');
@@ -108,16 +140,18 @@
   let unit = 1; // centimetres per screen pixel
   let floorKey = '';
 
+  let frozen = null; // { unit, left } while the stage is being resized, so that it doesn't rescale under the pointer
+
   function fit() {
     const vw = cur.w + PADX * 2, vh = cur.h + PADY * 2;
     const wide = scroller.clientWidth || 800;
     const fits = Math.min(wide, innerHeight * .8 * vw / vh);
     const base = Math.max(Math.min(fits, wide), vw * (wide < 600 ? .6 : .45)); // never too small to grab
-    const px = Math.round(base * zoom);
+    const px = Math.round(frozen ? vw / frozen.unit : base * zoom);
     svg.setAttribute('viewBox', `${-PADX} ${-PADY} ${vw} ${vh}`);
     svg.style.width = px + 'px';
     svg.style.height = Math.round(px * vh / vw) + 'px';
-    svg.style.margin = '0 auto';
+    svg.style.margin = frozen ? `0 0 0 ${frozen.left}px` : '0 auto';
     unit = vw / px;
   }
   const upright = () => cur.flip ? ' rotate(180)' : '';
@@ -132,15 +166,15 @@
     let s = `<rect width="${w}" height="${h}" style="fill:var(--floor);stroke:var(--line2)" stroke-width="2"/>`;
     for (let x = 100; x < w; x += 100) s += `<path d="M${x} 0V${h}" style="stroke:var(--line)" stroke-width="1.2"/>`;
     for (let y = 100; y < h; y += 100) s += `<path d="M0 ${y}H${w}" style="stroke:var(--line)" stroke-width="1.2"/>`;
-    const d = n => (n / 100).toLocaleString(lang() ? 'nl' : 'en');
-    s += label(w / 2, h + 24, 7, 20, T().audience, 'opacity=".75"') + label(w / 2, -22, 6, 15, `${d(w)} × ${d(h)} m`, 'opacity=".6"');
+    s += label(w / 2, h + 24, 7, 20, T().audience, 'opacity=".75"') + label(w / 2, -22, 6, 15, `${metres(w)} × ${metres(h)} m`, 'opacity=".6"');
     floor.innerHTML = s;
     world.setAttribute('transform', cur.flip ? `rotate(180 ${w / 2} ${h / 2})` : '');
   }
   function drawItems() {
     const seen = new Set();
-    // Big things first, so that small ones always lie on top and can be grabbed.
-    const sorted = [...cur.items].sort((a, b) => { const [w, h] = size(a), [v, g] = size(b); return v * g - w * h; });
+    // Risers and sections first, then big to small, so that small things always lie on top and can be grabbed.
+    const flat = i => +(i.k === 'riser' || isSection(i));
+    const sorted = [...cur.items].sort((a, b) => { const [w, h] = size(a), [v, g] = size(b); return flat(b) - flat(a) || v * g - w * h; });
     sorted.forEach((i, n) => {
       seen.add(i.id);
       let g = nodes.get(i.id);
@@ -172,13 +206,15 @@
   const fontSize = () => clamp(10.5 * unit, 9, 22);
   function drawNames() {
     const F = fontSize(), up = cur.flip ? -1 : 1;
+    const full = new Set(cur.items.map(i => i.in));
     let s = '';
     for (const i of cur.items) {
       const k = KINDS[i.k], [hx, hy] = half(i);
       if (cur.names) {
         // Inside: shrink long names to the width they have there.
         const text = k.tag && !i.l ? k.tag : nameOf(i);
-        if (k.inside) s += label(i.x, i.y, F * .35, Math.max(F * .6, Math.min(F * 1.15, 1.9 * Math.max(hx, 30) / (text.length * .55))), text, ...(k.tag ? ['', '#2a2723', '#f1ece0'] : []));
+        if (full.has(i.id)) s += label(i.x, i.y - hy * up, -F * .35, F * 1.1, text); // above it, clear of what's in it
+        else if (k.inside) s += label(i.x, i.y, F * .35, Math.max(F * .6, Math.min(F * 1.15, 1.9 * Math.max(hx, 30) / (text.length * .55))), text, ...(k.tag ? ['', '#2a2723', '#f1ece0'] : []));
         else s += label(i.x, i.y + hy * up, F * 1.02, F, text);
       }
       if (i.p) {
@@ -191,7 +227,14 @@
   }
   function drawOverlay(box) {
     const u = unit, its = chosen(), stroke = `fill="none" style="stroke:var(--accent)" stroke-width="${1.6 * u}"`;
-    let s = '', hx, hy, cx, cy, r = 0;
+    let s = edges(), hx, hy, cx, cy, r = 0;
+    if (drag && drag.moved && drag.type === 'move') {
+      // Light up the sections that the dragged things would join.
+      const moving = drag.its.map(d => d.i), ids = new Set(moving.map(i => i.id));
+      for (const b of new Set(moving.filter(i => !isSection(i) && !ids.has(i.in)).map(i => sectionAt(cur.items, i)))) {
+        if (b) s += `<rect transform="translate(${b.x} ${b.y}) rotate(${b.r})" x="${-b.w / 2}" y="${-b.h / 2}" width="${b.w}" height="${b.h}" rx="12" style="fill:var(--accent);stroke:var(--accent)" fill-opacity=".15" stroke-width="${2 * u}"/>`;
+      }
+    }
     for (const i of its) {
       const [w, h] = size(i), g = 3 * u;
       s += `<g transform="translate(${i.x} ${i.y}) rotate(${i.r})" pointer-events="none"><rect x="${-w / 2 - g}" y="${-h / 2 - g}" width="${w + 2 * g}" height="${h + 2 * g}" rx="${3 * u}" ${stroke}/>` +
@@ -209,10 +252,32 @@
       const at = spots.find(p => p.ok) || spots[0], edge = at.x ? [Math.sign(at.x) * hx, 0] : [0, Math.sign(at.y) * hy];
       s += `<g transform="translate(${cx} ${cy}) rotate(${r})"><path d="M${edge}L${at.x} ${at.y}" ${stroke} stroke-dasharray="${3 * u} ${3 * u}"/>` +
         `<g class="turn"><circle cx="${at.x}" cy="${at.y}" r="${18 * u}" fill="transparent"/><circle cx="${at.x}" cy="${at.y}" r="${8 * u}" style="fill:var(--accent);stroke:var(--floor)" stroke-width="${2 * u}"/></g></g>`;
+      if (its.length === 1 && KINDS[its[0].k].size) s += grips(its[0]);
     }
     if (box) s += `<rect x="${Math.min(box[0], box[2])}" y="${Math.min(box[1], box[3])}" width="${Math.abs(box[2] - box[0])}" height="${Math.abs(box[3] - box[1])}" style="fill:var(--accent);stroke:var(--accent)" fill-opacity=".1" stroke-width="${u}"/>`;
     overlay.innerHTML = s;
   }
+  // Handles on the sides and corners of something that can be resized.
+  const cursorFor = a => ['ew', 'nwse', 'ns', 'nesw'][((Math.round(a / 45) % 4) + 4) % 4] + '-resize';
+  function grips(i) {
+    const u = unit, [w, h] = size(i), q = 4.5 * u, hit = clamp(Math.min(w, h) / 4, 7 * u, 14 * u);
+    let s = '';
+    for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) {
+      if (!a && !b || !a && w < 60 * u || !b && h < 60 * u) continue;
+      const x = a * w / 2, y = b * h / 2;
+      s += `<g class="grip" data-a="${a}" data-b="${b}" style="cursor:${cursorFor(Math.atan2(b, a) / rad + i.r)}"><circle cx="${x}" cy="${y}" r="${hit}" fill="transparent"/><rect x="${x - q}" y="${y - q}" width="${2 * q}" height="${2 * q}" rx="${1.5 * u}" style="fill:var(--floor);stroke:var(--accent)" stroke-width="${1.8 * u}"/></g>`;
+    }
+    return `<g transform="translate(${i.x} ${i.y}) rotate(${i.r})">${s}</g>`;
+  }
+  // Handles on the edge of the stage itself: right, front and the corner between.
+  function edges() {
+    const u = unit, { w, h } = cur, pill = (x, y, a, b) => `<rect x="${x - a * u}" y="${y - b * u}" width="${2 * a * u}" height="${2 * b * u}" rx="${3 * u}" style="fill:var(--muted);stroke:var(--floor)" stroke-width="${1.5 * u}"/>`;
+    const edge = (side, x, y, a, b, cursor) => `<g class="edge" data-side="${side}" style="cursor:${cursor}-resize"><title>${T().resize}</title><rect x="${x - (a + 6) * u}" y="${y - (b + 6) * u}" width="${2 * (a + 6) * u}" height="${2 * (b + 6) * u}" fill="transparent"/>${pill(x, y, a, b)}</g>`;
+    let s = edge('w', w, h / 2, 3, 17, 'ew') + edge('h', w / 2, h, 17, 3, 'ns') + edge('wh', w, h, 6, 6, 'nwse');
+    if (drag && drag.type === 'stage') s += label(w - 70 * u, h - 26 * u, 0, 17 * u, metres(w) + ' × ' + metres(h) + ' m');
+    return s;
+  }
+  const metres = n => (n / 100).toLocaleString(lang() ? 'nl' : 'en');
   const inside = (x, y, m) => x > m - PADX && x < cur.w + PADX - m && y > m - PADY && y < cur.h + PADY - m;
   function bounds(its) {
     return its.reduce((b, i) => { const [hx, hy] = half(i); return [Math.min(b[0], i.x - hx), Math.min(b[1], i.y - hy), Math.max(b[2], i.x + hx), Math.max(b[3], i.y + hy)]; }, [1e9, 1e9, -1e9, -1e9]);
@@ -223,10 +288,16 @@
   const playerName = p => cur.players[p] || T().player + ' ' + p;
   const setValue = (el, v) => { if (el !== document.activeElement || el.type === 'checkbox') el[el.type === 'checkbox' ? 'checked' : 'value'] = v; };
 
+  // "Put in a section" for loose things, "Remove with contents" for a filled section.
+  function sectionButtons(its, role = '') {
+    const ids = new Set(its.filter(isSection).map(i => i.id));
+    return (its.some(i => !i.in) && !ids.size ? `<button type="button" ${role} data-do="section">${T().section}</button>` : '') +
+      (cur.items.some(i => ids.has(i.in)) ? `<button type="button" ${role} data-do="delAll">${T().delAll}</button>` : '');
+  }
   let barKey = '';
   function drawBar() {
     const its = chosen(), t = T(), el = $('selection'), one = its.length === 1 ? its[0] : null;
-    const key = [lang(), its.length > 1 ? 'many' : one && one.id].join();
+    const extra = sectionButtons(its), key = [lang(), its.length > 1 ? 'many' : one && one.id, extra].join();
     if (key !== barKey) { // only rebuild when something else is selected, so typing isn't interrupted
       barKey = key;
       const opts = `<option value="">${t.none}</option>` + COLOURS.map((c, n) => `<option>${n + 1}</option>`).join('');
@@ -236,7 +307,7 @@
         `<button type="button" data-do="left" aria-label="${t.left}" title="${t.left}">⟲</button><button type="button" data-do="right" aria-label="${t.right}" title="${t.right}">⟳</button>` +
         (one ? `<label>${t.angle} <input id="angle" type="number" step="5"> °</label>` : '') +
         (one && KINDS[one.k].size ? `<label>${t.w} <input id="itemw" type="number" min="20" max="2000" step="10"> cm</label><label>${t.h} <input id="itemh" type="number" min="20" max="2000" step="10"> cm</label>` : '') +
-        `<button type="button" data-do="dup">${t.dup}</button><button type="button" data-do="del">${t.del}</button>`;
+        `<button type="button" data-do="dup">${t.dup}</button>${extra}<button type="button" data-do="del">${t.del}</button>`;
     }
     if (!its.length) return;
     if (one) {
@@ -247,10 +318,13 @@
     $('player').value = its.every(i => i.p === its[0].p) ? its[0].p || '' : 'mixed';
   }
 
+  // "2× Snare drum", and all timpani as one entry: "Timpani (32″, 29″, 2× 26″)".
   const count = its => {
-    const m = new Map();
-    its.forEach(i => m.set(nameOf(i), (m.get(nameOf(i)) || 0) + 1));
-    return [...m].map(([n, c]) => (c > 1 ? c + '× ' : '') + n);
+    const m = new Map(), timps = new Map(), T1 = CATEGORIES.timpani[lang()];
+    const more = (map, k) => map.set(k, (map.get(k) || 0) + 1), text = ([n, c]) => (c > 1 ? c + '× ' : '') + n;
+    its.forEach(i => { const n = KINDS[i.k].inch; if (n && !i.l) { more(timps, n); m.set(timps, 1); } else more(m, nameOf(i)); });
+    const inches = [...timps].sort((a, b) => b[0] - a[0]).map(([n, c]) => text([n + '″', c])).join(', ');
+    return [...m].map(e => e[0] === timps ? `${T1} (${inches})` : text(e));
   };
   function drawLists() {
     const t = T(), el = $('players'), gear = cur.items.filter(i => !['player', 'conductor', 'block'].includes(i.k));
@@ -302,6 +376,7 @@
     if (x === undefined) [x, y] = freeSpot(hx, hy);
     its.forEach(i => { i.x = round5(clamp(x + i.x - ox, 0, cur.w)); i.y = round5(clamp(y + i.y - oy, 0, cur.h)); });
     cur.items.push(...its);
+    its.forEach(i => isSection(i) ? absorb(i) : rehome(i));
     sel = new Set(its.map(i => i.id));
     commit();
   }
@@ -322,32 +397,56 @@
     dx = clamp(dx, -Math.min(...xs), cur.w - Math.max(...xs)); dy = clamp(dy, -Math.min(...ys), cur.h - Math.max(...ys));
     start.forEach(s => { s.i.x = s.x + dx; s.i.y = s.y + dy; });
   }
-  const begin = its => its.map(i => ({ i, x: i.x, y: i.y, r: i.r }));
-  function turn(start, by) {
-    if (start.length === 1) { start[0].i.r = norm(start[0].r + by); return; }
-    const xs = start.map(s => s.x), ys = start.map(s => s.y);
-    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, c = Math.cos(by * rad), n = Math.sin(by * rad);
+  const begin = its => its.map(i => ({ i, x: i.x, y: i.y, r: i.r, w: i.w, h: i.h }));
+  // What a turn goes around: the middle of one item, or of all of them together.
+  function pivot(its) {
+    if (its.length === 1) return [its[0].x, its[0].y];
+    return ['x', 'y'].map(a => { const v = its.map(i => i[a]); return (Math.min(...v) + Math.max(...v)) / 2; });
+  }
+  function turn(start, by, [cx, cy]) {
+    const c = Math.cos(by * rad), n = Math.sin(by * rad), round = v => Math.round(v * 10) / 10;
     start.forEach(s => {
-      s.i.x = clamp(Math.round(cx + (s.x - cx) * c - (s.y - cy) * n), 0, cur.w);
-      s.i.y = clamp(Math.round(cy + (s.x - cx) * n + (s.y - cy) * c), 0, cur.h);
+      s.i.x = clamp(round(cx + (s.x - cx) * c - (s.y - cy) * n), 0, cur.w);
+      s.i.y = clamp(round(cy + (s.x - cx) * n + (s.y - cy) * c), 0, cur.h);
       s.i.r = norm(s.r + by);
     });
   }
   function duplicate() {
-    const its = chosen();
+    const its = family(chosen());
     if (!its.length) return;
     if (cur.items.length + its.length > MAX) return say(T().full);
-    const copies = its.map(i => ({ ...i, id: uid() }));
+    const ids = new Map(its.map(i => [i.id, uid()]));
+    const copies = its.map(i => ({ ...i, id: ids.get(i.id), ...(i.in && { in: ids.get(i.in) || i.in }) }));
     shift(begin(copies), 30, 30);
     cur.items.push(...copies);
-    sel = new Set(copies.map(i => i.id));
+    settle(copies);
+    sel = new Set([...sel].map(id => ids.get(id)));
     commit();
   }
-  function removeChosen() { cur.items = cur.items.filter(i => !sel.has(i.id)); sel.clear(); commit(); }
+  function remove(its) {
+    const ids = new Set(its.map(i => i.id));
+    cur.items = cur.items.filter(i => !ids.has(i.id));
+    cur.items.forEach(i => { if (ids.has(i.in)) rehome(i); });
+    sel.clear(); commit();
+  }
+  // Draws a section around the chosen things.
+  function makeSection() {
+    const its = chosen().filter(i => !isSection(i));
+    if (!its.length) return;
+    if (cur.items.length >= MAX) return say(T().full);
+    const b = bounds(its), up = n => Math.ceil((n + 30) / 10) * 10;
+    const s = { id: uid(), k: 'block', x: clamp(Math.round((b[0] + b[2]) / 2), 0, cur.w), y: clamp(Math.round((b[1] + b[3]) / 2), 0, cur.h), r: 0, w: clamp(up(b[2] - b[0]), 20, 2000), h: clamp(up(b[3] - b[1]), 20, 2000) };
+    cur.items.push(s);
+    its.forEach(i => { i.in = s.id; });
+    sel = new Set([s.id]);
+    commit();
+  }
   function act(what) {
     if (what === 'dup') duplicate();
-    else if (what === 'del') removeChosen();
-    else if (sel.size) { turn(begin(chosen()), what === 'left' ? -15 : 15); commit(); }
+    else if (what === 'del') remove(chosen());
+    else if (what === 'delAll') remove(family(chosen()));
+    else if (what === 'section') makeSection();
+    else if (sel.size) { const its = family(chosen()); turn(begin(its), what === 'left' ? -15 : 15, pivot(chosen())); settle(its); commit(); }
   }
 
   // ---------- Pointer ----------
@@ -364,17 +463,21 @@
     if (drag || e.button) return;
     if (document.activeElement && document.activeElement.matches('input, select')) document.activeElement.blur();
     const more = e.shiftKey || e.ctrlKey || e.metaKey || several;
-    const el = e.target.closest('.item');
+    const el = e.target.closest('.item'), grip = e.target.closest('.grip'), edge = e.target.closest('.edge');
     if (e.target.closest('.turn')) {
+      const c = pivot(chosen()), p = toStage(e.clientX, e.clientY);
+      startDrag(e, { type: 'turn', its: begin(family(chosen())), c, r: sel.size === 1 ? chosen()[0].r : 0, a: Math.atan2(p[1] - c[1], p[0] - c[0]) });
+    } else if (grip) {
       const its = begin(chosen());
-      const b = its.length === 1 ? null : [its.map(s => s.x), its.map(s => s.y)];
-      const c = b ? b.map(v => (Math.min(...v) + Math.max(...v)) / 2) : [its[0].x, its[0].y];
-      const p = toStage(e.clientX, e.clientY);
-      startDrag(e, { type: 'turn', its, c, a: Math.atan2(p[1] - c[1], p[0] - c[0]) });
+      startDrag(e, { type: 'size', its, one: its[0], a: +grip.dataset.a, b: +grip.dataset.b });
+    } else if (edge) {
+      const b = bounds(cur.items), least = (n, now) => Math.min(now, Math.max(200, Math.ceil(n / 10) * 10));
+      frozen = { unit, left: svg.getBoundingClientRect().left - scroller.getBoundingClientRect().left - scroller.clientLeft + scroller.scrollLeft };
+      startDrag(e, { type: 'stage', side: edge.dataset.side, w: cur.w, h: cur.h, minw: least(b[2], cur.w), minh: least(b[3], cur.h) });
     } else if (el) {
       const id = el.dataset.id, had = sel.has(id);
       if (!had) { if (!more) sel.clear(); sel.add(id); }
-      startDrag(e, { type: 'move', its: begin(chosen()), id, drop: had && more, only: had && !more });
+      startDrag(e, { type: 'move', its: begin(family(chosen())), id, drop: had && more, only: had && !more });
       drawStage(); drawBar();
     } else if (e.pointerType === 'touch') {
       drag = { type: 'tap', pointer: e.pointerId, x0: e.clientX, y0: e.clientY };
@@ -394,8 +497,24 @@
       const g = drag.its.find(s => s.i.id === drag.id), snap = e.altKey ? Math.round : round5;
       shift(drag.its, snap(g.x + x - drag.from[0]) - g.x, snap(g.y + y - drag.from[1]) - g.y);
     } else if (drag.type === 'turn') {
-      const by = (Math.atan2(y - drag.c[1], x - drag.c[0]) - drag.a) / rad, s = e.shiftKey ? 1 : 5, r = drag.its.length === 1 ? drag.its[0].r : 0;
-      turn(drag.its, Math.round((r + by) / s) * s - r);
+      const by = (Math.atan2(y - drag.c[1], x - drag.c[0]) - drag.a) / rad, s = e.shiftKey ? 1 : 5;
+      turn(drag.its, Math.round((drag.r + by) / s) * s - drag.r, drag.c);
+    } else if (drag.type === 'size') {
+      // The opposite side stays where it is, so the middle moves along by half.
+      const { one, a, b } = drag, snap = e.altKey ? Math.round : round5, c = Math.cos(one.r * rad), n = Math.sin(one.r * rad);
+      const dx = x - drag.from[0], dy = y - drag.from[1], i = one.i;
+      i.w = a ? clamp(snap(one.w + a * (dx * c + dy * n)), 20, 2000) : one.w;
+      i.h = b ? clamp(snap(one.h + b * (dy * c - dx * n)), 20, 2000) : one.h;
+      const mx = a * (i.w - one.w) / 2, my = b * (i.h - one.h) / 2;
+      i.x = clamp(one.x + mx * c - my * n, 0, cur.w); i.y = clamp(one.y + mx * n + my * c, 0, cur.h);
+    } else if (drag.type === 'stage') {
+      const d = frozen.unit * (cur.flip ? -1 : 1), by10 = v => Math.round(v / 10) * 10;
+      if (drag.side.includes('w')) cur.w = clamp(by10(drag.w + (e.clientX - drag.x0) * d), drag.minw, 4000);
+      if (drag.side.includes('h')) cur.h = clamp(by10(drag.h + (e.clientY - drag.y0) * d), drag.minh, 4000);
+      fit();
+      if (drag.side.includes('w')) scroller.scrollLeft = scroller.scrollWidth;
+      if (drag.side.includes('h')) scroller.scrollTop = scroller.scrollHeight;
+      setValue($('width'), cur.w / 100); setValue($('depth'), cur.h / 100);
     } else {
       box = [...drag.from, x, y];
       const [a, b] = [Math.min(box[0], x), Math.max(box[0], x)], [c, d] = [Math.min(box[1], y), Math.max(box[1], y)];
@@ -407,7 +526,7 @@
   function endDrag(e) {
     if (!drag || e.pointerId !== drag.pointer) return;
     const d = drag;
-    drag = null;
+    drag = null; frozen = null;
     svg.classList.remove('dragging');
     if (e.type === 'pointercancel') { if (d.type !== 'tap') cancel(d); return; }
     if (!d.moved) {
@@ -415,18 +534,69 @@
       else if (d.type === 'move' && d.only) sel = new Set([d.id]);
       else if (d.type === 'box') sel = d.keep;
       else if (d.type === 'tap' && !several) sel.clear();
-    }
+    } else if (d.type === 'move' || d.type === 'turn') settle(d.its.map(s => s.i));
+    else if (d.type === 'size' && isSection(d.one.i)) absorb(d.one.i);
     commit();
   }
   function cancel(d) {
-    if (d.its) d.its.forEach(s => Object.assign(s.i, { x: s.x, y: s.y, r: s.r }));
+    frozen = null;
+    if (d.its) d.its.forEach(({ i, x, y, r, w, h }) => Object.assign(i, { x, y, r }, w && { w, h }));
+    if (d.type === 'stage') { cur.w = d.w; cur.h = d.h; }
     svg.classList.remove('dragging');
     render();
   }
   svg.addEventListener('pointerup', endDrag);
   svg.addEventListener('pointercancel', endDrag);
   // Some phones ignore touch-action inside drawings and would scroll instead.
-  svg.addEventListener('touchstart', e => { if (e.target.closest('.item, .turn')) e.preventDefault(); }, { passive: false });
+  svg.addEventListener('touchstart', e => { if (e.target.closest('.item, .turn, .grip, .edge')) e.preventDefault(); }, { passive: false });
+
+  // ---------- Right-click menu ----------
+  const menu = $('menu');
+  function openMenu(x, y) {
+    const t = T(), its = chosen(), p = its.every(i => i.p === its[0].p) ? its[0].p || 0 : -1, b = (what, text) => `<button type="button" role="menuitem" data-do="${what}">${text}</button>`;
+    menu.innerHTML = `<div role="group" aria-label="${t.player}"><span>${t.player}</span><div class="numbers">` +
+      COLOURS.map((c, n) => `<button type="button" role="menuitemradio" aria-checked="${p === n + 1}" data-p="${n + 1}" style="--c:${c}" aria-label="${esc(playerName(n + 1))}" title="${esc(playerName(n + 1))}">${n + 1}</button>`).join('') +
+      `<button type="button" role="menuitemradio" aria-checked="${p === 0}" data-p="0" class="none">${t.none}</button></div></div>` +
+      b('dup', t.dup) + sectionButtons(its, 'role="menuitem"') + b('del', t.del);
+    menu.hidden = false;
+    menu.style.left = clamp(x, 6, Math.max(6, innerWidth - menu.offsetWidth - 6)) + 'px';
+    menu.style.top = clamp(y, 6, Math.max(6, innerHeight - menu.offsetHeight - 6)) + 'px';
+    menu.querySelector('button').focus({ preventScroll: true });
+  }
+  const closeMenu = () => { menu.hidden = true; };
+  svg.addEventListener('contextmenu', e => {
+    const el = e.target.closest('.item');
+    if (!el) return;
+    e.preventDefault();
+    if (drag && drag.moved) return;
+    drag = null; // Ctrl+click on a Mac starts a drag as well
+    if (!sel.has(el.dataset.id)) sel = new Set([el.dataset.id]);
+    render();
+    const r = el.getBoundingClientRect(), keyboard = !e.clientX && !e.clientY;
+    openMenu(keyboard ? r.left + r.width / 2 : e.clientX, keyboard ? r.top + r.height / 2 : e.clientY);
+  });
+  menu.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    closeMenu();
+    if (b.dataset.do) act(b.dataset.do); else setPlayer(+b.dataset.p);
+    const first = nodes.get([...sel][0]);
+    if (first) first.focus({ preventScroll: true });
+  });
+  menu.addEventListener('contextmenu', e => e.preventDefault());
+  menu.addEventListener('keydown', e => {
+    const all = [...menu.querySelectorAll('button')], n = all.indexOf(document.activeElement);
+    const to = { ArrowDown: n + 1, ArrowRight: n + 1, ArrowUp: n - 1, ArrowLeft: n - 1, Home: 0, End: -1 }[e.key];
+    if (to !== undefined) { e.preventDefault(); all.at(to % all.length).focus(); }
+    else if (e.key === 'Escape') { closeMenu(); const el = nodes.get([...sel][0]); if (el) el.focus({ preventScroll: true }); }
+    else if (e.key === 'Tab') closeMenu();
+    e.stopPropagation(); // Delete, R and so on are for the stage
+  });
+  addEventListener('pointerdown', e => { if (!menu.contains(e.target)) closeMenu(); }, true);
+  addEventListener('scroll', closeMenu, true);
+  addEventListener('resize', closeMenu);
+  addEventListener('blur', closeMenu);
+  function setPlayer(p) { chosen().forEach(i => { if (p) i.p = p; else delete i.p; }); commit(); }
 
   // From the palette: a click adds, a drag (mouse or pen) drops it in place.
   let ghost = null, skipClick = false;
@@ -489,12 +659,12 @@
     }
     else if (!onStage || !sel.size) return;
     else if (key === 'escape') { sel.clear(); render(); }
-    else if (key === 'delete' || key === 'backspace') removeChosen();
+    else if (key === 'delete' || key === 'backspace') act('del');
     else if (key === 'r') act(e.shiftKey ? 'left' : 'right');
     else if (key.startsWith('arrow')) {
-      const n = (e.shiftKey ? 50 : 5) * (cur.flip ? -1 : 1);
-      shift(begin(chosen()), key === 'arrowleft' ? -n : key === 'arrowright' ? n : 0, key === 'arrowup' ? -n : key === 'arrowdown' ? n : 0);
-      commit();
+      const n = (e.shiftKey ? 50 : 5) * (cur.flip ? -1 : 1), its = family(chosen());
+      shift(begin(its), key === 'arrowleft' ? -n : key === 'arrowright' ? n : 0, key === 'arrowup' ? -n : key === 'arrowdown' ? n : 0);
+      settle(its); commit();
     }
     else return;
     e.preventDefault();
@@ -507,14 +677,16 @@
     const [i] = chosen(), v = e.target.value;
     if (!i) return;
     if (e.target.id === 'label') { if (v.trim()) i.l = v; else delete i.l; }
-    else if (e.target.id === 'angle' && v !== '') i.r = norm(+v);
+    else if (e.target.id === 'angle' && v !== '') turn(begin(family([i])), norm(+v) - i.r, [i.x, i.y]);
     else if (e.target.id === 'itemw' && +v >= 20) i.w = clamp(+v, 20, 2000);
     else if (e.target.id === 'itemh' && +v >= 20) i.h = clamp(+v, 20, 2000);
     else return;
     drawStage();
   });
   bar.addEventListener('change', e => {
-    if (e.target.id === 'player') chosen().forEach(i => { if (+e.target.value) i.p = +e.target.value; else delete i.p; });
+    if (e.target.id === 'player') return setPlayer(+e.target.value);
+    const [i] = chosen();
+    if (i && isSection(i) && /^item/.test(e.target.id)) absorb(i);
     commit();
   });
   $('players').addEventListener('input', e => {
@@ -574,9 +746,13 @@
   on('search', drawPalette, 'input');
 
   // ---------- Sharing, image, print ----------
-  const pack = s => JSON.stringify({
-    n: s.name, w: s.w, h: s.h, f: +s.flip, s: +s.names, p: s.players, i: s.items.map(i => { const a = [i.k, i.x, i.y, i.r, i.l || 0, i.p || 0]; return i.w ? [...a, i.w, i.h] : a; })
-  });
+  const pack = s => {
+    const place = new Map(s.items.map((i, n) => [i.id, n + 1]));
+    return JSON.stringify({
+      v: 2, n: s.name, w: s.w, h: s.h, f: +s.flip, s: +s.names, p: s.players,
+      i: s.items.map(i => { const a = [i.k, i.x, i.y, i.r, i.l || 0, i.p || 0], b = place.get(i.in); return b ? [...a, i.w || 0, i.h || 0, b] : i.w ? [...a, i.w, i.h] : a; })
+    });
+  };
   function link() {
     let bin = '';
     new TextEncoder().encode(pack(cur)).forEach(b => { bin += String.fromCharCode(b); });
@@ -588,7 +764,7 @@
     try {
       const bin = atob(location.hash.slice(3).replace(/-/g, '+').replace(/_/g, '/'));
       const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
-      s = clean({ name: o.n, w: o.w, h: o.h, flip: o.f, names: !!o.s, players: o.p, items: o.i.map(a => ({ k: a[0], x: a[1], y: a[2], r: a[3], l: a[4], p: a[5], w: a[6], h: a[7] })) });
+      s = clean({ v: o.v, name: o.n, w: o.w, h: o.h, flip: o.f, names: !!o.s, players: o.p, items: o.i.map((a, n) => ({ id: n + 1, in: a[8], k: a[0], x: a[1], y: a[2], r: a[3], l: a[4], p: a[5], w: a[6], h: a[7] })) });
     } catch (e) {}
     history.replaceState(null, '', location.pathname + location.search);
     if (!s) return say(T().badLink);
@@ -628,6 +804,10 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     } catch (e) { say(T().noimage); }
   });
+
+  // "Who plays what" stays as the visitor left it.
+  try { $('who').open = localStorage.getItem('setup-who') === '1'; } catch (e) {}
+  on('who', e => { try { localStorage.setItem('setup-who', +e.target.open); } catch (x) {} }, 'toggle');
 
   // ---------- Start ----------
   function translate() {
