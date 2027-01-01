@@ -51,7 +51,19 @@ const el = (tag, props = {}, ...children) => {
 
 const rows = () => [...store.films.values()].filter(r => !r.purged).map(row => { const film = readFilm(row.body); return { row, id: row.id, film, info: infoOf(film) }; });
 const infoOf = film => infos[keyOf(film)];
-const starsOf = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+// Drawn here instead of loaded, so they're there at once and offline.
+function starsOf(n) {
+  const SVG = 'http://www.w3.org/2000/svg', box = el('span', { className: 'film-stars', role: 'img', ariaLabel: `${t('rating')}: ${t('stars')(n)}` });
+  for (let i = 1; i <= 5; i++) {
+    const svg = document.createElementNS(SVG, 'svg'), path = document.createElementNS(SVG, 'path');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('class', i <= n ? 'on' : '');
+    path.setAttribute('d', 'M12 1.8l3.15 6.4 7.05 1.02-5.1 4.97 1.2 7.03L12 17.9l-6.3 3.32 1.2-7.03-5.1-4.97 7.05-1.02z');
+    svg.append(path);
+    box.append(svg);
+  }
+  return box;
+}
 const KIND = { movie: 'film', tv: 'series', anime: 'anime' };
 const factsOf = (film, info) => [t(KIND[sortOf(film, info)]), film.year, info?.minutes && t(film.type === 'tv' ? 'perEpisode' : 'minutes')(info.minutes), info?.seasons?.length && t('seasons')(info.seasons.length)].filter(Boolean).join(' · ');
 const nameOf = genre => genre[app.lang() === 'nl' ? 2 : 1];
@@ -102,10 +114,10 @@ function card({ row, id, film, info }) {
   const open = el('button', { type: 'button', className: 'wish-open', disabled: !!row.deleted, onclick: () => edit(id) }, film.tmdb && poster(info?.poster),
     el('span', { className: 'wish-text' },
       el('b', { textContent: film.title }),
+      film.rating > 0 && starsOf(film.rating),
       el('small', { textContent: factsOf(film, info) }),
       genresOf(info) && el('small', { textContent: genresOf(info) }),
       scoresOf(info) && el('small', { className: 'film-scores', textContent: scoresOf(info) }),
-      film.rating > 0 && el('span', { className: 'film-stars', textContent: starsOf(film.rating), ariaLabel: t('stars')(film.rating), role: 'img' }),
       busy && el('small', { className: 'good', textContent: waiting ? t('upToDate')(film.season) : t('at')(film.season || 1, film.episode || 1, episodesOf(film, info)) }),
       where && el('small', { textContent: where }),
       overviewOf(info) && el('small', { className: 'film-overview', textContent: overviewOf(info) }),

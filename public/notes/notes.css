@@ -271,7 +271,9 @@ body[data-tab="todos"] :is(.list-pane, .note-pane) { display: none !important; }
 .poster { flex-shrink: 0; width: 5rem; aspect-ratio: 2 / 3; background: var(--accent-soft); border-radius: 8px; overflow: hidden; }
 .wish-open .poster img, #film-poster img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; background: none; }
 .film-overview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-.film-stars { color: var(--accent); letter-spacing: .1em; }
+.film-stars { display: flex; gap: .1rem; padding-block: .15rem; }
+.film-stars svg { width: 1.6rem; height: 1.6rem; fill: none; stroke: var(--muted); stroke-width: 1.3; stroke-linejoin: round; opacity: .55; }
+.film-stars svg.on { fill: #f7b21b; stroke: #b87400; opacity: 1; }
 .film-pane .wish-foot { flex-wrap: wrap; }
 .film-pane .wish-foot select { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--card-edge); border-radius: 8px; padding: .4rem .5rem; min-height: 2.4rem; }
 #film-credits { font-family: var(--sans); font-size: .72rem; line-height: 1.35; color: var(--muted); margin: .5rem 0 0; }
@@ -291,7 +293,7 @@ body[data-tab="todos"] :is(.list-pane, .note-pane) { display: none !important; }
 #film-dialog select { color: var(--ink); background: var(--paper); font-family: inherit; }
 #film-rating { border: 0; padding: 0; margin: .8rem 0 0; font-family: var(--sans); font-size: .88rem; position: relative; }
 #film-form #film-rating label { display: inline-block; margin: 0; padding: 0 .35rem 0 0; font-size: 2rem; line-height: 1.3; color: var(--rule); cursor: pointer; }
-#film-form #film-rating label.on { color: var(--accent); }
+#film-form #film-rating label.on { color: #f7b21b; -webkit-text-stroke: 1px #b87400; }
 #film-rating label:focus-within { outline: 2px solid var(--accent); border-radius: 6px; }
 @media (max-width: 49.99rem) {
   /* With four tabs the button gets a row of its own; then use all of it. */
