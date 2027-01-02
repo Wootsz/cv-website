@@ -85,6 +85,7 @@ summary:focus-visible{outline:3px solid var(--sun);outline-offset:6px;border-rad
 .vak .chips,.vak .stack{margin:10px 0 6px}
 .fb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.fb p{flex-basis:100%;margin:0}.fb+button{margin-top:12px}
 .fb button[aria-pressed=true]{background:var(--mint);border-color:var(--mintline)}
+.bron .link{display:inline;margin:0}
 </style></head><body><main>
 <div class="taal"><select id="lang" aria-label="Taal / Language"></select></div>
 <h1 data-l="title">Hoe werkt dat?</h1>
@@ -173,8 +174,8 @@ function show(v){cur=v;const q=tx(v);const c=$('card');c.textContent='';
  const maatje=el('div',M[q.t]||'🐾','maatje');maatje.setAttribute('aria-hidden','true');
  c.append(maatje,el('div',(v===daily()?w('today')+' · ':rec&&!done?w('again')+' · ':'')+topic(q.t),'kind'),el('h2',q.q),box,res);
  const after=(msg,good)=>{box.querySelectorAll('button,input').forEach(x=>x.disabled=true);
-  box.querySelector('[data-k="'+q.ok+'"]')?.classList.add('juist');res.className='res';res.append(el('strong',msg,'good'));res.append(el('p',q.info));if(q.img)res.append(foto(q));
-  const meer=el('details');meer.append(el('summary',w('why')),el('p',q.more),el('span',w('src'),'kind'),link(q),el('p',w('share'),'kind'));res.append(meer);
+  box.querySelector('[data-k="'+q.ok+'"]')?.classList.add('juist');res.className='res';res.append(el('strong',msg,'good'));const bron=el('p',w('src')+' ','kind bron');bron.append(link(q));res.append(el('p',q.info),bron);if(q.img)res.append(foto(q));
+  const meer=el('details');meer.append(el('summary',w('why')),el('p',q.more),el('p',w('share'),'kind'));res.append(meer);
   const fav=btn('',()=>{st.fav=st.fav.includes(q.id)?st.fav.filter(x=>x!==q.id):[...st.fav,q.id];save();label();side()});
   const label=()=>fav.textContent=st.fav.includes(q.id)?w('saved'):w('keep');label();fav.className='klein';res.append(mening(q),fav)};
  const answer=(msg,good,k)=>{const n=good?Math.min((st.r[q.id]?.n??-1)+1,GAP.length-1):0;st.r[q.id]={n,ok:good,at:day(),due:day(GAP[n]),k};save();after(msg,good);side();maatje.classList.add('blij');if(good)feest()};
